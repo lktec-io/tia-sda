@@ -20,6 +20,8 @@ const MyProfile = lazyPage(() => import('./pages/portal/MyProfile'));
 const FlockDirectory = lazyPage(() => import('./pages/portal/FlockDirectory'));
 const WorshipRoster = lazyPage(() => import('./pages/portal/WorshipRoster'));
 const WorshipScheduler = lazyPage(() => import('./pages/leader/WorshipScheduler'));
+const MyGiving = lazyPage(() => import('./pages/portal/MyGiving'));
+const TreasuryManager = lazyPage(() => import('./pages/leader/TreasuryManager'));
 const CommandCenter = lazyPage(() => import('./pages/leader/CommandCenter'));
 const AnnouncementPublisher = lazyPage(() => import('./pages/leader/AnnouncementPublisher'));
 
@@ -44,6 +46,7 @@ const App = () => {
                 <Route path="/dashboard/announcements" element={<MemberAnnouncements />} />
                 <Route path="/dashboard/directory" element={<FlockDirectory />} />
                 <Route path="/dashboard/roster" element={<WorshipRoster />} />
+                <Route path="/dashboard/giving" element={<MyGiving />} />
                 <Route path="/dashboard/profile" element={<MyProfile />} />
 
                 {/* Phase 4: Leadership command center */}
@@ -52,6 +55,7 @@ const App = () => {
                   <Route path="/leader/publish" element={<AnnouncementPublisher />} />
                   <Route path="/leader/publish/:announcementId" element={<AnnouncementPublisher />} />
                   <Route path="/dashboard/schedule-worship" element={<WorshipScheduler />} />
+                  <Route path="/leader/treasury" element={<TreasuryManager />} />
                 </Route>
               </Route>
             </Route>

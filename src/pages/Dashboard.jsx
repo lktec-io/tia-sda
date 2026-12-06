@@ -13,7 +13,8 @@ import {
   SendIcon,
   ShieldIcon,
   UserIcon,
-  UsersIcon
+  UsersIcon,
+  WalletIcon
 } from '../components/Icons';
 import MemberAvatar from '../components/MemberAvatar';
 import useRoleAnnouncements from '../hooks/useRoleAnnouncements';
@@ -26,13 +27,15 @@ const MEMBER_NAV = [
   { to: '/dashboard/announcements', label: 'Internal Announcements', icon: MegaphoneIcon },
   { to: '/dashboard/directory', label: 'Flock Directory', sw: 'Orodha ya Washiriki', icon: UsersIcon },
   { to: '/dashboard/roster', label: 'Worship Roster', sw: 'Ratiba ya Wahudumu', icon: CalendarIcon },
+  { to: '/dashboard/giving', label: 'My Giving', sw: 'Matoleo Yangu', icon: WalletIcon },
   { to: '/dashboard/profile', label: 'My Profile', icon: UserIcon }
 ];
 
 const LEADER_NAV = [
   { to: '/leader', label: 'Command Center', icon: ShieldIcon, end: true },
   { to: '/leader/publish', label: 'Publish Announcement', icon: SendIcon },
-  { to: '/dashboard/schedule-worship', label: 'Manage Roster', sw: 'Panga Wahudumu', icon: CalendarIcon }
+  { to: '/dashboard/schedule-worship', label: 'Manage Roster', sw: 'Panga Wahudumu', icon: CalendarIcon },
+  { to: '/leader/treasury', label: 'Treasury', sw: 'Hazina', icon: WalletIcon }
 ];
 
 // Thumb-friendly bottom bar on phones (< 768px): the four core destinations, plus
@@ -49,6 +52,8 @@ const PAGE_TITLES = {
   '/dashboard/announcements': 'Internal Announcements',
   '/dashboard/directory': 'Flock Directory',
   '/dashboard/roster': 'Worship Roster',
+  '/dashboard/giving': 'My Giving',
+  '/leader/treasury': 'Treasury · Hazina',
   '/dashboard/schedule-worship': 'Manage Worship Roster',
   '/dashboard/profile': 'My Profile',
   '/leader': 'Leadership Command Center',

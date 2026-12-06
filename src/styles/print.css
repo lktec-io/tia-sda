@@ -164,4 +164,111 @@
     text-align: center;
     color: #64748b;
   }
+/* ---- Treasury documents ---- */
+  @page portrait-a4 {
+    size: A4 portrait;
+    margin: 14mm 14mm 16mm;
+  }
+
+  @page receipt {
+    size: A5 portrait;
+    margin: 12mm;
+  }
+
+  .print-portrait {
+    page: portrait-a4;
+  }
+
+  .print-receipt {
+    page: receipt;
+  }
+
+  .print-mono {
+    font-family: 'Space Mono', 'Courier New', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-table th.num,
+  .print-table td.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .print-breakdown span {
+    letter-spacing: 0.02em;
+  }
+
+  .print-breakdown strong {
+    font-size: 10pt;
+  }
+
+  .receipt-number {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8pt 10pt;
+    margin-bottom: 10pt;
+    border: 1pt solid #e2e8f0;
+    border-radius: 4pt;
+    background: #f8fafc;
+  }
+
+  .receipt-number span,
+  .receipt-amount span {
+    font-size: 8pt;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .receipt-number strong {
+    font-size: 13pt;
+    color: #0B1F3A;
+  }
+
+  .receipt-lines {
+    margin: 0 0 12pt;
+  }
+
+  .receipt-lines div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12pt;
+    padding: 5pt 0;
+    border-bottom: 0.6pt solid #e2e8f0;
+  }
+
+  .receipt-lines dt {
+    color: #64748b;
+  }
+
+  .receipt-lines dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .receipt-amount {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10pt 12pt;
+    border: 1.5pt solid #0B1F3A;
+    border-radius: 4pt;
+  }
+
+  .receipt-amount strong {
+    font-size: 18pt;
+    color: #0B1F3A;
+  }
+
+  .receipt-verse {
+    margin: 14pt 0 0;
+    font-size: 9pt;
+    font-style: italic;
+    text-align: center;
+    color: #A88421;
+  }
 }
+

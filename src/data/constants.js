@@ -69,6 +69,29 @@ export const feeStatusInfo = (status) => FEE_BY_VALUE[status] || FEE_BY_VALUE.un
 /** "150,000 TZS" */
 export const formatTZS = (amount) => `${Math.round(amount || 0).toLocaleString('en-US')} TZS`;
 
+// ---------------------------------------------------------------- SDA treasury & stewardship
+// Keep values in sync with the offeringType list in firestore.rules.
+// `group`: 'tithe' (Zaka) or 'offering' (every Sadaka / contribution).
+export const SDA_OFFERING_TYPES = [
+  { value: 'tithe', label: 'Zaka (Tithe - 10%)', short: 'Zaka · Tithe', group: 'tithe', color: '#0B1F3A' },
+  { value: 'regular_offering', label: 'Sadaka ya Kawaida (Combined Budget / Ibada)', short: 'Sadaka ya Kawaida', group: 'offering', color: '#C59B27' },
+  { value: 'sabbath_school', label: 'Sadaka ya Shule ya Sabato (Sabbath School)', short: 'Shule ya Sabato', group: 'offering', color: '#1A3A63' },
+  { value: 'camp_meeting', label: 'Sadaka ya Kambi (Camp Meeting)', short: 'Kambi', group: 'offering', color: '#5B84B1' },
+  { value: 'thanksgiving', label: 'Sadaka ya Shukrani (Thanksgiving)', short: 'Shukrani', group: 'offering', color: '#059669' },
+  { value: 'building', label: 'Ujenzi na Maendeleo (Church Development)', short: 'Ujenzi', group: 'offering', color: '#A88421' },
+  { value: 'evangelism_welfare', label: 'Uinjilisti na Ustawi (Evangelism & Dorcas)', short: 'Uinjilisti & Ustawi', group: 'offering', color: '#D97706' },
+  { value: 'tucasa_ministry', label: 'Mchango wa Kwaya / TUCASA Ministry', short: 'Kwaya / TUCASA', group: 'offering', color: '#64748B' }
+];
+
+const OFFERING_BY_VALUE = Object.fromEntries(SDA_OFFERING_TYPES.map((t) => [t.value, t]));
+
+/** Offering type entry for a stored value (falls back to a neutral "Other"). */
+export const offeringTypeInfo = (value) =>
+  OFFERING_BY_VALUE[value] || { value, label: value || 'Other', short: value || 'Other', group: 'offering', color: '#94A3B8' };
+
+// Keep in sync with the paymentMethod list in firestore.rules.
+export const PAYMENT_METHODS = ['Cash (Fedha Taslimu)', 'M-Pesa', 'Mixx by Yas (Tigo Pesa)', 'Airtel Money', 'Bank Transfer'];
+
 // Audience tags an announcement can be published to.
 export const VISIBILITY_OPTIONS = [
   { value: 'reader', label: 'Readers', hint: 'Public website & visitors' },

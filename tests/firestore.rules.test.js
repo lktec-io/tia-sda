@@ -617,3 +617,78 @@ describe('Announcement source authority & event date', () => {
     await assertSucceeds(updateDoc(ref, { eventDate: deleteField(), ...stamp }));
   });
 });
+
+describe('SDA treasury (offerings + receipt counters)', () => {
+  const offering = (receiptNo, extra = {}) => ({
+    receiptNo,
+    memberId: 'member1',
+    memberName: 'member1 Test',
+    offeringType: 'tithe',
+    offeringLabel: 'Zaka (Tithe - 10%)',
+    amount: 5000,
+    paymentMethod: 'M-Pesa',
+    givingDate: '2026-12-05',
+    recordedBy: 'leader1',
+    recordedByName: 'Leader Test',
+    createdAt: serverTimestamp(),
+    ...extra
+  });
+
+  // Mirrors recordOffering(): counter increment + receipt in one atomic batch.
+  const record = (db, receiptNo, last, extra = {}) => {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'counters/offerings-2026'), { year: 2026, last });
+    batch.set(doc(db, `offerings/${receiptNo}`), offering(receiptNo, extra));
+    return batch.commit();
+  };
+
+  test('leader records the first receipt of the year with its counter', async () => {
+    await assertSucceeds(record(as('leader1'), 'TIA-2026-0001', 1));
+  });
+
+  test('receipt number must match the counter, the giving year and the format', async () => {
+    await assertFails(record(as('leader1'), 'TIA-2026-0002', 1)); // counter says 1
+    await assertFails(record(as('leader1'), 'TIA-2025-0001', 1)); // giving year is 2026
+    await assertFails(record(as('leader1'), 'RCPT-1', 1));
+    // A receipt without advancing the counter is rejected.
+    await assertFails(setDoc(doc(as('leader1'), 'offerings/TIA-2026-0001'), offering('TIA-2026-0001')));
+  });
+
+  test('counter only ever advances by one', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'counters/offerings-2026'), { year: 2026, last: 7 });
+    });
+    await assertSucceeds(record(as('leader1'), 'TIA-2026-0008', 8));
+    await assertFails(record(as('leader1'), 'TIA-2026-0010', 10));
+    await assertFails(setDoc(doc(as('leader1'), 'counters/offerings-2026'), { year: 2026, last: 3 }));
+  });
+
+  test('amount, category, method, member and recorder are validated', async () => {
+    const leader = as('leader1');
+    await assertFails(record(leader, 'TIA-2026-0001', 1, { amount: 0 }));
+    await assertFails(record(leader, 'TIA-2026-0001', 1, { amount: 12.5 }));
+    await assertFails(record(leader, 'TIA-2026-0001', 1, { offeringType: 'lottery' }));
+    await assertFails(record(leader, 'TIA-2026-0001', 1, { paymentMethod: 'Bitcoin' }));
+    await assertFails(record(leader, 'TIA-2026-0001', 1, { memberId: 'ghost' }));
+    await assertFails(record(leader, 'TIA-2026-0001', 1, { recordedBy: 'leader2' }));
+  });
+
+  test('members cannot record offerings', async () => {
+    await assertFails(record(as('member1'), 'TIA-2026-0001', 1, { recordedBy: 'member1' }));
+  });
+
+  test('members read only their own receipts; receipts are immutable; leaders delete', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'offerings/TIA-2026-0001'), offering('TIA-2026-0001', { createdAt: new Date() }));
+      await setDoc(doc(db, 'offerings/TIA-2026-0002'), offering('TIA-2026-0002', { memberId: 'member2', createdAt: new Date() }));
+    });
+    await assertSucceeds(getDocs(query(collection(as('member1'), 'offerings'), where('memberId', '==', 'member1'))));
+    await assertFails(getDocs(collection(as('member1'), 'offerings')));
+    await assertFails(getDoc(doc(as('member1'), 'offerings/TIA-2026-0002')));
+    await assertSucceeds(getDocs(collection(as('leader1'), 'offerings')));
+    await assertFails(updateDoc(doc(as('leader1'), 'offerings/TIA-2026-0001'), { amount: 50000 }));
+    await assertFails(deleteDoc(doc(as('member1'), 'offerings/TIA-2026-0001')));
+    await assertSucceeds(deleteDoc(doc(as('leader1'), 'offerings/TIA-2026-0001')));
+  });
+});

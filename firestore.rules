@@ -299,6 +299,28 @@ service cloud.firestore {
       allow delete: if isLeader();
     }
 
+    // ===================================================== treasury ledger
+    match /offerings/{receiptNo} {
+      // Members see only their own receipts (queries must filter memberId == uid).
+      allow read: if isLeader()
+                  || (signedIn() && resource.data.memberId == request.auth.uid);
+      allow create: if isLeader() && isValidOffering(receiptNo);
+      // Receipts are immutable; corrections = delete + record again.
+      allow update: if false;
+      allow delete: if isLeader();
+    }
+
+    // Receipt number sequence per year: starts at 1, only ever advances by one.
+    match /counters/{counterId} {
+      allow read: if isLeader();
+      allow create: if isLeader() && isValidCounter(counterId) && request.resource.data.last == 1;
+      allow update: if isLeader()
+                    && isValidCounter(counterId)
+                    && request.resource.data.year == resource.data.year
+                    && request.resource.data.last == resource.data.last + 1;
+      allow delete: if false;
+    }
+
     // Everything else is closed by default.
   }
 }
@@ -328,6 +350,236 @@ service cloud.firestore {
         && isDuty(d.divineService, 'chair') && isDuty(d.divineService, 'mainScripture')
         && isDuty(d.divineService, 'preacher') && isDuty(d.divineService, 'offering')
         && isShortString(d.get('createdByName', ''), 120);
+    }
+
+    // ----------------------------------------------- treasury: validation
+    // offerings/{receiptNo}: one immutable receipt per document (mirror of src/lib/treasury.js
+    // and SDA_OFFERING_TYPES / PAYMENT_METHODS in src/data/constants.js).
+    function receiptCounterPath(receiptNo) {
+      return /databases/$(database)/documents/counters/$('offerings-' + receiptNo.split('-')[1]);
+    }
+
+    function isValidOffering(receiptNo) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'receiptNo', 'memberId', 'memberName', 'offeringType', 'offeringLabel', 'amount',
+          'paymentMethod', 'givingDate', 'note', 'recordedBy', 'recordedByName', 'createdAt'
+        ])
+        && d.keys().hasAll([
+          'receiptNo', 'memberId', 'memberName', 'offeringType', 'amount',
+          'paymentMethod', 'givingDate', 'recordedBy', 'createdAt'
+        ])
+        && d.receiptNo == receiptNo
+        && receiptNo.matches('^TIA-[0-9]{4}-[0-9]{4,6}
+      allow get: if isSelf(uid) || isLeader();
+      allow list: if isLeader();
+
+      allow create: if isSelf(uid) && isValidRegistration(uid);
+
+      allow update: if (isSelf(uid) && isValidSelfUpdate())
+                    || (isLeader() && isValidLeaderUpdate(uid));
+
+      // Leaders may remove members from the registry — never themselves or another leader.
+      allow delete: if isLeader()
+                    && !isSelf(uid)
+                    && resource.data.role != 'leader';
+    }
+
+    // ======================================================== announcements
+    match /announcements/{announcementId} {
+      allow read: if 'reader' in resource.data.visibleTo
+                  || isLeader()
+                  || (hasProfile() && myProfile().role in resource.data.visibleTo);
+
+      allow create: if isLeader()
+                    && isValidAnnouncement()
+                    && request.resource.data.authorId == request.auth.uid
+                    && request.resource.data.publishedAt == request.time;
+
+      // Edit Mode: original author/date are preserved; edits are stamped with the editor.
+      allow update: if isLeader()
+                    && isValidAnnouncement()
+                    && !changedKeys().hasAny(['authorId', 'authorName', 'publishedAt'])
+                    && (!('updatedBy' in changedKeys()) || request.resource.data.updatedBy == request.auth.uid)
+                    && (!('updatedAt' in changedKeys()) || request.resource.data.updatedAt == request.time);
+
+      allow delete: if isLeader();
+    }
+
+    // ==================================================== flock directory
+    match /directory/{uid} {
+      // Any registered profile may browse; entries hold no sensitive fields.
+      allow read: if hasProfile();
+      allow create, update: if (isSelf(uid) || isLeader()) && isValidDirectoryEntry(uid);
+      allow delete: if isSelf(uid) || isLeader();
+    }
+
+    // ================================================ engagement analytics
+    match /users/{uid}/engagement/{monthId} {
+      allow read: if isSelf(uid) || isLeader();
+      allow create, update: if isLeader()
+                            && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])
+  }
+}
+)
+                            && isValidEngagement(monthId);
+      allow delete: if isLeader();
+    }
+
+    // Everything else is closed by default.
+  }
+}
+)
+        && d.memberId is string
+        && exists(profilePath(d.memberId))
+        && isShortString(d.memberName, 120) && d.memberName.size() > 0
+        && d.offeringType in [
+              'tithe', 'regular_offering', 'sabbath_school', 'camp_meeting',
+              'thanksgiving', 'building', 'evangelism_welfare', 'tucasa_ministry'
+            ]
+        && isShortString(d.get('offeringLabel', ''), 120)
+        && d.amount is int && d.amount > 0 && d.amount <= 100000000
+        && d.paymentMethod in [
+              'Cash (Fedha Taslimu)', 'M-Pesa', 'Mixx by Yas (Tigo Pesa)', 'Airtel Money', 'Bank Transfer'
+            ]
+        && d.givingDate is string
+        && d.givingDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])
+      allow get: if isSelf(uid) || isLeader();
+      allow list: if isLeader();
+
+      allow create: if isSelf(uid) && isValidRegistration(uid);
+
+      allow update: if (isSelf(uid) && isValidSelfUpdate())
+                    || (isLeader() && isValidLeaderUpdate(uid));
+
+      // Leaders may remove members from the registry — never themselves or another leader.
+      allow delete: if isLeader()
+                    && !isSelf(uid)
+                    && resource.data.role != 'leader';
+    }
+
+    // ======================================================== announcements
+    match /announcements/{announcementId} {
+      allow read: if 'reader' in resource.data.visibleTo
+                  || isLeader()
+                  || (hasProfile() && myProfile().role in resource.data.visibleTo);
+
+      allow create: if isLeader()
+                    && isValidAnnouncement()
+                    && request.resource.data.authorId == request.auth.uid
+                    && request.resource.data.publishedAt == request.time;
+
+      // Edit Mode: original author/date are preserved; edits are stamped with the editor.
+      allow update: if isLeader()
+                    && isValidAnnouncement()
+                    && !changedKeys().hasAny(['authorId', 'authorName', 'publishedAt'])
+                    && (!('updatedBy' in changedKeys()) || request.resource.data.updatedBy == request.auth.uid)
+                    && (!('updatedAt' in changedKeys()) || request.resource.data.updatedAt == request.time);
+
+      allow delete: if isLeader();
+    }
+
+    // ==================================================== flock directory
+    match /directory/{uid} {
+      // Any registered profile may browse; entries hold no sensitive fields.
+      allow read: if hasProfile();
+      allow create, update: if (isSelf(uid) || isLeader()) && isValidDirectoryEntry(uid);
+      allow delete: if isSelf(uid) || isLeader();
+    }
+
+    // ================================================ engagement analytics
+    match /users/{uid}/engagement/{monthId} {
+      allow read: if isSelf(uid) || isLeader();
+      allow create, update: if isLeader()
+                            && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])
+  }
+}
+)
+                            && isValidEngagement(monthId);
+      allow delete: if isLeader();
+    }
+
+    // Everything else is closed by default.
+  }
+}
+)
+        // The receipt year is the giving year.
+        && receiptNo.split('-')[1] == d.givingDate.split('-')[0]
+        && isShortString(d.get('note', ''), 80)
+        && d.recordedBy == request.auth.uid
+        && isShortString(d.get('recordedByName', ''), 120)
+        && d.createdAt == request.time
+        // Issued in the same transaction that advanced the year's receipt counter to this number.
+        && existsAfter(receiptCounterPath(receiptNo))
+        && getAfter(receiptCounterPath(receiptNo)).data.last == int(receiptNo.split('-')[2]);
+    }
+
+    function isValidCounter(counterId) {
+      let d = request.resource.data;
+      return counterId.matches('^offerings-[0-9]{4}
+      allow get: if isSelf(uid) || isLeader();
+      allow list: if isLeader();
+
+      allow create: if isSelf(uid) && isValidRegistration(uid);
+
+      allow update: if (isSelf(uid) && isValidSelfUpdate())
+                    || (isLeader() && isValidLeaderUpdate(uid));
+
+      // Leaders may remove members from the registry — never themselves or another leader.
+      allow delete: if isLeader()
+                    && !isSelf(uid)
+                    && resource.data.role != 'leader';
+    }
+
+    // ======================================================== announcements
+    match /announcements/{announcementId} {
+      allow read: if 'reader' in resource.data.visibleTo
+                  || isLeader()
+                  || (hasProfile() && myProfile().role in resource.data.visibleTo);
+
+      allow create: if isLeader()
+                    && isValidAnnouncement()
+                    && request.resource.data.authorId == request.auth.uid
+                    && request.resource.data.publishedAt == request.time;
+
+      // Edit Mode: original author/date are preserved; edits are stamped with the editor.
+      allow update: if isLeader()
+                    && isValidAnnouncement()
+                    && !changedKeys().hasAny(['authorId', 'authorName', 'publishedAt'])
+                    && (!('updatedBy' in changedKeys()) || request.resource.data.updatedBy == request.auth.uid)
+                    && (!('updatedAt' in changedKeys()) || request.resource.data.updatedAt == request.time);
+
+      allow delete: if isLeader();
+    }
+
+    // ==================================================== flock directory
+    match /directory/{uid} {
+      // Any registered profile may browse; entries hold no sensitive fields.
+      allow read: if hasProfile();
+      allow create, update: if (isSelf(uid) || isLeader()) && isValidDirectoryEntry(uid);
+      allow delete: if isSelf(uid) || isLeader();
+    }
+
+    // ================================================ engagement analytics
+    match /users/{uid}/engagement/{monthId} {
+      allow read: if isSelf(uid) || isLeader();
+      allow create, update: if isLeader()
+                            && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])
+  }
+}
+)
+                            && isValidEngagement(monthId);
+      allow delete: if isLeader();
+    }
+
+    // Everything else is closed by default.
+  }
+}
+)
+        && d.keys().hasOnly(['year', 'last'])
+        && d.year is int
+        && counterId == 'offerings-' + string(d.year)
+        && d.last is int;
     }
 
     // ================================================================ users
