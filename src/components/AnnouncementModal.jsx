@@ -76,7 +76,7 @@ export default function AnnouncementModal({ announcement, onClose }) {
           {poster ? (
             <>
               <span className="ann-modal-media-fill" style={{ backgroundImage: `url('${poster}')` }} aria-hidden="true" />
-              <img src={poster} alt={`Poster: ${title}`} onError={() => setPosterFailed(true)} />
+              <img src={poster} alt={`Poster: ${title}`} decoding="async" onError={() => setPosterFailed(true)} />
               <button type="button" className="ann-modal-zoom" onClick={() => setZoomed(true)}>
                 <ExpandIcon width={15} height={15} />
                 <span>View full poster</span>
@@ -166,7 +166,7 @@ export default function AnnouncementModal({ announcement, onClose }) {
             <CloseIcon width={20} height={20} />
           </button>
           <figure className="ann-lightbox-frame" onMouseDown={(e) => e.stopPropagation()}>
-            <img src={fullPoster} alt={`Poster: ${title}`} />
+            <img src={fullPoster} alt={`Poster: ${title}`} decoding="async" />
             <figcaption>{title}</figcaption>
           </figure>
         </div>

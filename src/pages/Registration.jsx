@@ -291,11 +291,11 @@ export default function Registration() {
         }
 
         .tucasa-header {
-          background: linear-gradient(135deg, #0B1F3A 0%, #1a446c 100%);
+          background: linear-gradient(135deg, #09182D 0%, #1a446c 100%);
           color: #ffffff;
           padding: 30px;
           text-align: center;
-          border-bottom: 3px solid #C59B27;
+          border-bottom: 3px solid #D4A843;
         }
 
         .tucasa-header h2 {
@@ -412,7 +412,7 @@ export default function Registration() {
         }
 
         .submit-btn:hover {
-          background-color: #0B1F3A;
+          background-color: #09182D;
         }
 
         .submit-btn:disabled {
@@ -473,10 +473,10 @@ export default function Registration() {
           overflow: hidden;
           display: grid;
           place-items: center;
-          background: linear-gradient(135deg, #0B1F3A 0%, #1a446c 100%);
-          border: 3px solid #C59B27;
-          color: #C59B27;
-          box-shadow: 0 6px 16px -6px rgba(11, 31, 58, 0.4);
+          background: linear-gradient(135deg, #09182D 0%, #1a446c 100%);
+          border: 3px solid #D4A843;
+          color: #D4A843;
+          box-shadow: 0 6px 16px -6px rgba(9, 24, 45, 0.4);
         }
 
         .upload-avatar img {
@@ -490,7 +490,7 @@ export default function Registration() {
           inset: 0;
           display: grid;
           place-items: center;
-          background: rgba(11, 31, 58, 0.55);
+          background: rgba(9, 24, 45, 0.55);
         }
 
         .upload-spinner {
@@ -528,7 +528,7 @@ export default function Registration() {
         .upload-title {
           font-size: 15px;
           font-weight: 800;
-          color: #0B1F3A;
+          color: #09182D;
           margin: 0 0 2px;
         }
 
@@ -575,7 +575,7 @@ export default function Registration() {
         }
 
         .upload-btn-primary:hover {
-          background: #0B1F3A;
+          background: #09182D;
         }
 
         .upload-btn-ghost {
@@ -624,7 +624,7 @@ export default function Registration() {
         .leader-key-panel {
           padding: 16px 16px 0;
           border: 1px solid #1a446c;
-          border-left: 4px solid #C59B27;
+          border-left: 4px solid #D4A843;
           border-radius: 4px;
           background: linear-gradient(135deg, #f8fafc 0%, #eef3f8 100%);
         }
@@ -639,7 +639,7 @@ export default function Registration() {
         .leader-key-head strong {
           display: block;
           font-size: 14px;
-          color: #0B1F3A;
+          color: #09182D;
         }
 
         .leader-key-head span {
@@ -654,8 +654,8 @@ export default function Registration() {
           width: 32px;
           height: 32px;
           border-radius: 4px;
-          background: linear-gradient(135deg, #0B1F3A 0%, #1a446c 100%);
-          color: #C59B27;
+          background: linear-gradient(135deg, #09182D 0%, #1a446c 100%);
+          color: #D4A843;
         }
 
         .leader-key .form-group input {

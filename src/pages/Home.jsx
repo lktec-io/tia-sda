@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -28,8 +28,10 @@ import {
   sabbathSchedule,
   shopifyStoreUrl,
   swahiliLabels,
+  tickerItems,
   welfarePrograms
 } from '../data/siteContent';
+import useScrollReveal, { useNearViewport } from '../hooks/useScrollReveal';
 import { isAnnouncementLive, isRecentAnnouncement } from '../utils/announcements';
 import NewAnnouncementRibbon from '../components/NewAnnouncementRibbon';
 import ViewToggle from '../components/ViewToggle';
@@ -107,6 +109,32 @@ function useHeroSlideshow(slides, interval) {
 }
 
 /**
+ * Kinetic worship ticker: one continuous, GPU-composited marquee (transform only).
+ * The list is rendered twice so the loop is seamless; the copy is hidden from screen
+ * readers, and the strip stops moving for visitors who prefer reduced motion.
+ */
+function WorshipTicker({ items }) {
+  const track = (copy) => (
+    <ul className="ticker-group" aria-hidden={copy ? 'true' : undefined}>
+      {items.map((item) => (
+        <li key={item} className="ticker-item">
+          <span>{item}</span>
+          <span className="ticker-sep" aria-hidden="true">✦</span>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section className="ticker" aria-label="Campus ministry highlights">
+      <div className="ticker-track">
+        {track(false)}
+        {track(true)}
+      </div>
+    </section>
+  );
+}
+
+/**
  * Cinematic hero slideshow (sits BELOW the permanent overlay — see .hero-bg in home.css).
  * Each slide runs `dynamicFadeZoom` once: fast fade in over the first 15%, hold, fade out
  * over the last 15%, zooming 1.00 → 1.08 throughout. The animation lasts interval ÷ 0.85,
@@ -119,13 +147,17 @@ function HeroSlideshow({ slides, interval, slide, animated }) {
         let state = '';
         if (index === slide.active) state = animated ? 'is-active' : 'is-static';
         else if (animated && index === slide.previous) state = 'is-leaving';
+        // Only the visible, leaving and next photos get a background, so a first visit
+        // downloads one image instead of the whole set (the next one preloads quietly).
+        const needed =
+          index === slide.active || index === slide.previous || index === (slide.active + 1) % slides.length;
 
         return (
           <div
             // Index (not image) in the key: the same photo may back several phrases.
             key={`${index}:${slide.starts[index]}`}
             className={`hero-slide ${state}`.trim()}
-            style={{ backgroundImage: `url('${item.image}')` }}
+            style={needed ? { backgroundImage: `url('${item.image}')` } : undefined}
           />
         );
       })}
@@ -240,9 +272,13 @@ export default function Home() {
 
   const [videoFailed, setVideoFailed] = useState(false);
   const youtube = choirChannels.find((channel) => channel.platform === 'youtube');
+  // The 13 MB choir video only starts downloading when the visitor scrolls near it.
+  const videoRef = useRef(null);
+  const videoNear = useNearViewport(videoRef, '400px');
+  const revealRef = useScrollReveal([feedStatus, feedView, shownAnnouncements.length]);
 
   return (
-    <div className="home">
+    <div className="home" ref={revealRef}>
       <Navbar />
 
       {/* ================= HERO ================= */}
@@ -304,10 +340,12 @@ export default function Home() {
         </div>
       </section>
 
+      <WorshipTicker items={tickerItems} />
+
       {/* ================= ANNOUNCEMENTS ================= */}
       <section className="section announcements-showcase" id="announcements">
         <div className="container">
-          <div className="section-head">
+          <div className="section-head" data-reveal>
             <span className="eyebrow">Latest News</span>
             <h2 className="section-title">Announcements</h2>
             <Sw className="sw-section">{swahiliLabels.announcements}</Sw>
@@ -359,8 +397,10 @@ export default function Home() {
                 </div>
               ) : (
                 <div className={`announcement-layout is-${feedView}`}>
-                  {shownAnnouncements.map((item) => (
-                    <PublicAnnouncementCard key={item.id} announcement={item} onOpen={setOpenAnnouncement} />
+                  {shownAnnouncements.map((item, index) => (
+                    <div key={item.id} className="reveal-cell" data-reveal style={{ '--reveal-i': index % 6 }}>
+                      <PublicAnnouncementCard announcement={item} onOpen={setOpenAnnouncement} />
+                    </div>
                   ))}
                 </div>
               )}
@@ -371,20 +411,21 @@ export default function Home() {
 
       {openAnnouncement && <AnnouncementModal announcement={openAnnouncement} onClose={closeAnnouncement} />}
 
-      {/* ================= CHOIR & MINISTRIES ================= */}
-      <section className="section section-tint" id="ministries">
+      {/* ================= CHOIR & MINISTRIES (editorial) ================= */}
+      <section className="section editorial" id="ministries">
         <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">Choir & Campus Ministries</span>
-            <h2 className="section-title">Serving Through Song and Fellowship</h2>
+          {/* Oversized typographic masthead */}
+          <header className="editorial-masthead" data-reveal>
+            <span className="editorial-index font-mono">01 / Choir</span>
+            <h2 className="editorial-title">
+              <span className="editorial-title-outline" aria-hidden="true">{album.title}</span>
+              <span className="editorial-title-solid">Serving through song.</span>
+            </h2>
             <Sw className="sw-section">{swahiliLabels.ministries}</Sw>
-            <p className="section-lead">
-              From the choir loft to the hostel Bible study, there is a place for every student to serve.
-            </p>
-          </div>
+          </header>
 
-          <div className="album-showcase">
-            <div className="album-video">
+          <div className="editorial-album">
+            <div className="editorial-frame" ref={videoRef} data-reveal>
               {videoFailed ? (
                 <div className="album-video-fallback" role="status">
                   <MusicIcon width={32} height={32} />
@@ -392,34 +433,45 @@ export default function Home() {
                   {youtube && (
                     <a href={youtube.url} target="_blank" rel="noopener noreferrer" className="btn btn-gold btn-sm">
                       <YouTubeIcon width={17} height={17} />
-                      Watch on YouTube
+                      <span>Watch on YouTube</span>
                     </a>
                   )}
                 </div>
               ) : (
                 <video
-                  src={album.videoSrc}
+                  src={videoNear ? album.videoSrc : undefined}
                   loop
                   muted
                   playsInline
                   autoPlay
-                  preload="auto"
+                  preload={videoNear ? 'metadata' : 'none'}
                   aria-label={`${album.artist} — ${album.title} (${album.year})`}
-                  onError={() => setVideoFailed(true)}
+                  onError={() => videoNear && setVideoFailed(true)}
                 >
                   Your browser does not support HTML5 video.
                 </video>
               )}
             </div>
 
-            <div className="album-info">
-              <span className="badge badge-gold">
-                <MusicIcon width={14} height={14} />
-                {album.tagline}
-              </span>
-              <h3>“{album.title}”</h3>
-              <p className="album-artist">{album.artist}</p>
-
+            <div className="editorial-album-info" data-reveal style={{ '--reveal-i': 1 }}>
+              <dl className="editorial-facts">
+                <div>
+                  <dt>Album</dt>
+                  <dd>“{album.title}”</dd>
+                </div>
+                <div>
+                  <dt>Year</dt>
+                  <dd className="font-mono">{album.year}</dd>
+                </div>
+                <div>
+                  <dt>Artist</dt>
+                  <dd>{album.artist}</dd>
+                </div>
+              </dl>
+              <p className="editorial-lede">
+                {album.tagline}. Songs of victory from the TUCASA TIA Mbeya choir — recorded by students, for the glory of
+                God.
+              </p>
               <div className="album-actions">
                 {choirChannels.map((channel) => {
                   const Icon = CHANNEL_ICONS[channel.platform];
@@ -429,32 +481,40 @@ export default function Home() {
                       href={channel.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`btn btn-sm ${channel.platform === 'youtube' ? 'btn-gold' : 'btn-glass'}`}
+                      className={`btn btn-sm ${channel.platform === 'youtube' ? 'btn-gold' : 'btn-outline'}`}
                     >
                       {Icon && <Icon width={17} height={17} />}
-                      {channel.platform === 'youtube' ? 'Watch on YouTube' : 'Follow on Instagram'}
+                      <span>{channel.platform === 'youtube' ? 'Watch on YouTube' : 'Follow on Instagram'}</span>
                     </a>
                   );
                 })}
                 {shopifyStoreUrl && (
-                  <a href={shopifyStoreUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-glass">
+                  <a href={shopifyStoreUrl} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline">
                     <ShopIcon width={17} height={17} />
-                    Buy the Album
+                    <span>Buy the Album</span>
                   </a>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="ministry-grid">
-            <article className="ministry-card">
-              <div className="ministry-icon"><BookIcon /></div>
-              <h3>Sabbath Service Guidelines</h3>
+          {/* Campus ministries: asymmetric grid — one tall feature, two stacked cards */}
+          <header className="editorial-masthead editorial-masthead-sm" data-reveal>
+            <span className="editorial-index font-mono">02 / Campus Ministries</span>
+            <h2 className="editorial-title editorial-title-sm">From the choir loft to the hostel Bible study.</h2>
+          </header>
+
+          <div className="editorial-ministries">
+            <article className="editorial-card editorial-card-feature" data-reveal>
+              <span className="editorial-card-num font-mono">A</span>
+              <h3>
+                <BookIcon width={20} height={20} /> Sabbath Service Guidelines
+              </h3>
               <Sw className="sw-card">{swahiliLabels.sabbathGuidelines}</Sw>
-              <ul className="ministry-schedule">
+              <ul className="editorial-schedule">
                 {sabbathSchedule.map((item) => (
                   <li key={item.title}>
-                    <span>{item.time}</span>
+                    <span className="font-mono">{item.time}</span>
                     <strong>
                       {item.title}
                       {item.sw && <Sw>{item.sw}</Sw>}
@@ -469,9 +529,11 @@ export default function Home() {
               </ul>
             </article>
 
-            <article className="ministry-card">
-              <div className="ministry-icon"><UsersIcon /></div>
-              <h3>Student Fellowship Updates</h3>
+            <article className="editorial-card" data-reveal style={{ '--reveal-i': 1 }}>
+              <span className="editorial-card-num font-mono">B</span>
+              <h3>
+                <UsersIcon width={20} height={20} /> Student Fellowship
+              </h3>
               <Sw className="sw-card">{swahiliLabels.fellowship}</Sw>
               <ul className="ministry-list">
                 {fellowshipUpdates.map((item) => (
@@ -483,9 +545,11 @@ export default function Home() {
               </ul>
             </article>
 
-            <article className="ministry-card">
-              <div className="ministry-icon"><HeartIcon /></div>
-              <h3>Welfare Programs</h3>
+            <article className="editorial-card" data-reveal style={{ '--reveal-i': 2 }}>
+              <span className="editorial-card-num font-mono">C</span>
+              <h3>
+                <HeartIcon width={20} height={20} /> Welfare Programs
+              </h3>
               <Sw className="sw-card">{swahiliLabels.welfare}</Sw>
               <ul className="ministry-list">
                 {welfarePrograms.map((item) => (
@@ -501,7 +565,7 @@ export default function Home() {
       </section>
 
       {/* ================= JOIN BAND ================= */}
-      <section className="join-band">
+      <section className="join-band" data-reveal>
         <div className="container join-band-inner">
           <div>
             <h2>Become part of the TUCASA family</h2>

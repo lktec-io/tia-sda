@@ -149,7 +149,7 @@
 
 .tr-chip.is-active {
   border-color: var(--chip-accent, var(--navy));
-  background: color-mix(in srgb, var(--chip-accent, #0B1F3A) 8%, #fff);
+  background: color-mix(in srgb, var(--chip-accent, #09182D) 8%, #fff);
   color: var(--navy);
   box-shadow: inset 0 0 0 1px var(--chip-accent, var(--navy));
 }
@@ -250,7 +250,7 @@
 .tr-preset:hover {
   border-style: solid;
   border-color: var(--gold);
-  background: rgba(197, 155, 39, 0.1);
+  background: rgba(212, 168, 67, 0.1);
 }
 
 .tr-preset-clear {
@@ -380,7 +380,7 @@
   max-width: 100%;
   padding: 3px 9px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--chip-accent, #0B1F3A) 10%, #fff);
+  background: color-mix(in srgb, var(--chip-accent, #09182D) 10%, #fff);
   color: var(--navy);
   font-size: 12.5px;
   font-weight: 600;
@@ -449,7 +449,7 @@
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--chip-accent, #0B1F3A) 10%, #fff);
+  background: color-mix(in srgb, var(--chip-accent, #09182D) 10%, #fff);
   color: var(--chip-accent, var(--navy));
 }
 

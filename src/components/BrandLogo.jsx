@@ -14,7 +14,7 @@ export default function BrandLogo({ className = '' }) {
   return (
     <span className={`logo-circle ${className}`.trim()}>
       {!missing && (
-        <img src={LOGO_SRC} alt="TUCASA TIA Mbeya — TIA SDA Church logo" onError={() => setMissing(true)} />
+        <img src={LOGO_SRC} alt="TUCASA TIA Mbeya — TIA SDA Church logo" decoding="async" onError={() => setMissing(true)} />
       )}
     </span>
   );

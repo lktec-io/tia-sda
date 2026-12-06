@@ -69,6 +69,19 @@ export const sabbathSchedule = [
   { time: 'Saturday · 3:30 PM', title: 'Adventist Youth (AY)', sw: 'Vijana wa Kiadventista', detail: 'Youth programs and fellowship.' }
 ];
 
+// Kinetic ticker under the hero (shown in Space Mono, uppercase, gold separators).
+export const tickerItems = [
+  'AMESHINDA • 2026 OFFICIAL ALBUM',
+  'Vespers · Friday sunset',
+  'Sabbath School · Saturday 9:00 AM',
+  'Divine Service · Saturday 11:00 AM',
+  'AY Programme · Saturday 3:30 PM',
+  'Mid-week prayer · Wednesday',
+  'Hostel Bible study groups',
+  'Campus evangelism',
+  'Karibu nyumbani · Welcome home'
+];
+
 // Badge on public announcements published within the last 48 hours.
 export const latestUpdateLabel = 'LATEST UPDATE • TAARIFA MPYA';
 

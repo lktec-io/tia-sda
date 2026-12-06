@@ -37,7 +37,7 @@
     text-align: center;
     padding-bottom: 10pt;
     margin-bottom: 12pt;
-    border-bottom: 2pt solid #C59B27;
+    border-bottom: 2pt solid #D4A843;
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -55,14 +55,14 @@
     font-size: 9pt;
     font-weight: 800;
     letter-spacing: 0.16em;
-    color: #A88421;
+    color: #B38B2E;
   }
 
   .print-title {
     margin: 2pt 0;
     font-size: 18pt;
     font-weight: 800;
-    color: #0B1F3A;
+    color: #09182D;
   }
 
   .print-meta {
@@ -105,7 +105,7 @@
 
   .print-summary strong {
     font-size: 12pt;
-    color: #0B1F3A;
+    color: #09182D;
   }
 
   /* ---- Minimal data matrix ---- */
@@ -126,8 +126,8 @@
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #0B1F3A;
-    border-bottom: 1.2pt solid #0B1F3A;
+    color: #09182D;
+    border-bottom: 1.2pt solid #09182D;
   }
 
   .print-table td {
@@ -224,7 +224,7 @@
 
   .receipt-number strong {
     font-size: 13pt;
-    color: #0B1F3A;
+    color: #09182D;
   }
 
   .receipt-lines {
@@ -254,13 +254,13 @@
     justify-content: space-between;
     align-items: center;
     padding: 10pt 12pt;
-    border: 1.5pt solid #0B1F3A;
+    border: 1.5pt solid #09182D;
     border-radius: 4pt;
   }
 
   .receipt-amount strong {
     font-size: 18pt;
-    color: #0B1F3A;
+    color: #09182D;
   }
 
   .receipt-verse {
@@ -268,7 +268,7 @@
     font-size: 9pt;
     font-style: italic;
     text-align: center;
-    color: #A88421;
+    color: #B38B2E;
   }
 }
 

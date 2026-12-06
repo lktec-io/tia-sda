@@ -38,13 +38,12 @@ const LEADER_NAV = [
   { to: '/leader/treasury', label: 'Treasury', sw: 'Hazina', icon: WalletIcon }
 ];
 
-// Thumb-friendly bottom bar on phones (< 768px): the four core destinations, plus
-// "More", which opens the slide-out drawer for everything else.
+// Phones (< 768px): one 4-tab bottom bar. Three destinations + "Menu", which opens the
+// drawer (Worship Roster, Flock Directory, Profile, leader tools, logout).
 const BOTTOM_NAV = [
   { to: '/dashboard', label: 'Overview', icon: GridIcon, end: true },
   { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, alert: true },
-  { to: '/dashboard/roster', label: 'Roster', icon: CalendarIcon },
-  { to: '/dashboard/profile', label: 'Profile', icon: UserIcon }
+  { to: '/dashboard/giving', label: 'My Giving', icon: WalletIcon }
 ];
 
 const PAGE_TITLES = {
@@ -176,6 +175,11 @@ export default function Dashboard() {
             <HomeIcon width={18} height={18} />
             <span>Public Website</span>
           </Link>
+          {/* Phones: the top bar has no logout button, so it lives in the menu. */}
+          <button type="button" className="side-link side-logout" onClick={handleLogout} disabled={signingOut}>
+            <LogoutIcon width={18} height={18} />
+            <span>{signingOut ? 'Signing out...' : 'Logout'}</span>
+          </button>
         </div>
       </aside>
 
@@ -212,6 +216,7 @@ export default function Dashboard() {
                 photoUrl={userProfile?.profilePictureUrl}
                 showStatus
               />
+              <span className="topbar-role">{formatRole(userProfile)}</span>
               <span className="topbar-user-text">
                 <strong>{fullName}</strong>
                 <small>
@@ -274,7 +279,7 @@ export default function Dashboard() {
           <span className="bottom-nav-icon">
             <MenuIcon width={21} height={21} />
           </span>
-          <span className="bottom-nav-label">More</span>
+          <span className="bottom-nav-label">Menu</span>
         </button>
       </nav>
     </div>
