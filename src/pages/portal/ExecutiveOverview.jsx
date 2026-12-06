@@ -9,7 +9,6 @@ import BrandLogo from '../../components/BrandLogo';
 import DonutChart from '../../components/charts/DonutChart';
 import GrowthChart from '../../components/charts/GrowthChart';
 import {
-  ArrowRightIcon,
   DownloadIcon,
   FileIcon,
   MegaphoneIcon,
@@ -162,7 +161,6 @@ export default function ExecutiveOverview() {
             <strong>Publish an Update</strong>
             <small>Announcement with poster</small>
           </span>
-          <ArrowRightIcon width={18} height={18} className="exec-action-arrow" />
         </Link>
 
         <button type="button" className="exec-action" onClick={downloadPdf} disabled={!ready || members.length === 0 || preparing}>
@@ -171,7 +169,6 @@ export default function ExecutiveOverview() {
             <strong>{preparing ? 'Preparing PDF…' : 'Export Registry to PDF'}</strong>
             <small>Branded, print-ready report</small>
           </span>
-          <ArrowRightIcon width={18} height={18} className="exec-action-arrow" />
         </button>
 
         <button type="button" className="exec-action" onClick={downloadCsv} disabled={!ready || members.length === 0}>
@@ -180,7 +177,6 @@ export default function ExecutiveOverview() {
             <strong>Download Member List</strong>
             <small>Spreadsheet (CSV)</small>
           </span>
-          <ArrowRightIcon width={18} height={18} className="exec-action-arrow" />
         </button>
 
         <Link to="/leader" className="exec-action">
@@ -189,7 +185,6 @@ export default function ExecutiveOverview() {
             <strong>Command Center</strong>
             <small>Registry & fee ledger</small>
           </span>
-          <ArrowRightIcon width={18} height={18} className="exec-action-arrow" />
         </Link>
       </section>
 
@@ -198,7 +193,7 @@ export default function ExecutiveOverview() {
         <div className="panel-head">
           <h3><MegaphoneIcon width={18} height={18} /> Latest Announcements</h3>
           <Link to="/leader/publish" className="panel-link">
-            Manage <ArrowRightIcon width={15} height={15} />
+            Manage
           </Link>
         </div>
         {feedStatus === 'loading' && (

@@ -4,11 +4,23 @@ export const ROLE_LABELS = {
   reader: 'Reader',
   member: 'Member',
   associate: 'Associate',
-  leader: 'Leader'
+  leader: 'Leader',
+  treasurer: 'Treasurer'
 };
 
-// Every account is active immediately; role alone decides leader access.
+// Every account is active immediately; role alone decides access.
 export const isLeaderProfile = (profile) => profile?.role === 'leader';
+
+// The treasurer is a separate role: only treasurers see tithe & offering records.
+// Leaders appoint one from the member file; nobody can register as treasurer.
+export const isTreasurerProfile = (profile) => profile?.role === 'treasurer';
+
+// Roles a leader may assign from the member file (leader is granted only via the
+// verified leader sign-up, and other leaders cannot be changed here).
+export const ASSIGNABLE_ROLES = ['reader', 'member', 'associate', 'treasurer'];
+
+/** Announcement audience for a role: treasurers read what members read. */
+export const feedRoleFor = (role) => (role === 'treasurer' ? 'member' : role ?? null);
 
 export const formatRole = (profile) => ROLE_LABELS[profile?.role] || profile?.role || '—';
 

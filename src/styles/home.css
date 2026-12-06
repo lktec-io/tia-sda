@@ -63,26 +63,6 @@
   letter-spacing: 0.1em;
 }
 
-/* Gold underline that expands from the centre on hover/focus. */
-.navbar-brand-text strong::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--grad-gold);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.navbar-brand:hover .navbar-brand-text strong::after,
-.navbar-brand:focus-visible .navbar-brand-text strong::after {
-  transform: scaleX(1);
-}
-
 .navbar-brand-text small {
   font-size: 12px;
   color: #cbd5e1;
@@ -108,19 +88,6 @@
   font-weight: 700;
   padding: 6px 0;
   transition: color var(--t-fast);
-}
-
-.navbar-links a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--gold);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--t-base);
 }
 
 .navbar-links a:hover {
@@ -231,54 +198,46 @@
   inset: 0;
   z-index: 1;
   overflow: hidden;
-  --slide-duration: 5882ms;
 }
 
-/* Every slide is transparent until it runs dynamicFadeZoom. Active and leaving slides
-   share the SAME animation, so a slide's class switching from active → leaving does
-   not restart it: it simply finishes its own 85–100% fade-out while the next slide
-   fades in over the identical time window — a perfectly even cross-fade. */
+/* Right-to-left horizontal slides: the incoming photo enters from the right while the
+   outgoing one leaves to the left (transform only — composited, no layout work).
+   Idle slides wait off-screen to the right. */
 .hero-slide {
   position: absolute;
   inset: 0;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  opacity: 0;
-  transform: scale(1);
-  will-change: opacity, transform;
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
   backface-visibility: hidden;
 }
 
-.hero-slide.is-active,
-.hero-slide.is-leaving {
-  animation: dynamicFadeZoom var(--slide-duration) linear forwards;
+.hero-slide.is-active {
+  transform: translate3d(0, 0, 0);
+  animation: heroSlideIn 0.95s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
-/* Single image (or motion disabled): show it steadily, no fade-out. */
+.hero-slide.is-leaving {
+  transform: translate3d(-100%, 0, 0);
+  animation: heroSlideOut 0.95s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* Single image (or motion disabled): show it steadily. */
 .hero-slide.is-static {
-  opacity: 1;
+  transform: none;
   animation: none;
 }
 
-/* 15% fade in → hold → 85–100% fade out, with a slow 1.00 → 1.04 zoom throughout.
-   The slide duration is interval ÷ 0.85, so each fade-out lines up exactly with the
-   next slide's fade-in. */
-@keyframes dynamicFadeZoom {
-  0% {
-    opacity: 0;
-    transform: scale(1);
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.08);
-  }
+@keyframes heroSlideIn {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes heroSlideOut {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100%, 0, 0); }
 }
 
 /* Introduction line: every line stacked in one grid cell, cross-faded on the slide
@@ -318,15 +277,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Beats the global reduced-motion rule, which would otherwise jump to the 100%
-     (transparent) frame. */
   .hero-slide.is-active,
   .hero-slide.is-leaving {
     animation: none !important;
-  }
-
-  .hero-slide.is-active {
-    opacity: 1;
   }
 }
 
@@ -379,57 +332,6 @@
 .hero-copy .hero-pillars,
 .worship-word-sw {
   text-shadow: 0 1px 2px rgba(5, 15, 27, 0.55), 0 4px 18px rgba(5, 15, 27, 0.45);
-}
-
-.hero-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
-}
-
-.hero-glow {
-  position: absolute;
-  z-index: 2;
-  border-radius: 50%;
-  filter: blur(80px);
-}
-
-.hero-glow-gold {
-  width: 460px;
-  height: 460px;
-  top: -140px;
-  right: -80px;
-  background: rgba(212, 168, 67, 0.3);
-}
-
-.hero-glow-blue {
-  width: 520px;
-  height: 520px;
-  bottom: -220px;
-  left: -160px;
-  background: rgba(36, 90, 140, 0.7);
-}
-
-.hero-ring {
-  position: absolute;
-  z-index: 2;
-  width: 640px;
-  height: 640px;
-  right: -180px;
-  top: 50%;
-  transform: translateY(-50%);
-  border-radius: 50%;
-  border: 1px solid rgba(212, 168, 67, 0.18);
-  box-shadow:
-    0 0 0 60px rgba(255, 255, 255, 0.015),
-    0 0 0 120px rgba(255, 255, 255, 0.012);
 }
 
 /* ---------- Scripture phrase under the headline (locked to the slide index) ---------- */
@@ -688,19 +590,6 @@
     radial-gradient(circle at 70% 95%, rgba(26, 68, 108, 0.65) 0%, transparent 45%),
     linear-gradient(180deg, #06121f 0%, #0A1A31 45%, #0d2742 100%);
   color: #e2e8f0;
-}
-
-.announcements-showcase::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 75%);
-  pointer-events: none;
 }
 
 .announcements-showcase > .container {
@@ -1174,14 +1063,6 @@
   background: linear-gradient(135deg, #0A1A31 0%, #09182D 50%, #1a446c 100%);
   box-shadow: var(--shadow-lg);
   color: var(--white);
-}
-
-.album-showcase::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 20% 50%, rgba(212, 168, 67, 0.22) 0%, transparent 55%);
-  pointer-events: none;
 }
 
 /* Native HTML5 video frame */
@@ -1670,10 +1551,6 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  .navbar-links a::after {
-    display: none;
-  }
-
   .navbar-actions .btn {
     flex: 1;
     height: 46px;
@@ -1752,10 +1629,6 @@
 
   .worship-word-en {
     letter-spacing: 0.08em;
-  }
-
-  .hero-ring {
-    display: none;
   }
 }
 
@@ -2379,5 +2252,112 @@
     justify-content: center;
     row-gap: 8px;
     padding: 0 16px;
+  }
+}
+
+/* ==========================================================================
+   HIGHLIGHT CAROUSEL — right-to-left auto-sliding cards
+   ========================================================================== */
+.carousel {
+  position: relative;
+  overflow: hidden;
+  margin: 56px 0 0;
+  padding: 4px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+.carousel-track {
+  display: flex;
+  width: max-content;
+  animation: carouselSlide 60s linear infinite;
+  will-change: transform;
+}
+
+.carousel:hover .carousel-track,
+.carousel:focus-within .carousel-track {
+  animation-play-state: paused;
+}
+
+.carousel-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: 16px;
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+
+.carousel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 260px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+}
+
+.carousel-kind {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.carousel-card strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.carousel-card em {
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.carousel-card p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-soft);
+  white-space: normal;
+}
+
+/* Moving left continuously: content enters from the right edge. */
+@keyframes carouselSlide {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (max-width: 560px) {
+  .carousel {
+    margin-top: 40px;
+  }
+
+  .carousel-card {
+    width: 220px;
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel {
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow-x: auto;
+  }
+
+  .carousel-track {
+    animation: none;
+  }
+
+  .carousel-group[aria-hidden='true'] {
+    display: none;
   }
 }

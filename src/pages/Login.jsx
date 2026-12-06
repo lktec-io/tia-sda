@@ -12,7 +12,6 @@ import { useAuth } from '../context/AuthContext';
 import BrandLogo from '../components/BrandLogo';
 import {
   AlertIcon,
-  ArrowRightIcon,
   CheckIcon,
   EyeIcon,
   EyeOffIcon,
@@ -259,10 +258,7 @@ export default function Login() {
                 Signing in...
               </>
             ) : (
-              <>
-                Sign In
-                <ArrowRightIcon width={18} height={18} />
-              </>
+              'Sign In'
             )}
           </button>
         </form>
@@ -276,38 +272,14 @@ export default function Login() {
 
   return (
     <div className="auth-page">
-      <aside className="auth-brand">
-        <div className="auth-brand-inner">
-          <Link to="/" className="auth-brand-top">
-            <BrandLogo />
-            <span>TUCASA TIA MBEYA</span>
-          </Link>
-
-          <div className="auth-brand-copy">
-            <span className="eyebrow">Member Portal</span>
-            <h2>Worship, fellowship and service — all in one place.</h2>
-            <p>
-              Access announcements, ministry schedules and your fellowship profile as part of the
-              TIA SDA Student Church family in Mbeya.
-            </p>
-          </div>
-
-          <blockquote className="auth-verse">
-            “Remember the sabbath day, to keep it holy.”
-            <cite>Exodus 20:8</cite>
-          </blockquote>
-        </div>
-      </aside>
-
-      <main className="auth-main">
-        <div className="auth-card">
-          <div className="auth-logo">
-            <BrandLogo className="logo-lg" />
-          </div>
-          {renderCardBody()}
-        </div>
-        <Link to="/" className="auth-back">← Back to public website</Link>
+      <main className="auth-card">
+        <Link to="/" className="auth-brand-block" aria-label="TIA SDA Church — home">
+          <BrandLogo className="logo-lg" />
+          <span className="auth-brand-name">TIA SDA CHURCH · TUCASA</span>
+        </Link>
+        {renderCardBody()}
       </main>
+      <Link to="/" className="auth-back">Back to public website</Link>
     </div>
   );
 }

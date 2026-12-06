@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRightIcon, CalendarIcon, ChurchIcon, ClockIcon } from './Icons';
+import { CalendarIcon, ChurchIcon, ClockIcon } from './Icons';
 import { categorySwahili, latestUpdateLabel } from '../data/siteContent';
 import { cloudinaryBanner } from '../lib/cloudinary';
 import { formatDate, formatLongDate, toDate } from '../utils/format';
@@ -114,7 +114,7 @@ export default function PublicAnnouncementCard({ announcement, onOpen }) {
 
         {clickable && (
           <span className="announcement-more" aria-hidden="true">
-            Read full announcement <ArrowRightIcon width={15} height={15} />
+            Read full announcement
           </span>
         )}
       </div>

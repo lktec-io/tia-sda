@@ -4,11 +4,13 @@
  *  - Only same-origin GET requests are handled. Firebase (Auth/Firestore), Cloudinary,
  *    Google Fonts and every other cross-origin request go straight to the network.
  *  - Page navigations: network first; when offline, the cached app shell is served.
- *  - /assets/* (content-hashed by Vite, immutable): cache first.
+ *  - Hashed Vite build files (/assets/*.js|css|woff2): cache first (immutable).
+ *  - Photos & video in /assets/ (tucasa1.jpg, choir.mp4 …) are NEVER cached by the
+ *    worker, so a replaced photo in public/assets/ shows on the next refresh.
  *  - Logo + manifest: stale-while-revalidate.
  * Bump CACHE_VERSION to discard old caches after a breaking change.
  */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const SHELL_CACHE = `tucasa-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `tucasa-assets-${CACHE_VERSION}`;
 const SHELL_URL = '/index.html';
@@ -57,6 +59,9 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
+  // Photos / video: always straight from the network (no worker cache).
+  if (/\.(jpe?g|png|webp|gif|avif|svg|mp4|webm)$/i.test(url.pathname) && url.pathname !== '/logo.png') return;
 
   // Hashed build output never changes for a given URL
   if (url.pathname.startsWith('/assets/') && /\.(js|css|woff2?)$/.test(url.pathname)) {

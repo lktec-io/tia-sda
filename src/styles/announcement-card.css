@@ -27,29 +27,11 @@
     box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Gold hairline that lights up across the top edge on hover */
-.announcement-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 10%;
-  right: 10%;
-  z-index: 2;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(212, 168, 67, 0.9), transparent);
-  opacity: 0;
-  transition: opacity 0.45s ease;
-}
-
 .announcement-card.is-clickable:hover,
 .announcement-card.is-clickable:has(.announcement-open:focus-visible) {
   transform: translateY(-8px) scale(1.02);
   border-color: rgba(212, 168, 67, 0.45);
   animation: cardGlow 2.4s ease-in-out infinite;
-}
-
-.announcement-card.is-clickable:hover::before {
-  opacity: 1;
 }
 
 @keyframes cardGlow {

@@ -4,7 +4,8 @@ import { createUserWithEmailAndPassword, deleteUser } from 'firebase/auth';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import SearchableSelect from '../components/SearchableSelect';
-import { CameraIcon, CheckIcon, CloseIcon, LockIcon } from '../components/Icons';
+import BrandLogo from '../components/BrandLogo';
+import { CameraIcon, CheckIcon, CloseIcon, EyeIcon, EyeOffIcon, LockIcon } from '../components/Icons';
 import {
   ACADEMIC_LEVELS,
   HOUSE_NUMBER_MAX,
@@ -19,6 +20,7 @@ import {
   uploadImage,
   validateImage
 } from '../lib/cloudinary';
+import '../styles/auth.css';
 
 const INITIAL_FORM = {
   fullName: '',
@@ -77,6 +79,7 @@ export default function Registration() {
   const [formData, setFormData] = useState(INITIAL_FORM);
 
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
   // Profile picture (uploaded to Cloudinary the moment it is selected)
@@ -266,464 +269,33 @@ export default function Registration() {
     }
   };
 
+  const courseOptions = levelCourses.map((course) => `${course.code} — ${course.name}`);
+  const courseLabel = levelCourses.find((c) => c.code === formData.courseCode);
+  const photoBusy = uploadState === 'uploading';
+
   return (
-    <div className="tucasa-register-container">
-      <style>{`
-        .tucasa-register-container {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          min-height: 100vh;
-          background: #f4f7f9;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          padding: 40px 20px;
-          box-sizing: border-box;
-        }
+    <div className="auth-page">
+      <main className="auth-card auth-card-wide">
+        <Link to="/" className="auth-brand-block" aria-label="TIA SDA Church — home">
+          <BrandLogo className="logo-lg" />
+          <span className="auth-brand-name">TIA SDA CHURCH · TUCASA</span>
+        </Link>
 
-        .tucasa-card {
-          background: #ffffff;
-          width: 100%;
-          max-width: 650px;
-          border: 1px solid #e2e8f0;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-          border-radius: 4px;
-          overflow: hidden;
-        }
-
-        .tucasa-header {
-          background: linear-gradient(135deg, #09182D 0%, #1a446c 100%);
-          color: #ffffff;
-          padding: 30px;
-          text-align: center;
-          border-bottom: 3px solid #D4A843;
-        }
-
-        .tucasa-header h2 {
-          color: #ffffff;
-          margin: 0;
-          font-size: 24px;
-          font-weight: 700;
-          letter-spacing: 0.5px;
-        }
-
-        .tucasa-header p {
-          margin: 8px 0 0 0;
-          font-size: 14px;
-          color: #cbd5e1;
-        }
-
-        .tucasa-form {
-          padding: 35px;
-        }
-
-        .form-section-title {
-          font-size: 14px;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-          color: #64748b;
-          margin: 20px 0 15px 0;
-          font-weight: 700;
-          border-bottom: 1px solid #f1f5f9;
-          padding-bottom: 5px;
-        }
-
-        .form-section-title:first-of-type {
-          margin-top: 0;
-        }
-
-        .grid-2 {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 20px;
-        }
-
-        .form-group {
-          margin-bottom: 20px;
-          display: flex;
-          flex-direction: column;
-        }
-
-        .form-group label {
-          font-size: 14px;
-          font-weight: 600;
-          color: #334155;
-          margin-bottom: 6px;
-        }
-
-        .form-group input,
-        .form-group select {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          height: 42px;
-          padding: 0 12px;
-          font-size: 15px;
-          border: 1px solid #cbd5e1;
-          border-radius: 4px;
-          background-color: #ffffff;
-          color: #1e293b;
-          outline: none;
-          transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus {
-          border-color: #1a446c;
-          box-shadow: 0 0 0 3px rgba(26, 68, 108, 0.15);
-        }
-
-        .alert-box {
-          padding: 12px;
-          border-radius: 4px;
-          font-size: 14px;
-          margin-bottom: 20px;
-          font-weight: 600;
-        }
-
-        .alert-box.error {
-          background-color: #fef2f2;
-          color: #b91c1c;
-          border: 1px solid #fee2e2;
-        }
-
-        .alert-box.info {
-          background-color: #eff6ff;
-          color: #1d4ed8;
-          border: 1px solid #dbeafe;
-        }
-
-        .alert-box.success {
-          background-color: #f0fdf4;
-          color: #15803d;
-          border: 1px solid #dcfce7;
-        }
-
-        .submit-btn {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          width: 100%;
-          height: 46px;
-          background-color: #1a446c;
-          color: #ffffff;
-          border: none;
-          border-radius: 4px;
-          font-size: 16px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: background-color 0.2s;
-          margin-top: 15px;
-        }
-
-        .submit-btn:hover {
-          background-color: #09182D;
-        }
-
-        .submit-btn:disabled {
-          background-color: #94a3b8;
-          cursor: not-allowed;
-        }
-
-        .form-group .ss {
-          --ss-height: 42px;
-        }
-
-        .form-group select:disabled {
-          background-color: #f8fafc;
-          color: #94a3b8;
-          cursor: not-allowed;
-        }
-
-        /* ---------- Profile picture upload zone ---------- */
-        .upload-zone {
-          display: flex;
-          align-items: center;
-          gap: 20px;
-          padding: 18px;
-          margin-bottom: 24px;
-          border: 1.5px dashed #cbd5e1;
-          border-radius: 6px;
-          background: #f8fafc;
-          transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
-        }
-
-        .upload-zone.is-drag {
-          border-color: #1a446c;
-          background: #eef3f8;
-          box-shadow: 0 0 0 3px rgba(26, 68, 108, 0.12);
-        }
-
-        .upload-zone.is-done {
-          border-style: solid;
-          border-color: #bbf7d0;
-          background: #f0fdf4;
-        }
-
-        .upload-zone.is-error {
-          border-color: #fecaca;
-          background: #fef2f2;
-        }
-
-        .upload-zone.is-disabled {
-          opacity: 0.75;
-        }
-
-        .upload-avatar {
-          position: relative;
-          flex-shrink: 0;
-          width: 84px;
-          height: 84px;
-          border-radius: 50%;
-          overflow: hidden;
-          display: grid;
-          place-items: center;
-          background: linear-gradient(135deg, #09182D 0%, #1a446c 100%);
-          border: 3px solid #D4A843;
-          color: #D4A843;
-          box-shadow: 0 6px 16px -6px rgba(9, 24, 45, 0.4);
-        }
-
-        .upload-avatar img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
-        .upload-avatar-overlay {
-          position: absolute;
-          inset: 0;
-          display: grid;
-          place-items: center;
-          background: rgba(9, 24, 45, 0.55);
-        }
-
-        .upload-spinner {
-          width: 26px;
-          height: 26px;
-          border-radius: 50%;
-          border: 3px solid rgba(255, 255, 255, 0.35);
-          border-top-color: #ffffff;
-          animation: upload-spin 0.8s linear infinite;
-        }
-
-        @keyframes upload-spin {
-          to { transform: rotate(360deg); }
-        }
-
-        .upload-badge {
-          position: absolute;
-          right: 2px;
-          bottom: 2px;
-          width: 24px;
-          height: 24px;
-          border-radius: 50%;
-          display: grid;
-          place-items: center;
-          background: #15803d;
-          color: #ffffff;
-          border: 2px solid #ffffff;
-        }
-
-        .upload-body {
-          flex: 1;
-          min-width: 0;
-        }
-
-        .upload-title {
-          font-size: 15px;
-          font-weight: 800;
-          color: #09182D;
-          margin: 0 0 2px;
-        }
-
-        .upload-hint {
-          font-size: 13px;
-          color: #64748b;
-          margin: 0 0 12px;
-        }
-
-        .upload-status {
-          font-size: 13px;
-          font-weight: 700;
-          margin: 0 0 12px;
-        }
-
-        .upload-status.is-done { color: #15803d; }
-        .upload-status.is-error { color: #b91c1c; }
-        .upload-status.is-uploading { color: #1d4ed8; }
-
-        .upload-actions {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-        }
-
-        .upload-btn {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          height: 36px;
-          padding: 0 14px;
-          border-radius: 4px;
-          font-size: 14px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: background-color 0.2s, border-color 0.2s, color 0.2s;
-        }
-
-        .upload-btn-primary {
-          background: #1a446c;
-          color: #ffffff;
-          border: 1px solid #1a446c;
-        }
-
-        .upload-btn-primary:hover {
-          background: #09182D;
-        }
-
-        .upload-btn-ghost {
-          background: #ffffff;
-          color: #475569;
-          border: 1px solid #cbd5e1;
-        }
-
-        .upload-btn-ghost:hover {
-          border-color: #b91c1c;
-          color: #b91c1c;
-        }
-
-        .upload-btn:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
-
-        .upload-input {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          opacity: 0;
-          pointer-events: none;
-        }
-
-        /* ---------- Leader verification (slides open) ---------- */
-        .leader-key {
-          display: grid;
-          grid-template-rows: 0fr;
-          opacity: 0;
-          transition: grid-template-rows 0.35s ease, opacity 0.25s ease, margin 0.35s ease;
-        }
-
-        .leader-key.is-open {
-          grid-template-rows: 1fr;
-          opacity: 1;
-          margin-bottom: 20px;
-        }
-
-        .leader-key-inner {
-          overflow: hidden;
-          min-height: 0;
-        }
-
-        .leader-key-panel {
-          padding: 16px 16px 0;
-          border: 1px solid #1a446c;
-          border-left: 4px solid #D4A843;
-          border-radius: 4px;
-          background: linear-gradient(135deg, #f8fafc 0%, #eef3f8 100%);
-        }
-
-        .leader-key-head {
-          display: flex;
-          align-items: flex-start;
-          gap: 12px;
-          margin-bottom: 14px;
-        }
-
-        .leader-key-head strong {
-          display: block;
-          font-size: 14px;
-          color: #09182D;
-        }
-
-        .leader-key-head span {
-          font-size: 13px;
-          color: #64748b;
-        }
-
-        .leader-key-icon {
-          display: grid;
-          place-items: center;
-          flex-shrink: 0;
-          width: 32px;
-          height: 32px;
-          border-radius: 4px;
-          background: linear-gradient(135deg, #09182D 0%, #1a446c 100%);
-          color: #D4A843;
-        }
-
-        .leader-key .form-group input {
-          letter-spacing: 0.08em;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .leader-key {
-            transition: none;
-          }
-        }
-
-        .login-link {
-          margin-top: 20px;
-          text-align: center;
-          font-size: 14px;
-          color: #64748b;
-        }
-
-        .login-link a {
-          color: #1a446c;
-          font-weight: 700;
-          text-decoration: none;
-        }
-
-        .login-link a:hover {
-          text-decoration: underline;
-        }
-
-        @media (max-width: 600px) {
-          .grid-2 {
-            grid-template-columns: 1fr;
-            gap: 0;
-          }
-          .tucasa-form {
-            padding: 20px;
-          }
-          .upload-zone {
-            flex-direction: column;
-            text-align: center;
-          }
-          .upload-actions {
-            justify-content: center;
-          }
-        }
-      `}</style>
-
-      <div className="tucasa-card">
-        <div className="tucasa-header">
-          <h2>TUCASA TIA MBEYA</h2>
-          <p>Student Church Member Portal Registration</p>
+        <div className="auth-card-head">
+          <h1>Join the fellowship</h1>
+          <p>Create your TUCASA TIA Mbeya member account in a few steps.</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="tucasa-form">
-          {message.text && (
-            <div className={`alert-box ${message.type}`} role={message.type === 'error' ? 'alert' : 'status'}>
-              {message.text}
-            </div>
-          )}
+        {message.text && (
+          <div className={`alert alert-${message.type}`} role={message.type === 'error' ? 'alert' : 'status'}>
+            <span>{message.text}</span>
+          </div>
+        )}
 
+        <form onSubmit={handleSubmit} className="reg-form">
+          {/* ---------- Profile photo (circular, instant preview) ---------- */}
           <div
-            className={[
-              'upload-zone',
-              dragActive ? 'is-drag' : '',
-              uploadState === 'done' ? 'is-done' : '',
-              uploadState === 'error' ? 'is-error' : '',
-              isCloudinaryConfigured ? '' : 'is-disabled'
-            ].join(' ')}
+            className={['reg-photo', dragActive ? 'is-drag' : '', uploadState === 'error' ? 'is-error' : ''].join(' ').trim()}
             onDragOver={(e) => {
               e.preventDefault();
               if (isCloudinaryConfigured) setDragActive(true);
@@ -731,270 +303,316 @@ export default function Registration() {
             onDragLeave={() => setDragActive(false)}
             onDrop={handleDrop}
           >
-            <div className="upload-avatar">
-              {previewUrl ? (
-                <img src={previewUrl} alt="Selected profile picture preview" />
-              ) : (
-                <CameraIcon width={30} height={30} />
-              )}
-              {uploadState === 'uploading' && (
-                <span className="upload-avatar-overlay"><span className="upload-spinner" /></span>
+            <button
+              type="button"
+              className="reg-avatar"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={!isCloudinaryConfigured || loading || photoBusy}
+              aria-label={previewUrl ? 'Change profile picture' : 'Choose a profile picture'}
+            >
+              {previewUrl ? <img src={previewUrl} alt="" /> : <CameraIcon width={30} height={30} />}
+              {photoBusy && (
+                <span className="reg-avatar-overlay">
+                  <span className="spinner spinner-light" />
+                </span>
               )}
               {uploadState === 'done' && (
-                <span className="upload-badge"><CheckIcon width={13} height={13} /></span>
+                <span className="reg-avatar-badge">
+                  <CheckIcon width={12} height={12} />
+                </span>
               )}
-            </div>
+            </button>
 
-            <div className="upload-body">
-              <p className="upload-title">Upload Profile Picture</p>
-
+            <div className="reg-photo-text">
+              <strong>Profile Picture</strong>
               {!isCloudinaryConfigured ? (
-                <p className="upload-hint">Photo uploads are not available right now. You can register without one.</p>
-              ) : uploadState === 'uploading' ? (
-                <p className="upload-status is-uploading" role="status">Uploading your photo...</p>
+                <p>Photo uploads are not available right now. You can register without one.</p>
+              ) : photoBusy ? (
+                <p role="status">Uploading your photo…</p>
               ) : uploadState === 'done' ? (
-                <p className="upload-status is-done" role="status">Photo uploaded successfully.</p>
+                <p className="is-done" role="status">Photo uploaded.</p>
               ) : uploadState === 'error' ? (
-                <p className="upload-status is-error" role="alert">{uploadError}</p>
+                <p className="is-error" role="alert">{uploadError}</p>
               ) : (
-                <p className="upload-hint">Optional · JPG, PNG or WebP up to 5 MB. Drag & drop or browse.</p>
+                <p>Optional · JPG, PNG or WebP up to 5 MB. Tap the circle or drop a photo.</p>
               )}
-
-              {isCloudinaryConfigured && (
-                <div className="upload-actions">
-                  <button
-                    type="button"
-                    className="upload-btn upload-btn-primary"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={loading || uploadState === 'uploading'}
-                  >
-                    <CameraIcon width={16} height={16} />
-                    {previewUrl ? 'Change Photo' : 'Choose Photo'}
-                  </button>
-                  {previewUrl && (
-                    <button
-                      type="button"
-                      className="upload-btn upload-btn-ghost"
-                      onClick={removePhoto}
-                      disabled={loading}
-                    >
-                      <CloseIcon width={16} height={16} />
-                      Remove
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <input
-                ref={fileInputRef}
-                className="upload-input"
-                type="file"
-                accept={ACCEPTED_IMAGE_TYPES.join(',')}
-                onChange={handleFileInput}
-                tabIndex={-1}
-                aria-hidden="true"
-              />
             </div>
-          </div>
 
-          <div className="form-section-title">Personal Details</div>
-          <div className="form-group">
-            <label>Full Name</label>
+            {isCloudinaryConfigured && previewUrl && (
+              <div className="reg-photo-actions">
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={loading || photoBusy}
+                >
+                  <CameraIcon width={15} height={15} />
+                  <span>Change</span>
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={removePhoto} disabled={loading}>
+                  <CloseIcon width={15} height={15} />
+                  <span>Remove</span>
+                </button>
+              </div>
+            )}
+
             <input
-              type="text"
-              name="fullName"
-              value={formData.fullName}
-              onChange={handleChange}
-              placeholder="Enter your full name"
-              required
+              ref={fileInputRef}
+              className="upload-input"
+              type="file"
+              accept={ACCEPTED_IMAGE_TYPES.join(',')}
+              onChange={handleFileInput}
+              tabIndex={-1}
+              aria-hidden="true"
             />
           </div>
 
-          <div className="grid-2">
-            <div className="form-group">
-              <label>Email Address</label>
+          {/* ---------- 1 · Personal ---------- */}
+          <fieldset className="reg-section">
+            <legend className="reg-section-title">
+              <span className="reg-step">1</span> Personal details
+            </legend>
+
+            <div className="reg-field">
+              <label htmlFor="reg-name">Full Name</label>
               <input
-                type="email"
-                name="email"
-                value={formData.email}
+                id="reg-name"
+                type="text"
+                name="fullName"
+                autoComplete="name"
+                value={formData.fullName}
                 onChange={handleChange}
-                placeholder="name@example.com"
+                placeholder="Enter your full name"
                 required
               />
             </div>
-            <div className="form-group">
-              <label>Phone Number</label>
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="e.g. 0712345678"
-                required
-              />
-            </div>
-          </div>
 
-          <div className="grid-2">
-            <div className="form-group">
-              <label>Password</label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Create password"
-                minLength={6}
-                required
-              />
+            <div className="reg-grid">
+              <div className="reg-field">
+                <label htmlFor="reg-email">Email Address</label>
+                <input
+                  id="reg-email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="name@example.com"
+                  required
+                />
+              </div>
+              <div className="reg-field">
+                <label htmlFor="reg-phone">Phone Number</label>
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  name="phone"
+                  autoComplete="tel"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  placeholder="e.g. 0712345678"
+                  required
+                />
+              </div>
             </div>
-            <div className="form-group">
-              <label>Confirm Password</label>
-              <input
-                type="password"
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                placeholder="Repeat password"
-                required
-              />
-            </div>
-          </div>
 
-          <div className="form-section-title">Church & Campus Details</div>
-
-          <div className="grid-2">
-            <div className="form-group">
-              <label htmlFor="reg-access">Registration Access Level</label>
-              <select id="reg-access" name="accessLevel" value={formData.accessLevel} onChange={handleChange}>
-                <option value="reader">Reader (Visitor / Network)</option>
-                <option value="member">Member (Active Student)</option>
-                <option value="associate">Associate (Alumni / Supporter)</option>
-                <option value="leader">Leader (Church Leadership)</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label htmlFor="reg-ministry">Ministry Wing / Choir</label>
-              <select id="reg-ministry" name="ministryWing" value={formData.ministryWing} onChange={handleChange}>
-                {MINISTRY_WINGS.map((wing) => (
-                  <option key={wing.value} value={wing.value}>{wing.label}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Slides open only when "Leader" is selected. */}
-          <div className={`leader-key ${isLeaderSignup ? 'is-open' : ''}`} aria-hidden={!isLeaderSignup}>
-            <div className="leader-key-inner">
-              <div className="leader-key-panel">
-                <div className="leader-key-head">
-                  <span className="leader-key-icon"><LockIcon width={16} height={16} /></span>
-                  <div>
-                    <strong>Leadership verification required</strong>
-                    <span>Leader accounts get full Command Center access immediately.</span>
-                  </div>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="reg-leader-key">Leader Verification Passcode</label>
+            <div className="reg-grid">
+              <div className="reg-field">
+                <label htmlFor="reg-password">Password</label>
+                <div className="password-wrap">
                   <input
-                    id="reg-leader-key"
-                    type="password"
-                    name="leaderPasscode"
-                    value={formData.leaderPasscode}
+                    id="reg-password"
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    autoComplete="new-password"
+                    value={formData.password}
                     onChange={handleChange}
-                    placeholder="Enter official leader key"
-                    autoComplete="off"
-                    maxLength={200}
-                    disabled={!isLeaderSignup}
-                    tabIndex={isLeaderSignup ? 0 : -1}
-                    required={isLeaderSignup}
+                    placeholder="At least 6 characters"
+                    minLength={6}
+                    required
                   />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
+                  >
+                    {showPassword ? <EyeOffIcon width={18} height={18} /> : <EyeIcon width={18} height={18} />}
+                  </button>
+                </div>
+              </div>
+              <div className="reg-field">
+                <label htmlFor="reg-confirm">Confirm Password</label>
+                <input
+                  id="reg-confirm"
+                  type={showPassword ? 'text' : 'password'}
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  placeholder="Repeat password"
+                  required
+                />
+              </div>
+            </div>
+          </fieldset>
+
+          {/* ---------- 2 · Church ---------- */}
+          <fieldset className="reg-section">
+            <legend className="reg-section-title">
+              <span className="reg-step">2</span> Church &amp; ministry
+            </legend>
+
+            <div className="reg-grid">
+              <div className="reg-field">
+                <label htmlFor="reg-access">Access Level</label>
+                <select id="reg-access" name="accessLevel" value={formData.accessLevel} onChange={handleChange}>
+                  <option value="reader">Reader (Visitor / Network)</option>
+                  <option value="member">Member (Active Student)</option>
+                  <option value="associate">Associate (Alumni / Supporter)</option>
+                  <option value="leader">Leader (Church Leadership)</option>
+                </select>
+              </div>
+              <div className="reg-field">
+                <label htmlFor="reg-ministry">Ministry Wing / Choir</label>
+                <select id="reg-ministry" name="ministryWing" value={formData.ministryWing} onChange={handleChange}>
+                  {MINISTRY_WINGS.map((wing) => (
+                    <option key={wing.value} value={wing.value}>{wing.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Opens only when "Leader" is selected. */}
+            <div className={`leader-key ${isLeaderSignup ? 'is-open' : ''}`} aria-hidden={!isLeaderSignup}>
+              <div className="leader-key-inner">
+                <div className="leader-key-panel">
+                  <div className="leader-key-head">
+                    <span className="leader-key-icon"><LockIcon width={16} height={16} /></span>
+                    <div>
+                      <strong>Leadership verification required</strong>
+                      <span>Leader accounts get full Command Center access immediately.</span>
+                    </div>
+                  </div>
+                  <div className="reg-field">
+                    <label htmlFor="reg-leader-key">Leader Verification Passcode</label>
+                    <input
+                      id="reg-leader-key"
+                      type="password"
+                      name="leaderPasscode"
+                      value={formData.leaderPasscode}
+                      onChange={handleChange}
+                      placeholder="Enter official leader key"
+                      autoComplete="off"
+                      maxLength={200}
+                      disabled={!isLeaderSignup}
+                      tabIndex={isLeaderSignup ? 0 : -1}
+                      required={isLeaderSignup}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </fieldset>
 
-          <div className="form-section-title">Academic Details</div>
+          {/* ---------- 3 · Academic ---------- */}
+          <fieldset className="reg-section">
+            <legend className="reg-section-title">
+              <span className="reg-step">3</span> Academic details
+            </legend>
 
-          <div className="grid-2">
-            <div className="form-group">
-              <label htmlFor="reg-level">Academic Qualification Level</label>
-              <select id="reg-level" name="academicLevel" value={formData.academicLevel} onChange={handleChange} required>
-                <option value="" disabled>Select your level</option>
-                {ACADEMIC_LEVELS.map((level) => (
-                  <option key={level.value} value={level.value}>{level.label}</option>
-                ))}
-              </select>
+            <div className="reg-grid">
+              <div className="reg-field">
+                <label htmlFor="reg-level">Qualification Level</label>
+                <select id="reg-level" name="academicLevel" value={formData.academicLevel} onChange={handleChange} required>
+                  <option value="" disabled>Select your level</option>
+                  {ACADEMIC_LEVELS.map((level) => (
+                    <option key={level.value} value={level.value}>{level.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="reg-field">
+                <label htmlFor="reg-year">Year of Study</label>
+                <select id="reg-year" name="yearOfStudy" value={formData.yearOfStudy} onChange={handleChange}>
+                  {YEAR_OPTIONS.map((year) => (
+                    <option key={year.value} value={year.value}>{year.label}</option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div className="form-group">
-              <label htmlFor="reg-year">Year of Study</label>
-              <select id="reg-year" name="yearOfStudy" value={formData.yearOfStudy} onChange={handleChange}>
-                {YEAR_OPTIONS.map((year) => (
-                  <option key={year.value} value={year.value}>{year.label}</option>
-                ))}
-              </select>
+
+            <div className="reg-field">
+              <span className="reg-label" id="reg-course-label">TIA Course</span>
+              {formData.academicLevel ? (
+                <SearchableSelect
+                  id="reg-course"
+                  name="courseCode"
+                  value={courseLabel ? `${courseLabel.code} — ${courseLabel.name}` : ''}
+                  onChange={(label) => setField('courseCode')(label.split(' — ')[0])}
+                  options={courseOptions}
+                  placeholder="Select your course"
+                  searchPlaceholder="Search by code or name..."
+                  emptyText="No course matches your search"
+                  searchThreshold={0}
+                  required
+                />
+              ) : (
+                <select id="reg-course" disabled value="">
+                  <option value="">Select your qualification level first</option>
+                </select>
+              )}
             </div>
-          </div>
+          </fieldset>
 
-          <div className="form-group">
-            <label htmlFor="reg-course">Course</label>
-            <select
-              id="reg-course"
-              name="courseCode"
-              value={formData.courseCode}
-              onChange={handleChange}
-              disabled={!formData.academicLevel}
-              required
-            >
-              <option value="" disabled>
-                {formData.academicLevel ? 'Select your course' : 'Select your qualification level first'}
-              </option>
-              {levelCourses.map((course) => (
-                <option key={course.code} value={course.code}>{course.code} — {course.name}</option>
-              ))}
-            </select>
-          </div>
+          {/* ---------- 4 · Residence ---------- */}
+          <fieldset className="reg-section">
+            <legend className="reg-section-title">
+              <span className="reg-step">4</span> Mbeya residence
+            </legend>
 
-          <div className="form-section-title">Mbeya Residence</div>
-
-          <div className="grid-2">
-            <div className="form-group">
-              <label htmlFor="reg-area">Mbeya Residential Area</label>
-              <SearchableSelect
-                id="reg-area"
-                name="residentialArea"
-                value={formData.residentialArea}
-                onChange={setField('residentialArea')}
-                options={RESIDENTIAL_AREAS}
-                placeholder="Select your area"
-                searchPlaceholder="Search areas..."
-                emptyText="No area matches your search"
-                required
-              />
+            <div className="reg-grid">
+              <div className="reg-field">
+                <span className="reg-label">Residential Area</span>
+                <SearchableSelect
+                  id="reg-area"
+                  name="residentialArea"
+                  value={formData.residentialArea}
+                  onChange={setField('residentialArea')}
+                  options={RESIDENTIAL_AREAS}
+                  placeholder="Select your area"
+                  searchPlaceholder="Search areas..."
+                  emptyText="No area matches your search"
+                  required
+                />
+              </div>
+              <div className="reg-field">
+                <label htmlFor="reg-house">House Number / Hostel Block</label>
+                <input
+                  id="reg-house"
+                  type="text"
+                  name="houseNumber"
+                  value={formData.houseNumber}
+                  onChange={handleChange}
+                  maxLength={HOUSE_NUMBER_MAX}
+                  placeholder="e.g. Hostel Block B, Room 12"
+                />
+              </div>
             </div>
-            <div className="form-group">
-              <label htmlFor="reg-house">House Number / Hostel Block</label>
-              <input
-                id="reg-house"
-                type="text"
-                name="houseNumber"
-                value={formData.houseNumber}
-                onChange={handleChange}
-                maxLength={HOUSE_NUMBER_MAX}
-                placeholder="e.g. Nyumba Na. 23 or Hostel Block B, Room 12"
-              />
-            </div>
+            <p className="reg-hint">Used only by the welfare team, never shown to other members.</p>
+          </fieldset>
+
+          <div className="reg-submit">
+            <button type="submit" className="btn btn-primary" disabled={loading || photoBusy}>
+              {loading && <span className="spinner spinner-light" />}
+              <span>{loading ? 'Creating account…' : photoBusy ? 'Uploading photo…' : 'Create Account'}</span>
+            </button>
+            <p className="auth-switch">
+              Already registered? <Link to="/login">Sign in</Link>
+            </p>
           </div>
-
-          <button type="submit" className="submit-btn" disabled={loading || uploadState === 'uploading'}>
-            {loading ? 'Creating account...' : uploadState === 'uploading' ? 'Uploading photo...' : 'Create Account'}
-          </button>
-
-          <p className="login-link">
-            Already registered? <Link to="/login">Sign in</Link> · <Link to="/">Back to home</Link>
-          </p>
         </form>
-      </div>
+      </main>
+      <Link to="/" className="auth-back">Back to public website</Link>
     </div>
   );
 }

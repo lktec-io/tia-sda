@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { getFeeStatus, isLeaderProfile } from '../data/constants';
+import { feedRoleFor, getFeeStatus, isLeaderProfile, isTreasurerProfile } from '../data/constants';
 
 const AuthContext = createContext(null);
 
@@ -92,8 +92,11 @@ export function AuthProvider({ children }) {
       userProfile,
       userRole: userProfile?.role ?? null,
       isLeader: isLeaderProfile(userProfile),
-      // Announcement audience: leaders read every post, everyone else their own role's posts.
-      feedRole: userProfile?.role ?? null,
+      // Only the treasurer can open the Treasury and see offering records.
+      isTreasurer: isTreasurerProfile(userProfile),
+      // Announcement audience: leaders read every post, treasurers read member posts,
+      // everyone else their own role's posts.
+      feedRole: feedRoleFor(userProfile?.role),
       // 'unpaid' | 'semester1_paid' | 'fully_paid' (older profiles derive it from membershipFeePaid)
       feeStatus: getFeeStatus(userProfile),
       membershipFeePaid: getFeeStatus(userProfile) === 'fully_paid',

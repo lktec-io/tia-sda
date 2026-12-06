@@ -186,13 +186,6 @@ h1, h2, h3, h4 {
   margin-bottom: 12px;
 }
 
-.eyebrow::before {
-  content: '';
-  width: 18px;
-  height: 2px;
-  background: var(--gold);
-}
-
 .section-title {
   font-size: clamp(28px, 4vw, 38px);
   margin-bottom: 14px;
@@ -715,19 +708,6 @@ h1, h2, h3, h4 {
     0 40px 80px -24px rgba(11, 29, 48, 0.55),
     0 0 0 1px rgba(9, 24, 45, 0.06);
   animation: dialogPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.dialog::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  border-radius: 10px 10px 0 0;
-  background: linear-gradient(90deg, #1a446c, #D4A843);
-}
-
-.dialog-danger::before {
-  background: linear-gradient(90deg, #7f0f24, #dc143c, #7f0f24);
 }
 
 .dialog-icon {
@@ -1605,5 +1585,108 @@ body:has(.bottom-nav) .install-card {
 @media (prefers-reduced-motion: reduce) {
   .install-card {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   CLEAN SURFACES — no ornamental stripes, rings or divider lines
+   (Functional markers stay: unread dots, active-nav marker, unpaid rows.)
+   ========================================================================== */
+.section-tint,
+.editorial {
+  border-top: none;
+  border-bottom: none;
+}
+
+.welcome-luxe,
+.roster-card,
+.cc-filter-banner,
+.post,
+.published-item {
+  border: 1px solid var(--line);
+}
+
+.cc-section + .cc-section,
+.cc-anchor + .cc-section,
+.cc-section + .cc-anchor {
+  border-top: none;
+}
+
+.ticker {
+  border-top: none;
+  border-bottom: none;
+}
+
+.dialog-icon-ring {
+  display: none;
+}
+
+.directory-card .avatar,
+.directory-grid.is-list .avatar {
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   ZERO OVERFLOW (320–430px) — nothing may spill past the right edge
+   ========================================================================== */
+#root,
+.home,
+.portal,
+.portal-body,
+.portal-main,
+.auth-page,
+main,
+section,
+.container {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+li,
+dd,
+dt,
+strong,
+label,
+legend {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe,
+table,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+.badge,
+.cat-badge,
+.schedule-chip,
+.chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 430px) {
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .btn {
+    padding-left: 14px;
+    padding-right: 14px;
   }
 }

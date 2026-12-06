@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import LeaderGuard from './components/LeaderGuard';
+import TreasurerGuard from './components/TreasurerGuard';
 import ScrollManager from './components/ScrollManager';
 import LoadingScreen from './components/LoadingScreen';
 import InstallPrompt from './components/InstallPrompt';
@@ -55,6 +56,10 @@ const App = () => {
                   <Route path="/leader/publish" element={<AnnouncementPublisher />} />
                   <Route path="/leader/publish/:announcementId" element={<AnnouncementPublisher />} />
                   <Route path="/dashboard/schedule-worship" element={<WorshipScheduler />} />
+                </Route>
+
+                {/* Treasurer only: tithe & offering records are private to this role. */}
+                <Route element={<TreasurerGuard />}>
                   <Route path="/leader/treasury" element={<TreasuryManager />} />
                 </Route>
               </Route>

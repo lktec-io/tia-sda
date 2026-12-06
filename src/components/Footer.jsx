@@ -87,7 +87,7 @@ export default function Footer() {
               ))}
             </ol>
             <a className="footer-map-link" href={location.mapUrl} target="_blank" rel="noopener noreferrer">
-              Open in Google Maps →
+              Open in Google Maps
             </a>
           </div>
         </div>

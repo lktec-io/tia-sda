@@ -10,10 +10,10 @@ export const album = {
   videoSrc: '/assets/choir.mp4'
 };
 
-// Hero slideshow: every slide is ONE photo locked to ONE scripture phrase and ONE
-// introduction line, so image and words always change together (same array index).
-// Photos are served from /public/assets/ and may repeat; to add a slide, add all
-// fields together here.
+// Hero slideshow (slides right-to-left): every slide is ONE photo locked to ONE
+// scripture phrase and ONE introduction line, so image and words change together.
+// Photos live in /public/assets/ (tucasa1.jpg … tucasa5.jpg). A slide whose photo is
+// missing or fails to load is skipped automatically — just drop the file in to enable it.
 export const heroSlides = [
   {
     image: '/assets/tucasa1.jpg',
@@ -37,14 +37,14 @@ export const heroSlides = [
     intro: 'Grow in faith through Sabbath worship, Bible study and prayer with fellow students.'
   },
   {
-    image: '/assets/tucasa1.jpg',
+    image: '/assets/tucasa4.jpg',
     en: 'Remember the Sabbath Day',
     sw: 'Ikumbuke Siku ya Sabato',
     ref: 'Kutoka 20:8',
     intro: 'Keep the Sabbath holy with a welcoming church family right here on campus.'
   },
   {
-    image: '/assets/tucasa2.jpg',
+    image: '/assets/tucasa5.jpg',
     en: 'God Is Love',
     sw: 'Mungu ni Upendo',
     ref: '1 Yohana 4:8',
@@ -67,6 +67,18 @@ export const sabbathSchedule = [
   { time: 'Saturday · 9:00 AM', title: 'Sabbath School', sw: 'Shule ya Sabato', detail: 'Lesson study in small groups.' },
   { time: 'Saturday · 11:00 AM', title: 'Divine Service', sw: 'Ibada Kuu', detail: 'Main worship service and sermon.' },
   { time: 'Saturday · 3:30 PM', title: 'Adventist Youth (AY)', sw: 'Vijana wa Kiadventista', detail: 'Youth programs and fellowship.' }
+];
+
+// Right-to-left auto-sliding carousel of ministries, choir highlights and pillars.
+export const highlightCards = [
+  { kind: 'Pillar', title: 'Worship', sw: 'Ibada', text: 'Sabbath services that put Christ at the centre of campus life.' },
+  { kind: 'Choir', title: 'Ameshinda', sw: 'Albamu 2026', text: 'Our 2026 official album — songs of victory recorded by students.' },
+  { kind: 'Pillar', title: 'Fellowship', sw: 'Ushirika', text: 'A church family for every first-year, finalist and alumnus.' },
+  { kind: 'Ministry', title: 'Hostel Bible Study', sw: 'Mafunzo ya Biblia', text: 'Small groups meeting in the hostels through the week.' },
+  { kind: 'Pillar', title: 'Service', sw: 'Huduma', text: 'Welfare, visitation and outreach to students in need.' },
+  { kind: 'Ministry', title: 'Campus Evangelism', sw: 'Uinjilisti', text: 'Sharing the blessed hope across TIA Mbeya and beyond.' },
+  { kind: 'Choir', title: 'TUCASA Choir', sw: 'Kwaya', text: 'Rehearsals, Sabbath ministry and recording projects.' },
+  { kind: 'Ministry', title: 'Mid-week Prayer', sw: 'Maombi', text: 'Wednesday evening prayer meeting for the whole fellowship.' }
 ];
 
 // Kinetic ticker under the hero (shown in Space Mono, uppercase, gold separators).

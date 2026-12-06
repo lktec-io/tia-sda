@@ -8,7 +8,6 @@ import FeeTracker from '../../components/FeeTracker';
 import MemberAvatar from '../../components/MemberAvatar';
 import ExecutiveOverview from './ExecutiveOverview';
 import {
-  ArrowRightIcon,
   BookIcon,
   HeartIcon,
   MapPinIcon,
@@ -110,7 +109,6 @@ function MemberOverview() {
               {status === 'ready' ? `${announcements.length} post${announcements.length === 1 ? '' : 's'} for you` : 'Live fellowship updates'}
             </small>
           </span>
-          <ArrowRightIcon width={18} height={18} className="quick-arrow" />
         </Link>
 
         <Link to="/dashboard/profile" className="quick-card">
@@ -119,7 +117,6 @@ function MemberOverview() {
             <strong>Update My Location</strong>
             <small>Keep your housing current for welfare visits</small>
           </span>
-          <ArrowRightIcon width={18} height={18} className="quick-arrow" />
         </Link>
 
         {isLeader ? (
@@ -129,7 +126,6 @@ function MemberOverview() {
               <strong>Command Center</strong>
               <small>Registry, fees & analytics</small>
             </span>
-            <ArrowRightIcon width={18} height={18} className="quick-arrow" />
           </Link>
         ) : (
           <Link to="/dashboard/directory" className="quick-card">
@@ -138,7 +134,6 @@ function MemberOverview() {
               <strong>Flock Directory</strong>
               <small lang="sw">Orodha ya Washiriki</small>
             </span>
-            <ArrowRightIcon width={18} height={18} className="quick-arrow" />
           </Link>
         )}
       </section>
@@ -148,7 +143,7 @@ function MemberOverview() {
           <div className="panel-head">
             <h3>Latest Announcements</h3>
             <Link to="/dashboard/announcements" className="panel-link">
-              View all <ArrowRightIcon width={15} height={15} />
+              View all
             </Link>
           </div>
 
@@ -183,7 +178,7 @@ function MemberOverview() {
           <div className="panel-head">
             <h3>Profile Snapshot</h3>
             <Link to="/dashboard/profile" className="panel-link">
-              Edit <ArrowRightIcon width={15} height={15} />
+              Edit
             </Link>
           </div>
           <dl className="snapshot-list">

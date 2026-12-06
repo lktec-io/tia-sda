@@ -27,7 +27,9 @@ import {
   getCourseName,
   getHouseNumber,
   isLeaderProfile,
-  ministryLabel
+  ministryLabel,
+  ASSIGNABLE_ROLES,
+  ROLE_LABELS
 } from '../data/constants';
 import { formatLongDate } from '../utils/format';
 
@@ -59,6 +61,8 @@ export default function MemberDrawer({
   isSelf,
   feeBusy,
   onFeeStatusChange,
+  roleBusy = false,
+  onRoleChange,
   onDelete,
   onClose,
   canDelete = false,
@@ -167,6 +171,35 @@ export default function MemberDrawer({
                   : `Last updated ${member.feeUpdatedAt ? formatLongDate(member.feeUpdatedAt) : 'never'}.`}
             </p>
           </section>
+
+          {onRoleChange && (
+            <section className="drawer-section">
+              <h3>
+                <UserIcon width={16} height={16} />
+                Access Level &amp; Role
+              </h3>
+              <label className="drawer-role">
+                <span className="sr-only">Access level for {member.fullName || 'this member'}</span>
+                <select
+                  value={member.role || 'member'}
+                  onChange={(e) => onRoleChange(e.target.value)}
+                  disabled={isSelf || isLeader || roleBusy}
+                >
+                  {isLeader && <option value="leader">{ROLE_LABELS.leader}</option>}
+                  {ASSIGNABLE_ROLES.map((role) => (
+                    <option key={role} value={role}>{ROLE_LABELS[role]}</option>
+                  ))}
+                </select>
+              </label>
+              <p className="drawer-fee-note">
+                {isLeader
+                  ? 'Leader accounts cannot be changed here.'
+                  : roleBusy
+                    ? 'Saving…'
+                    : 'Choose “Treasurer” to give this person the private Treasury (Hazina). Leaders never see offering records.'}
+              </p>
+            </section>
+          )}
 
           <section className="drawer-section">
             <h3>

@@ -136,15 +136,6 @@
   box-shadow: 0 22px 44px -28px rgba(9, 24, 45, 0.45), 0 0 0 6px rgba(212, 168, 67, 0.08);
 }
 
-.roster-feature::before {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(212, 168, 67, 0.28);
-  border-radius: 9px;
-  pointer-events: none;
-}
-
 .roster-feature-head {
   position: relative;
   margin-bottom: 18px;
@@ -557,10 +548,6 @@
 @media (max-width: 600px) {
   .roster-feature {
     padding: 20px 14px 16px;
-  }
-
-  .roster-feature::before {
-    inset: 5px;
   }
 
   .roster-fields {

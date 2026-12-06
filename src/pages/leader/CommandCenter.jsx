@@ -172,6 +172,7 @@ export default function CommandCenter() {
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [feeBusy, setFeeBusy] = useState(() => new Set());
+  const [roleBusy, setRoleBusy] = useState(false);
   const [memberToDelete, setMemberToDelete] = useState(null); // member object
   const [deleting, setDeleting] = useState(false);
   const [drawerId, setDrawerId] = useState(null);
@@ -300,6 +301,25 @@ export default function CommandCenter() {
         next.delete(member.id);
         return next;
       });
+    }
+  };
+
+  // ---------- Access level / treasurer appointment ----------
+  const setRole = async (member, role) => {
+    if (roleBusy || member.role === role || member.role === 'leader') return;
+    setRoleBusy(true);
+    setMessage({ type: '', text: '' });
+    try {
+      await updateDoc(doc(db, 'users', member.id), { role, updatedAt: serverTimestamp() });
+      setMessage({
+        type: 'success',
+        text: `${member.fullName || 'Member'} is now a ${formatRole({ role })}${role === 'treasurer' ? ' and can open the Treasury' : ''}.`
+      });
+    } catch (error) {
+      console.error('Role update error:', error);
+      setMessage({ type: 'error', text: getDbError(error) });
+    } finally {
+      setRoleBusy(false);
     }
   };
 
@@ -744,6 +764,8 @@ export default function CommandCenter() {
         isSelf={drawerMember?.id === currentUser.uid}
         feeBusy={drawerMember ? feeBusy.has(drawerMember.id) : false}
         onFeeStatusChange={(next) => drawerMember && setFeeStatus(drawerMember, next)}
+        roleBusy={roleBusy}
+        onRoleChange={(role) => drawerMember && setRole(drawerMember, role)}
         onDelete={() => drawerMember && setMemberToDelete(drawerMember)}
         onClose={closeDrawer}
         canDelete={drawerMember ? canDelete(drawerMember) : false}

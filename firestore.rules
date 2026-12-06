@@ -48,6 +48,11 @@ service cloud.firestore {
       return hasProfile() && myProfile().role == 'leader';
     }
 
+    // Separate role: only the treasurer reads/writes tithe & offering records.
+    function isTreasurer() {
+      return hasProfile() && myProfile().role == 'treasurer';
+    }
+
     // Official TIA Mbeya course codes per qualification level (mirror of src/data/constants.js).
     function coursesFor(level) {
       return level == 'certificate'
@@ -119,13 +124,19 @@ service cloud.firestore {
         && d.createdAt == request.time;
     }
 
-    // My Profile page: phone + housing (area, house number) only.
-    // role, status, fee, photo, academics, uid, etc. are untouchable.
+    // My Profile page: photo, phone, course & year, ministry wing and housing.
+    // Name, email, role, status and fee status stay untouchable.
     function isValidSelfUpdate() {
       let d = request.resource.data;
-      return changedKeys().hasOnly(['phone', 'location', 'updatedAt'])
-        && isShortString(d.phone, 20)
+      return changedKeys().hasOnly([
+          'phone', 'location', 'profilePictureUrl', 'academicDetails', 'ministryWing', 'updatedAt'
+        ])
+        && isShortString(d.get('phone', ''), 20)
         && (!('location' in changedKeys()) || isValidLocation(d.location))
+        && (!('profilePictureUrl' in changedKeys()) || isValidPhotoUrl(d.profilePictureUrl))
+        && (!('academicDetails' in changedKeys()) || isValidAcademic(d.academicDetails))
+        && (!('ministryWing' in changedKeys())
+              || d.ministryWing in ['None', 'Choir', 'Evangelism', 'Welfare', 'Media'])
         && (!('updatedAt' in changedKeys()) || d.updatedAt == request.time);
     }
 
@@ -134,7 +145,10 @@ service cloud.firestore {
       let d = request.resource.data;
       return !isSelf(uid)
         && !changedKeys().hasAny(['uid', 'email', 'createdAt'])
-        && d.role in ['reader', 'member', 'associate', 'leader']
+        && d.role in ['reader', 'member', 'associate', 'leader', 'treasurer']
+        // Roles: nobody can be promoted to leader here, and leaders' roles are not changeable.
+        && (!('role' in changedKeys())
+              || (resource.data.role != 'leader' && d.role != 'leader'))
         && d.membershipFeePaid is bool
         && (!('profilePictureUrl' in d) || isValidPhotoUrl(d.profilePictureUrl))
         // Semester ledger: one of three states, and the legacy flag must agree with it.
@@ -225,8 +239,9 @@ service cloud.firestore {
     function isSabbathId(id) {
       let parts = id.split('-');
       return id.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])
-      allow get: if isSelf(uid) || isLeader();
-      allow list: if isLeader();
+      // The treasurer reads the registry to attribute offerings to members.
+      allow get: if isSelf(uid) || isLeader() || isTreasurer();
+      allow list: if isLeader() || isTreasurer();
 
       allow create: if isSelf(uid) && isValidRegistration(uid);
 
@@ -243,7 +258,9 @@ service cloud.firestore {
     match /announcements/{announcementId} {
       allow read: if 'reader' in resource.data.visibleTo
                   || isLeader()
-                  || (hasProfile() && myProfile().role in resource.data.visibleTo);
+                  || (hasProfile() && myProfile().role in resource.data.visibleTo)
+                  // Treasurers read member announcements.
+                  || (isTreasurer() && 'member' in resource.data.visibleTo);
 
       allow create: if isLeader()
                     && isValidAnnouncement()
@@ -301,20 +318,21 @@ service cloud.firestore {
 
     // ===================================================== treasury ledger
     match /offerings/{receiptNo} {
-      // Members see only their own receipts (queries must filter memberId == uid).
-      allow read: if isLeader()
+      // Treasurer only: ordinary leaders have no access. Members see only their own
+      // receipts (their queries must filter memberId == uid).
+      allow read: if isTreasurer()
                   || (signedIn() && resource.data.memberId == request.auth.uid);
-      allow create: if isLeader() && isValidOffering(receiptNo);
+      allow create: if isTreasurer() && isValidOffering(receiptNo);
       // Receipts are immutable; corrections = delete + record again.
       allow update: if false;
-      allow delete: if isLeader();
+      allow delete: if isTreasurer();
     }
 
     // Receipt number sequence per year: starts at 1, only ever advances by one.
     match /counters/{counterId} {
-      allow read: if isLeader();
-      allow create: if isLeader() && isValidCounter(counterId) && request.resource.data.last == 1;
-      allow update: if isLeader()
+      allow read: if isTreasurer();
+      allow create: if isTreasurer() && isValidCounter(counterId) && request.resource.data.last == 1;
+      allow update: if isTreasurer()
                     && isValidCounter(counterId)
                     && request.resource.data.year == resource.data.year
                     && request.resource.data.last == resource.data.last + 1;

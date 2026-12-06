@@ -34,9 +34,11 @@ const MEMBER_NAV = [
 const LEADER_NAV = [
   { to: '/leader', label: 'Command Center', icon: ShieldIcon, end: true },
   { to: '/leader/publish', label: 'Publish Announcement', icon: SendIcon },
-  { to: '/dashboard/schedule-worship', label: 'Manage Roster', sw: 'Panga Wahudumu', icon: CalendarIcon },
-  { to: '/leader/treasury', label: 'Treasury', sw: 'Hazina', icon: WalletIcon }
+  { to: '/dashboard/schedule-worship', label: 'Manage Roster', sw: 'Panga Wahudumu', icon: CalendarIcon }
 ];
+
+// Shown only to the treasurer role (leaders do not see offering records).
+const TREASURER_NAV = [{ to: '/leader/treasury', label: 'Treasury', sw: 'Hazina', icon: WalletIcon }];
 
 // Phones (< 768px): one 4-tab bottom bar. Three destinations + "Menu", which opens the
 // drawer (Worship Roster, Flock Directory, Profile, leader tools, logout).
@@ -91,7 +93,7 @@ function SidebarLink({ item, onNavigate, alertCount = 0 }) {
  * responsive sidebar drawer + top bar, with the active view rendered in <Outlet />.
  */
 export default function Dashboard() {
-  const { currentUser, userProfile, isLeader, logout } = useAuth();
+  const { currentUser, userProfile, isLeader, isTreasurer, logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -163,6 +165,17 @@ export default function Dashboard() {
               <p className="sidebar-label sidebar-label-gold">Leadership</p>
               <ul>
                 {LEADER_NAV.map((item) => (
+                  <SidebarLink key={item.to} item={item} onNavigate={closeDrawer} />
+                ))}
+              </ul>
+            </>
+          )}
+
+          {isTreasurer && (
+            <>
+              <p className="sidebar-label sidebar-label-gold">Treasury</p>
+              <ul>
+                {TREASURER_NAV.map((item) => (
                   <SidebarLink key={item.to} item={item} onNavigate={closeDrawer} />
                 ))}
               </ul>

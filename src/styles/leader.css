@@ -27,19 +27,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.metric::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-}
-
-.metric-blue::after { background: var(--grad-brand); }
-.metric-gold::after { background: var(--grad-gold); }
-.metric-green::after { background: linear-gradient(90deg, #16a34a, #22c55e); }
-
 .metric-top {
   display: flex;
   align-items: flex-start;
@@ -1817,10 +1804,6 @@
   box-shadow: none;
 }
 
-.metric::after {
-  display: none;
-}
-
 /* The treasury stays the one dark "balance card" of the workspace, minus the heavy shadow. */
 .treasury {
   border-radius: 8px;
@@ -1859,4 +1842,23 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+}
+
+/* Member file: access level / treasurer appointment */
+.drawer-role select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.drawer-role select:disabled {
+  background: var(--surface-tint);
+  color: var(--text-muted);
 }

@@ -99,6 +99,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'users/member1'), legacyProfile('member1', 'member'));
     await setDoc(doc(db, 'users/member2'), legacyProfile('member2', 'member'));
     await setDoc(doc(db, 'users/assoc1'), legacyProfile('assoc1', 'associate'));
+    await setDoc(doc(db, 'users/treasurer1'), legacyProfile('treasurer1', 'treasurer'));
 
     const published = { publishedAt: new Date('2026-02-01') };
     await setDoc(doc(db, 'announcements/public'), { ...post('leader1', ['reader', 'member']), ...published });
@@ -260,8 +261,8 @@ describe('Profiles: self access', () => {
     );
   });
 
-  test('member cannot change academics, fee or role', async () => {
-    await assertFails(updateDoc(doc(as('member1'), 'users/member1'), { 'academicDetails.level': 'degree' }));
+  test('member cannot pick a course from another level, or change fee or role', async () => {
+    await assertFails(updateDoc(doc(as('member1'), 'users/member1'), { academicDetails: academic('certificate', 'BAC') }));
     await assertFails(updateDoc(doc(as('member1'), 'users/member1'), { membershipFeePaid: true }));
     await assertFails(updateDoc(doc(as('member1'), 'users/member1'), { role: 'leader' }));
   });
@@ -628,7 +629,7 @@ describe('SDA treasury (offerings + receipt counters)', () => {
     amount: 5000,
     paymentMethod: 'M-Pesa',
     givingDate: '2026-12-05',
-    recordedBy: 'leader1',
+    recordedBy: 'treasurer1',
     recordedByName: 'Leader Test',
     createdAt: serverTimestamp(),
     ...extra
@@ -642,29 +643,29 @@ describe('SDA treasury (offerings + receipt counters)', () => {
     return batch.commit();
   };
 
-  test('leader records the first receipt of the year with its counter', async () => {
-    await assertSucceeds(record(as('leader1'), 'TIA-2026-0001', 1));
+  test('treasurer records the first receipt of the year with its counter', async () => {
+    await assertSucceeds(record(as('treasurer1'), 'TIA-2026-0001', 1));
   });
 
   test('receipt number must match the counter, the giving year and the format', async () => {
-    await assertFails(record(as('leader1'), 'TIA-2026-0002', 1)); // counter says 1
-    await assertFails(record(as('leader1'), 'TIA-2025-0001', 1)); // giving year is 2026
-    await assertFails(record(as('leader1'), 'RCPT-1', 1));
+    await assertFails(record(as('treasurer1'), 'TIA-2026-0002', 1)); // counter says 1
+    await assertFails(record(as('treasurer1'), 'TIA-2025-0001', 1)); // giving year is 2026
+    await assertFails(record(as('treasurer1'), 'RCPT-1', 1));
     // A receipt without advancing the counter is rejected.
-    await assertFails(setDoc(doc(as('leader1'), 'offerings/TIA-2026-0001'), offering('TIA-2026-0001')));
+    await assertFails(setDoc(doc(as('treasurer1'), 'offerings/TIA-2026-0001'), offering('TIA-2026-0001')));
   });
 
   test('counter only ever advances by one', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'counters/offerings-2026'), { year: 2026, last: 7 });
     });
-    await assertSucceeds(record(as('leader1'), 'TIA-2026-0008', 8));
-    await assertFails(record(as('leader1'), 'TIA-2026-0010', 10));
-    await assertFails(setDoc(doc(as('leader1'), 'counters/offerings-2026'), { year: 2026, last: 3 }));
+    await assertSucceeds(record(as('treasurer1'), 'TIA-2026-0008', 8));
+    await assertFails(record(as('treasurer1'), 'TIA-2026-0010', 10));
+    await assertFails(setDoc(doc(as('treasurer1'), 'counters/offerings-2026'), { year: 2026, last: 3 }));
   });
 
   test('amount, category, method, member and recorder are validated', async () => {
-    const leader = as('leader1');
+    const leader = as('treasurer1');
     await assertFails(record(leader, 'TIA-2026-0001', 1, { amount: 0 }));
     await assertFails(record(leader, 'TIA-2026-0001', 1, { amount: 12.5 }));
     await assertFails(record(leader, 'TIA-2026-0001', 1, { offeringType: 'lottery' }));
@@ -677,7 +678,7 @@ describe('SDA treasury (offerings + receipt counters)', () => {
     await assertFails(record(as('member1'), 'TIA-2026-0001', 1, { recordedBy: 'member1' }));
   });
 
-  test('members read only their own receipts; receipts are immutable; leaders delete', async () => {
+  test('members read only their own receipts; receipts are immutable; the treasurer deletes', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'offerings/TIA-2026-0001'), offering('TIA-2026-0001', { createdAt: new Date() }));
@@ -686,9 +687,59 @@ describe('SDA treasury (offerings + receipt counters)', () => {
     await assertSucceeds(getDocs(query(collection(as('member1'), 'offerings'), where('memberId', '==', 'member1'))));
     await assertFails(getDocs(collection(as('member1'), 'offerings')));
     await assertFails(getDoc(doc(as('member1'), 'offerings/TIA-2026-0002')));
-    await assertSucceeds(getDocs(collection(as('leader1'), 'offerings')));
-    await assertFails(updateDoc(doc(as('leader1'), 'offerings/TIA-2026-0001'), { amount: 50000 }));
+    await assertSucceeds(getDocs(collection(as('treasurer1'), 'offerings')));
+    await assertFails(updateDoc(doc(as('treasurer1'), 'offerings/TIA-2026-0001'), { amount: 50000 }));
     await assertFails(deleteDoc(doc(as('member1'), 'offerings/TIA-2026-0001')));
-    await assertSucceeds(deleteDoc(doc(as('leader1'), 'offerings/TIA-2026-0001')));
+    await assertSucceeds(deleteDoc(doc(as('treasurer1'), 'offerings/TIA-2026-0001')));
+  });
+});
+
+describe('Treasurer role privacy', () => {
+  test('ordinary leaders cannot read, record or delete offerings', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'offerings/TIA-2026-0001'), {
+        receiptNo: 'TIA-2026-0001', memberId: 'member1', memberName: 'm', offeringType: 'tithe',
+        amount: 1000, paymentMethod: 'M-Pesa', givingDate: '2026-12-05', recordedBy: 'treasurer1', createdAt: new Date()
+      });
+    });
+    await assertFails(getDocs(collection(as('leader1'), 'offerings')));
+    await assertFails(getDoc(doc(as('leader1'), 'counters/offerings-2026')));
+    await assertFails(deleteDoc(doc(as('leader1'), 'offerings/TIA-2026-0001')));
+  });
+
+  test('treasurer can read the registry and member announcements', async () => {
+    await assertSucceeds(getDocs(collection(as('treasurer1'), 'users')));
+    await assertSucceeds(getDocs(query(collection(as('treasurer1'), 'announcements'), where('visibleTo', 'array-contains', 'member'))));
+  });
+
+  test('leaders can appoint a treasurer but never promote to leader or change a leader', async () => {
+    await assertSucceeds(updateDoc(doc(as('leader1'), 'users/member1'), { role: 'treasurer' }));
+    await assertFails(updateDoc(doc(as('leader1'), 'users/member2'), { role: 'leader' }));
+    await assertFails(updateDoc(doc(as('leader1'), 'users/leader2'), { role: 'member' }));
+  });
+
+  test('nobody can register as treasurer', async () => {
+    await assertFails(setDoc(doc(as('newbie'), 'users/newbie'), registration('newbie', { role: 'treasurer' })));
+  });
+});
+
+describe('My Profile self-edit', () => {
+  test('member can change photo, course, year, ministry and housing', async () => {
+    await assertSucceeds(
+      updateDoc(doc(as('member1'), 'users/member1'), {
+        profilePictureUrl: PHOTO,
+        academicDetails: academic('diploma', 'DAC'),
+        ministryWing: 'Choir',
+        location: { residentialArea: 'Iyunga', houseNumber: 'B12' },
+        updatedAt: serverTimestamp()
+      })
+    );
+  });
+
+  test('invalid photo host, mismatched course or role change are rejected', async () => {
+    const ref = doc(as('member1'), 'users/member1');
+    await assertFails(updateDoc(ref, { profilePictureUrl: 'https://evil.example.com/x.jpg' }));
+    await assertFails(updateDoc(ref, { academicDetails: academic('diploma', 'BAC') }));
+    await assertFails(updateDoc(ref, { ministryWing: 'Choir', role: 'leader' }));
   });
 });

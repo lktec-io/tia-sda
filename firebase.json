@@ -20,9 +20,9 @@
         ]
       },
       {
-        "source": "/assets/**/*.@(jpg|jpeg|png|webp|mp4)",
+        "source": "/assets/**/*.@(jpg|jpeg|png|webp|avif|mp4)",
         "headers": [
-          { "key": "Cache-Control", "value": "public, max-age=86400" }
+          { "key": "Cache-Control", "value": "no-cache" }
         ]
       },
       {

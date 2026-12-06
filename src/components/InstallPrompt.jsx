@@ -2,26 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { canPromptInstall, isIosSafari, isStandalone, promptInstall, subscribeInstall } from '../lib/pwa';
 import { CloseIcon, DownloadIcon } from './Icons';
 
-const DISMISS_KEY = 'tucasa:install-dismissed';
-const DISMISS_DAYS = 7;
 const SHOW_DELAY_MS = 1500;
-
-const wasDismissedRecently = () => {
-  try {
-    const at = Number(window.localStorage.getItem(DISMISS_KEY));
-    return Boolean(at) && Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000;
-  } catch {
-    return false;
-  }
-};
-
-const rememberDismissal = () => {
-  try {
-    window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
-  } catch {
-    // Storage blocked: the card simply returns on the next visit.
-  }
-};
 
 // iOS Share glyph (square with an up arrow), drawn inline for the instructions.
 function ShareGlyph() {
@@ -39,29 +20,26 @@ function ShareGlyph() {
  * - Android / desktop Chrome & Edge: appears once the browser offers installation
  *   (beforeinstallprompt) → "Install Now" opens the native dialog.
  * - iPhone / iPad Safari (no install event): shows "Tap Share → Add to Home Screen".
- * - "Not now" hides it for 7 days (localStorage).
+ * - "Not now" hides it for this page session only (React state): after a refresh or a
+ *   new visit it comes back until the app is installed.
  */
 export default function InstallPrompt() {
   const installable = useSyncExternalStore(subscribeInstall, canPromptInstall, () => false);
   const [hidden, setHidden] = useState(true);
   const [ios] = useState(() => !isStandalone() && isIosSafari());
 
-  // Decide visibility after a short delay (reads storage / display mode outside render).
+  // Decide visibility after a short delay (reads the display mode outside render).
   useEffect(() => {
-    const timer = setTimeout(() => setHidden(isStandalone() || wasDismissedRecently()), SHOW_DELAY_MS);
+    const timer = setTimeout(() => setHidden(isStandalone()), SHOW_DELAY_MS);
     return () => clearTimeout(timer);
   }, []);
 
   if (hidden || (!installable && !ios)) return null;
 
-  const dismiss = () => {
-    rememberDismissal();
-    setHidden(true);
-  };
+  const dismiss = () => setHidden(true);
 
   const install = async () => {
-    const outcome = await promptInstall();
-    if (outcome !== 'accepted') rememberDismissal();
+    await promptInstall();
     setHidden(true);
   };
 

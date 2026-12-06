@@ -5,7 +5,6 @@ import Footer from '../components/Footer';
 import AnnouncementModal from '../components/AnnouncementModal';
 import PublicAnnouncementCard from '../components/PublicAnnouncementCard';
 import {
-  ArrowRightIcon,
   BookIcon,
   CalendarIcon,
   CheckIcon,
@@ -29,6 +28,7 @@ import {
   shopifyStoreUrl,
   swahiliLabels,
   tickerItems,
+  highlightCards,
   welfarePrograms
 } from '../data/siteContent';
 import useScrollReveal, { useNearViewport } from '../hooks/useScrollReveal';
@@ -98,14 +98,44 @@ function useHeroSlideshow(slides, interval) {
       setSlide(({ active, starts, tick }) => {
         const next = (active + 1) % slides.length;
         const nextStarts = [...starts];
-        nextStarts[next] += 1;
-        return { active: next, previous: active, tick: tick + 1, starts: nextStarts };
+        nextStarts[next] = (nextStarts[next] || 0) + 1;
+        return { active: next, previous: active % slides.length, tick: tick + 1, starts: nextStarts };
       });
     }, interval);
     return () => clearInterval(timer);
   }, [animated, slides.length, interval]);
 
-  return { slide, animated };
+  // The list can shrink when a photo fails to load: keep indices inside it.
+  const count = Math.max(1, slides.length);
+  return {
+    slide: {
+      ...slide,
+      active: slide.active % count,
+      previous: slide.previous === null ? null : slide.previous % count
+    },
+    animated
+  };
+}
+
+/**
+ * Hero slides whose photo actually loads. Each upcoming photo is probed one slide
+ * ahead (never the whole set up front); any that fails is dropped, so a missing
+ * /assets/tucasaN.jpg never shows as a blank or broken slide.
+ */
+function useWorkingSlides(slides) {
+  const [failed, setFailed] = useState(() => new Set());
+  const probed = useRef(new Set());
+  const working = useMemo(() => slides.filter((s) => !failed.has(s.image)), [slides, failed]);
+
+  const probe = useCallback((src) => {
+    if (!src || probed.current.has(src)) return;
+    probed.current.add(src);
+    const img = new Image();
+    img.onerror = () => setFailed((prev) => new Set(prev).add(src));
+    img.src = src;
+  }, []);
+
+  return { working, probe };
 }
 
 /**
@@ -135,14 +165,41 @@ function WorshipTicker({ items }) {
 }
 
 /**
- * Cinematic hero slideshow (sits BELOW the permanent overlay — see .hero-bg in home.css).
- * Each slide runs `dynamicFadeZoom` once: fast fade in over the first 15%, hold, fade out
- * over the last 15%, zooming 1.00 → 1.08 throughout. The animation lasts interval ÷ 0.85,
- * so a slide's fade-out overlaps the next slide's fade-in exactly.
+ * Right-to-left auto-sliding carousel of ministry, choir and pillar cards.
+ * Same compositor-only marquee technique as the ticker (cards duplicated once for a
+ * seamless loop); pauses on hover/focus; static, scrollable row with reduced motion.
  */
-function HeroSlideshow({ slides, interval, slide, animated }) {
+function HighlightCarousel({ cards }) {
+  const group = (copy) => (
+    <ul className="carousel-group" aria-hidden={copy ? 'true' : undefined}>
+      {cards.map((card) => (
+        <li key={card.title} className="carousel-card">
+          <span className="carousel-kind font-mono">{card.kind}</span>
+          <strong>{card.title}</strong>
+          <em lang="sw">{card.sw}</em>
+          <p>{card.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
   return (
-    <div className="hero-slides" style={{ '--slide-duration': `${Math.round(interval / 0.85)}ms` }}>
+    <section className="carousel" aria-label="Ministries, choir and church pillars">
+      <div className="carousel-track">
+        {group(false)}
+        {group(true)}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Hero slideshow (sits BELOW the permanent overlay — see .hero-bg in home.css).
+ * Slides move right-to-left: the incoming photo enters from the right while the
+ * outgoing one exits left (transform-only CSS animations).
+ */
+function HeroSlideshow({ slides, slide, animated }) {
+  return (
+    <div className="hero-slides">
       {slides.map((item, index) => {
         let state = '';
         if (index === slide.active) state = animated ? 'is-active' : 'is-static';
@@ -216,7 +273,15 @@ export default function Home() {
   const [feedStatus, setFeedStatus] = useState('loading'); // loading | ready | error
   const [openAnnouncement, setOpenAnnouncement] = useState(null);
   const closeAnnouncement = useCallback(() => setOpenAnnouncement(null), []);
-  const { slide, animated } = useHeroSlideshow(heroSlides, HERO_SLIDE_INTERVAL_MS);
+  const { working: slides, probe } = useWorkingSlides(heroSlides);
+  const { slide, animated } = useHeroSlideshow(slides, HERO_SLIDE_INTERVAL_MS);
+
+  // Check the current and the next photo before they are needed.
+  useEffect(() => {
+    if (!slides.length) return;
+    probe(slides[slide.active]?.image);
+    probe(slides[(slide.active + 1) % slides.length]?.image);
+  }, [slides, slide.active, probe]);
   const [feedView, setFeedView] = useViewMode('home-feed', 'grid');
   const [feedSearch, setFeedSearch] = useState('');
 
@@ -284,7 +349,7 @@ export default function Home() {
       {/* ================= HERO ================= */}
       <section className="hero">
         <div className="hero-bg" aria-hidden="true">
-          <HeroSlideshow slides={heroSlides} interval={HERO_SLIDE_INTERVAL_MS} slide={slide} animated={animated} />
+          {slides.length > 0 && <HeroSlideshow slides={slides} slide={slide} animated={animated} />}
           <span className="hero-overlay" />
         </div>
 
@@ -299,13 +364,12 @@ export default function Home() {
             <h1>
               TUCASA <span>TIA Mbeya</span>
             </h1>
-            <WorshipWords slides={heroSlides} slide={slide} />
-            <HeroIntro slides={heroSlides} slide={slide} />
+            <WorshipWords slides={slides.length ? slides : heroSlides} slide={slide} />
+            <HeroIntro slides={slides.length ? slides : heroSlides} slide={slide} />
 
             <div className="hero-cta">
               <Link to="/register" className="btn btn-gold">
                 <span>Join Fellowship</span>
-                <ArrowRightIcon width={18} height={18} />
               </Link>
               <Link to="/login" className="btn btn-glass">
                 <span>Member Access</span>
@@ -334,7 +398,7 @@ export default function Home() {
               ))}
             </ul>
             <a href="#ministries" className="hero-card-link">
-              Service guidelines <ArrowRightIcon width={16} height={16} />
+              Service guidelines
             </a>
           </aside>
         </div>
@@ -498,6 +562,11 @@ export default function Home() {
             </div>
           </div>
 
+        </div>
+
+        <HighlightCarousel cards={highlightCards} />
+
+        <div className="container">
           {/* Campus ministries: asymmetric grid — one tall feature, two stacked cards */}
           <header className="editorial-masthead editorial-masthead-sm" data-reveal>
             <span className="editorial-index font-mono">02 / Campus Ministries</span>
@@ -574,7 +643,7 @@ export default function Home() {
           </div>
           <div className="join-band-actions">
             <Link to="/register" className="btn btn-gold">
-              Join Fellowship <ArrowRightIcon width={18} height={18} />
+              Join Fellowship
             </Link>
             <Link to="/login" className="btn btn-glass">Member Access</Link>
           </div>
