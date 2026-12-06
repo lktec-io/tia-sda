@@ -35,6 +35,15 @@ const LEADER_NAV = [
   { to: '/dashboard/schedule-worship', label: 'Manage Roster', sw: 'Panga Wahudumu', icon: CalendarIcon }
 ];
 
+// Thumb-friendly bottom bar on phones (< 768px): the four core destinations, plus
+// "More", which opens the slide-out drawer for everything else.
+const BOTTOM_NAV = [
+  { to: '/dashboard', label: 'Overview', icon: GridIcon, end: true },
+  { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, alert: true },
+  { to: '/dashboard/roster', label: 'Roster', icon: CalendarIcon },
+  { to: '/dashboard/profile', label: 'Profile', icon: UserIcon }
+];
+
 const PAGE_TITLES = {
   '/dashboard': 'Dashboard Overview',
   '/dashboard/announcements': 'Internal Announcements',
@@ -214,7 +223,7 @@ export default function Dashboard() {
           </div>
         </header>
 
-        <main className="portal-main">
+        <main className="portal-main has-bottom-nav">
           {/* Keeps the sidebar and top bar on screen while a view's chunk loads. */}
           <Suspense
             fallback={
@@ -228,6 +237,41 @@ export default function Dashboard() {
           </Suspense>
         </main>
       </div>
+
+      <nav className="bottom-nav" aria-label="Quick navigation">
+        {BOTTOM_NAV.map((item) => {
+          const Icon = item.icon;
+          const showAlert = item.alert && recentCount > 0;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => `bottom-nav-item ${isActive ? 'is-active' : ''}`}
+              onClick={closeDrawer}
+            >
+              <span className="bottom-nav-icon">
+                <Icon width={21} height={21} />
+                {showAlert && <span className="bottom-nav-dot" aria-hidden="true" />}
+              </span>
+              <span className="bottom-nav-label">{item.label}</span>
+              {showAlert && <span className="sr-only">({recentCount} new)</span>}
+            </NavLink>
+          );
+        })}
+        <button
+          type="button"
+          className={`bottom-nav-item ${drawerOpen ? 'is-active' : ''}`}
+          onClick={() => setDrawerOpen((open) => !open)}
+          aria-expanded={drawerOpen}
+          aria-controls="portal-sidebar"
+        >
+          <span className="bottom-nav-icon">
+            <MenuIcon width={21} height={21} />
+          </span>
+          <span className="bottom-nav-label">More</span>
+        </button>
+      </nav>
     </div>
   );
 }

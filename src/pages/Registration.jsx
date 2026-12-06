@@ -270,7 +270,7 @@ export default function Registration() {
     <div className="tucasa-register-container">
       <style>{`
         .tucasa-register-container {
-          font-family: 'Nunito', sans-serif;
+          font-family: 'Plus Jakarta Sans', sans-serif;
           min-height: 100vh;
           background: #f4f7f9;
           display: flex;
@@ -291,11 +291,11 @@ export default function Registration() {
         }
 
         .tucasa-header {
-          background: linear-gradient(135deg, #0f2b46 0%, #1a446c 100%);
+          background: linear-gradient(135deg, #0B1F3A 0%, #1a446c 100%);
           color: #ffffff;
           padding: 30px;
           text-align: center;
-          border-bottom: 3px solid #d4af37;
+          border-bottom: 3px solid #C59B27;
         }
 
         .tucasa-header h2 {
@@ -352,7 +352,7 @@ export default function Registration() {
 
         .form-group input,
         .form-group select {
-          font-family: 'Nunito', sans-serif;
+          font-family: 'Plus Jakarta Sans', sans-serif;
           height: 42px;
           padding: 0 12px;
           font-size: 15px;
@@ -397,7 +397,7 @@ export default function Registration() {
         }
 
         .submit-btn {
-          font-family: 'Nunito', sans-serif;
+          font-family: 'Plus Jakarta Sans', sans-serif;
           width: 100%;
           height: 46px;
           background-color: #1a446c;
@@ -412,7 +412,7 @@ export default function Registration() {
         }
 
         .submit-btn:hover {
-          background-color: #0f2b46;
+          background-color: #0B1F3A;
         }
 
         .submit-btn:disabled {
@@ -473,10 +473,10 @@ export default function Registration() {
           overflow: hidden;
           display: grid;
           place-items: center;
-          background: linear-gradient(135deg, #0f2b46 0%, #1a446c 100%);
-          border: 3px solid #d4af37;
-          color: #d4af37;
-          box-shadow: 0 6px 16px -6px rgba(15, 43, 70, 0.4);
+          background: linear-gradient(135deg, #0B1F3A 0%, #1a446c 100%);
+          border: 3px solid #C59B27;
+          color: #C59B27;
+          box-shadow: 0 6px 16px -6px rgba(11, 31, 58, 0.4);
         }
 
         .upload-avatar img {
@@ -490,7 +490,7 @@ export default function Registration() {
           inset: 0;
           display: grid;
           place-items: center;
-          background: rgba(15, 43, 70, 0.55);
+          background: rgba(11, 31, 58, 0.55);
         }
 
         .upload-spinner {
@@ -528,7 +528,7 @@ export default function Registration() {
         .upload-title {
           font-size: 15px;
           font-weight: 800;
-          color: #0f2b46;
+          color: #0B1F3A;
           margin: 0 0 2px;
         }
 
@@ -555,7 +555,7 @@ export default function Registration() {
         }
 
         .upload-btn {
-          font-family: 'Nunito', sans-serif;
+          font-family: 'Plus Jakarta Sans', sans-serif;
           display: inline-flex;
           align-items: center;
           gap: 8px;
@@ -575,7 +575,7 @@ export default function Registration() {
         }
 
         .upload-btn-primary:hover {
-          background: #0f2b46;
+          background: #0B1F3A;
         }
 
         .upload-btn-ghost {
@@ -624,7 +624,7 @@ export default function Registration() {
         .leader-key-panel {
           padding: 16px 16px 0;
           border: 1px solid #1a446c;
-          border-left: 4px solid #d4af37;
+          border-left: 4px solid #C59B27;
           border-radius: 4px;
           background: linear-gradient(135deg, #f8fafc 0%, #eef3f8 100%);
         }
@@ -639,7 +639,7 @@ export default function Registration() {
         .leader-key-head strong {
           display: block;
           font-size: 14px;
-          color: #0f2b46;
+          color: #0B1F3A;
         }
 
         .leader-key-head span {
@@ -654,8 +654,8 @@ export default function Registration() {
           width: 32px;
           height: 32px;
           border-radius: 4px;
-          background: linear-gradient(135deg, #0f2b46 0%, #1a446c 100%);
-          color: #d4af37;
+          background: linear-gradient(135deg, #0B1F3A 0%, #1a446c 100%);
+          color: #C59B27;
         }
 
         .leader-key .form-group input {

@@ -250,9 +250,6 @@ export default function Home() {
         <div className="hero-bg" aria-hidden="true">
           <HeroSlideshow slides={heroSlides} interval={HERO_SLIDE_INTERVAL_MS} slide={slide} animated={animated} />
           <span className="hero-overlay" />
-          <span className="hero-glow hero-glow-gold" />
-          <span className="hero-glow hero-glow-blue" />
-          <span className="hero-ring" />
         </div>
 
         <div className="container hero-inner">
@@ -271,19 +268,14 @@ export default function Home() {
 
             <div className="hero-cta">
               <Link to="/register" className="btn btn-gold">
-                Join Fellowship
+                <span>Join Fellowship</span>
                 <ArrowRightIcon width={18} height={18} />
               </Link>
               <Link to="/login" className="btn btn-glass">
-                Member Access
+                <span>Member Access</span>
               </Link>
             </div>
 
-            <ul className="hero-pillars">
-              <li><CheckIcon width={16} height={16} /> Worship</li>
-              <li><CheckIcon width={16} height={16} /> Fellowship</li>
-              <li><CheckIcon width={16} height={16} /> Service</li>
-            </ul>
           </div>
 
           <aside className="hero-card" aria-label="Sabbath at a glance">

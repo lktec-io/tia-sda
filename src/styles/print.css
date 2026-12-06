@@ -25,7 +25,7 @@
 
   .print-report {
     display: block;
-    font-family: 'Nunito', Arial, sans-serif;
+    font-family: 'Plus Jakarta Sans', Arial, sans-serif;
     color: #0f172a;
     font-size: 10pt;
     -webkit-print-color-adjust: exact;
@@ -37,7 +37,7 @@
     text-align: center;
     padding-bottom: 10pt;
     margin-bottom: 12pt;
-    border-bottom: 2pt solid #d4af37;
+    border-bottom: 2pt solid #C59B27;
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -55,14 +55,14 @@
     font-size: 9pt;
     font-weight: 800;
     letter-spacing: 0.16em;
-    color: #b8932a;
+    color: #A88421;
   }
 
   .print-title {
     margin: 2pt 0;
     font-size: 18pt;
     font-weight: 800;
-    color: #0f2b46;
+    color: #0B1F3A;
   }
 
   .print-meta {
@@ -105,7 +105,7 @@
 
   .print-summary strong {
     font-size: 12pt;
-    color: #0f2b46;
+    color: #0B1F3A;
   }
 
   /* ---- Minimal data matrix ---- */
@@ -126,8 +126,8 @@
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #0f2b46;
-    border-bottom: 1.2pt solid #0f2b46;
+    color: #0B1F3A;
+    border-bottom: 1.2pt solid #0B1F3A;
   }
 
   .print-table td {

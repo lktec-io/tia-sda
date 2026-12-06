@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LeaderGuard from './components/LeaderGuard';
 import ScrollManager from './components/ScrollManager';
 import LoadingScreen from './components/LoadingScreen';
+import InstallPrompt from './components/InstallPrompt';
 import lazyPage from './lib/lazyPage';
 // The landing page stays in the main bundle so first-time visitors see it instantly.
 import Home from './pages/Home';
@@ -27,6 +28,7 @@ const App = () => {
     <BrowserRouter>
       <AuthProvider>
         <ScrollManager />
+        <InstallPrompt />
         <Suspense fallback={<LoadingScreen label="Loading..." />}>
           <Routes>
             {/* Public website (surfing mode) */}

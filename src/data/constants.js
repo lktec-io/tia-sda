@@ -37,7 +37,7 @@ export const FEE_STATUSES = [
     amount: FEE_PER_SEMESTER_TZS,
     percent: 50,
     tone: 'sapphire',
-    chartColor: '#d4af37',
+    chartColor: '#C59B27',
     message: 'Semester 1 Imekamilika (TZS 2,500 Paid) • Kumbuka kukamilisha ada ya Semester 2.'
   },
   {
@@ -48,7 +48,7 @@ export const FEE_STATUSES = [
     amount: FEE_ANNUAL_TZS,
     percent: 100,
     tone: 'emerald',
-    chartColor: '#0f2b46',
+    chartColor: '#0B1F3A',
     message: 'Ada Imekamilika Kikamilifu (TZS 5,000 Paid) • Thank you for your faithful stewardship!'
   }
 ];
@@ -136,8 +136,8 @@ export const ministryLabel = (value) =>
 export const ENGAGEMENT_MAX = 31;
 
 export const ENGAGEMENT_METRICS = [
-  { key: 'attendance', label: 'Church Attendance', sw: 'Mahudhurio ya Ibada', color: '#0f2b46' },
-  { key: 'welfare', label: 'Welfare Sessions', sw: 'Vikao vya Ustawi', color: '#d4af37' },
+  { key: 'attendance', label: 'Church Attendance', sw: 'Mahudhurio ya Ibada', color: '#0B1F3A' },
+  { key: 'welfare', label: 'Welfare Sessions', sw: 'Vikao vya Ustawi', color: '#C59B27' },
   { key: 'ministry', label: 'Ministries / Choir', sw: 'Idara na Huduma', color: '#5b84b1' }
 ];
 

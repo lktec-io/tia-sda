@@ -1,70 +1,76 @@
 /* ==========================================================================
-   TUCASA TIA MBEYA — GLOBAL DESIGN SYSTEM
-   Premium digital-banking style: crisp layout, subtle gradients, rich depth.
-   Pure CSS. Inputs & buttons use a 4px radius. Typeface: Nunito.
+   TIA SDA CHURCH — GLOBAL DESIGN SYSTEM (v2: "Smart, Simple & Reverent")
+   Fintech-grade calm: flat white cards on a cool canvas, 1px borders instead of
+   heavy shadows, 6–8px corners, Plus Jakarta Sans for the interface and
+   Space Mono for every figure, date, phone number, amount and code.
    Page-specific styles live in src/styles/*.css
    ========================================================================== */
 
 :root {
   /* Brand palette */
-  --church-blue: #0f2b46;
-  --sapphire: #1a446c;
-  --sapphire-light: #245a8c;
+  --navy: #0B1F3A;            /* Deep Sanctuary Navy (primary) */
+  --church-blue: #0B1F3A;     /* legacy alias used across component styles */
+  --sapphire: #1A3A63;        /* supporting navy for links / secondary actions */
+  --sapphire-light: #24508A;
   --white: #ffffff;
-  --slate: #64748b;
-  --gold: #d4af37;
-  --gold-light: #e6c65c;
-  --gold-deep: #b8932a;
+  --slate: #64748B;
+  --gold: #C59B27;            /* Refined Gold (accent) */
+  --gold-light: #D9B64E;
+  --gold-deep: #A88421;
 
   /* Neutrals */
-  --ink: #0b1d30;
-  --text: #1e293b;
+  --canvas: #F8FAFC;
+  --ink: #081729;
+  --text: #0F172A;
   --text-soft: #334155;
-  --text-muted: #64748b;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --surface: #ffffff;
-  --surface-alt: #f4f7f9;
-  --surface-tint: #eef3f8;
+  --text-muted: #64748B;
+  --line: #E2E8F0;
+  --line-strong: #CBD5E1;
+  --surface: #FFFFFF;
+  --surface-alt: #F8FAFC;
+  --surface-tint: #F1F5F9;
 
-  /* Status */
-  --success: #15803d;
-  --success-bg: #f0fdf4;
-  --success-line: #bbf7d0;
-  --info: #1d4ed8;
-  --info-bg: #eff6ff;
-  --info-line: #dbeafe;
-  --warning: #a16207;
-  --warning-bg: #fefce8;
-  --warning-line: #fde68a;
-  --error: #b91c1c;
-  --error-bg: #fef2f2;
-  --error-line: #fee2e2;
+  /* Semantic */
+  --success: #059669;
+  --success-bg: #ECFDF5;
+  --success-line: #A7F3D0;
+  --info: #1D4ED8;
+  --info-bg: #EFF6FF;
+  --info-line: #DBEAFE;
+  --warning: #D97706;
+  --warning-bg: #FFFBEB;
+  --warning-line: #FDE68A;
+  --error: #DC2626;
+  --danger: #DC2626;
+  --error-bg: #FEF2F2;
+  --error-line: #FECACA;
 
-  /* Gradients */
-  --grad-brand: linear-gradient(135deg, #0f2b46 0%, #1a446c 100%);
-  --grad-gold: linear-gradient(135deg, #e6c65c 0%, #d4af37 55%, #b8932a 100%);
+  /* Gradients (kept subtle) */
+  --grad-brand: linear-gradient(135deg, #0B1F3A 0%, #1A3A63 100%);
+  --grad-gold: linear-gradient(135deg, #D9B64E 0%, #C59B27 60%, #A88421 100%);
 
-  /* Radius */
-  --radius: 4px;
+  /* Radius: 6px controls, 8px cards */
+  --radius: 6px;
   --radius-card: 8px;
   --radius-pill: 999px;
 
-  /* Depth */
-  --shadow-xs: 0 1px 2px rgba(15, 43, 70, 0.06);
-  --shadow-sm: 0 2px 6px rgba(15, 43, 70, 0.06), 0 1px 2px rgba(15, 43, 70, 0.04);
-  --shadow-md: 0 8px 24px -6px rgba(15, 43, 70, 0.14), 0 2px 6px rgba(15, 43, 70, 0.05);
-  --shadow-lg: 0 24px 48px -12px rgba(15, 43, 70, 0.28);
-  --shadow-gold: 0 8px 22px -6px rgba(212, 175, 55, 0.55);
-  --focus-ring: 0 0 0 3px rgba(26, 68, 108, 0.18);
+  /* Depth — flat by default; shadows only for overlays and hover lift */
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 6px 16px -8px rgba(11, 31, 58, 0.18);
+  --shadow-lg: 0 24px 48px -16px rgba(11, 31, 58, 0.3);
+  --shadow-gold: none;
+  --focus-ring: 0 0 0 3px rgba(26, 58, 99, 0.18);
 
   /* Type & motion */
-  --font: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --t-fast: 160ms var(--ease);
   --t-base: 260ms var(--ease);
 
-  --nav-height: 72px;
+  --nav-height: 68px;
+  --bottom-nav-height: 64px;
 }
 
 /* ---------- Reset & base ---------- */
@@ -84,7 +90,7 @@ body {
   font-size: 16px;
   line-height: 1.6;
   color: var(--text);
-  background: var(--surface-alt);
+  background: var(--canvas);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -271,7 +277,7 @@ h1, h2, h3, h4 {
   box-shadow: var(--shadow-gold);
 }
 
-.btn-gold:hover { box-shadow: 0 12px 28px -6px rgba(212, 175, 55, 0.7); }
+.btn-gold:hover { box-shadow: 0 12px 28px -6px rgba(197, 155, 39, 0.7); }
 
 .btn-glass {
   background: rgba(255, 255, 255, 0.08);
@@ -446,9 +452,9 @@ h1, h2, h3, h4 {
 }
 
 .badge-gold {
-  background: rgba(212, 175, 55, 0.12);
+  background: rgba(197, 155, 39, 0.12);
   color: var(--gold-deep);
-  border-color: rgba(212, 175, 55, 0.4);
+  border-color: rgba(197, 155, 39, 0.4);
 }
 
 .badge-success {
@@ -535,7 +541,7 @@ h1, h2, h3, h4 {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 3px solid rgba(212, 175, 55, 0.18);
+  border: 3px solid rgba(197, 155, 39, 0.18);
   border-top-color: var(--gold);
   animation: spin 1.1s linear infinite;
 }
@@ -707,7 +713,7 @@ h1, h2, h3, h4 {
   border-radius: 10px;
   box-shadow:
     0 40px 80px -24px rgba(11, 29, 48, 0.55),
-    0 0 0 1px rgba(15, 43, 70, 0.06);
+    0 0 0 1px rgba(11, 31, 58, 0.06);
   animation: dialogPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -717,7 +723,7 @@ h1, h2, h3, h4 {
   inset: 0 0 auto;
   height: 4px;
   border-radius: 10px 10px 0 0;
-  background: linear-gradient(90deg, #1a446c, #d4af37);
+  background: linear-gradient(90deg, #1a446c, #C59B27);
 }
 
 .dialog-danger::before {
@@ -772,7 +778,7 @@ h1, h2, h3, h4 {
   margin: 0 0 8px;
   font-size: 20px;
   font-weight: 900;
-  color: var(--church-blue, #0f2b46);
+  color: var(--church-blue, #0B1F3A);
   overflow-wrap: anywhere;
 }
 
@@ -798,7 +804,7 @@ h1, h2, h3, h4 {
 }
 
 .dialog-detail strong {
-  color: var(--church-blue, #0f2b46);
+  color: var(--church-blue, #0B1F3A);
   font-size: 15px;
 }
 
@@ -858,7 +864,7 @@ h1, h2, h3, h4 {
 }
 
 .dialog-cancel:hover:not(:disabled) {
-  color: #0f2b46;
+  color: #0B1F3A;
   text-decoration-color: currentColor;
 }
 
@@ -923,18 +929,18 @@ h1, h2, h3, h4 {
 }
 
 .view-toggle button:hover {
-  color: #0f2b46;
+  color: #0B1F3A;
   background: #f1f5f9;
 }
 
 .view-toggle button[aria-pressed='true'] {
-  background: #0f2b46;
+  background: #0B1F3A;
   color: #fff;
-  box-shadow: 0 4px 10px -6px rgba(15, 43, 70, 0.6);
+  box-shadow: 0 4px 10px -6px rgba(11, 31, 58, 0.6);
 }
 
 .view-toggle button:focus-visible {
-  outline: 2px solid #d4af37;
+  outline: 2px solid #C59B27;
   outline-offset: 1px;
 }
 
@@ -953,8 +959,8 @@ h1, h2, h3, h4 {
 }
 
 .view-toggle-dark button[aria-pressed='true'] {
-  background: #d4af37;
-  color: #0f2b46;
+  background: #C59B27;
+  color: #0B1F3A;
 }
 
 /* Toolbar row: search + toggle (wraps cleanly on phones) */
@@ -1016,8 +1022,8 @@ h1, h2, h3, h4 {
 }
 
 .toolbar-search-dark input:focus {
-  border-color: #d4af37;
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+  border-color: #C59B27;
+  box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.2);
 }
 
 @media (max-width: 420px) {
@@ -1042,7 +1048,7 @@ h1, h2, h3, h4 {
   place-items: center;
   padding: 16px;
   background:
-    radial-gradient(circle at 50% 40%, rgba(212, 175, 55, 0.22), transparent 55%),
+    radial-gradient(circle at 50% 40%, rgba(197, 155, 39, 0.22), transparent 55%),
     rgba(11, 29, 48, 0.82);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -1074,7 +1080,7 @@ h1, h2, h3, h4 {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid rgba(212, 175, 55, 0.55);
+  border: 2px solid rgba(197, 155, 39, 0.55);
   animation: successPulse 1.6s ease-out infinite;
 }
 
@@ -1089,8 +1095,8 @@ h1, h2, h3, h4 {
 }
 
 .success-tick-circle {
-  fill: rgba(212, 175, 55, 0.14);
-  stroke: #d4af37;
+  fill: rgba(197, 155, 39, 0.14);
+  stroke: #C59B27;
   stroke-width: 3;
   stroke-dasharray: 302;
   stroke-dashoffset: 302;
@@ -1120,7 +1126,7 @@ h1, h2, h3, h4 {
   margin-bottom: 12px;
   font-size: 14px;
   font-weight: 700;
-  color: #d4af37;
+  color: #C59B27;
 }
 
 .success-card p {
@@ -1142,7 +1148,7 @@ h1, h2, h3, h4 {
 .success-progress span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #d4af37, #f3e3a3);
+  background: linear-gradient(90deg, #C59B27, #f3e3a3);
   transform-origin: left;
   animation: successCountdown var(--success-ms, 2500ms) linear forwards;
 }
@@ -1219,5 +1225,309 @@ a.btn,
 
   .success-progress span {
     animation-duration: var(--success-ms, 2500ms);
+  }
+}
+
+/* ==========================================================================
+   DESIGN SYSTEM v2 — global enforcement layer
+   Loaded last in index.css so it wins over older component defaults.
+   ========================================================================== */
+
+/* ---------- Space Mono: figures, currency, dates, phones, codes, IDs ---------- */
+.font-mono,
+time,
+code,
+kbd,
+.badge,
+.cat-badge,
+.schedule-chip,
+.char-count,
+.registry-count,
+.metric-value,
+.treasury-value,
+.treasury-count,
+.treasury-rate-chip,
+.exec-kpi-value,
+.donut-center strong,
+.donut-legend-value,
+.fee-arc-amount strong,
+.drawer-fee-summary strong,
+.engagement-totals strong,
+.cell-link,
+.cell-joined,
+.cell-stack strong,
+.published-date,
+.post-dates dd,
+.announcement-dates dd,
+.ann-modal-dates dd,
+.roster-time,
+.roster-card-date,
+.roster-feature-head h3,
+.directory-course strong,
+.directory-private dd,
+.directory-count,
+.letter-chip,
+.live-pill,
+.new-ribbon-count,
+.cc-step,
+.success-progress + small {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Space Mono is wide: keep big figures in proportion. */
+.metric-value,
+.treasury-value,
+.exec-kpi-value {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.badge,
+.cat-badge,
+.schedule-chip {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* SVG chart text */
+.growth-axis,
+.growth-tip-title,
+.growth-tip-body {
+  font-family: var(--font-mono);
+}
+
+/* ---------- Typography rhythm (Plus Jakarta Sans 400–700) ---------- */
+body {
+  color: var(--text);
+  letter-spacing: -0.005em;
+}
+
+h1, h2, h3, h4 {
+  color: var(--navy);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Geometry: 6px controls, 8px cards ---------- */
+:where(button, .btn, .icon-btn, .chip, .view-toggle button, .letter-chip, .active-chip) {
+  border-radius: 6px;
+}
+
+:where(input, select, textarea) {
+  border-radius: 6px;
+}
+
+.btn {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.btn:hover {
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--navy);
+  box-shadow: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #13305A;
+  box-shadow: none;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--navy);
+  box-shadow: none;
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: var(--gold-light);
+  box-shadow: none;
+}
+
+.btn-outline {
+  border-color: var(--line);
+  color: var(--navy);
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--navy);
+  background: var(--surface-tint);
+  box-shadow: none;
+}
+
+.btn-danger {
+  background: var(--danger);
+  box-shadow: none;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #B91C1C;
+  box-shadow: none;
+}
+
+/* ---------- Cards: crisp white surfaces, 1px #E2E8F0, no heavy shadows ---------- */
+.panel,
+.metric,
+.exec-kpi,
+.exec-action,
+.quick-card,
+.post,
+.fee-arc-card,
+.directory-card,
+.roster-block,
+.roster-card,
+.roster-acc-item,
+.published-item,
+.welcome-luxe,
+.feed-state,
+.empty-state.panel {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.panel,
+.metric,
+.exec-kpi,
+.fee-arc-card,
+.directory-card,
+.roster-card,
+.published-item {
+  background: var(--surface);
+}
+
+.panel:hover,
+.post:hover,
+.published-item:hover,
+.directory-card:hover,
+.roster-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Status colours ---------- */
+.badge-success {
+  color: var(--success);
+}
+
+.badge-warning {
+  color: var(--warning);
+}
+
+/* ---------- Zero horizontal overflow ---------- */
+#root,
+.home,
+.portal,
+.portal-body,
+.portal-main,
+.auth-page {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* ==========================================================================
+   INSTALL APP BAR (PWA)
+   ========================================================================== */
+.install-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 380;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(520px, calc(100% - 24px));
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 40px -18px rgba(11, 31, 58, 0.45);
+  transform: translateX(-50%);
+  animation: installIn 0.45s var(--ease);
+}
+
+/* Lift above the portal's bottom navigation on phones. */
+body:has(.bottom-nav) .install-bar {
+  bottom: calc(var(--bottom-nav-height) + 12px + env(safe-area-inset-bottom));
+}
+
+.install-bar-logo {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  object-fit: contain;
+}
+
+.install-bar-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.install-bar-text strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.install-bar-text strong span {
+  font-weight: 600;
+  color: var(--gold-deep);
+}
+
+.install-bar-text small {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.install-bar-cta {
+  flex-shrink: 0;
+}
+
+.install-bar-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.install-bar-close:hover {
+  background: var(--surface-tint);
+  color: var(--navy);
+}
+
+@keyframes installIn {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (max-width: 420px) {
+  .install-bar-text small {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .install-bar {
+    animation: none;
   }
 }
