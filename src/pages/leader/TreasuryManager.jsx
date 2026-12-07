@@ -41,8 +41,9 @@ const PERIODS = [
  * category and search filters, CSV/PDF export, per-receipt printing and guarded delete.
  */
 export default function TreasuryManager() {
-  const { currentUser, userProfile } = useAuth();
-  const { members, status: membersStatus } = useRegistry();
+  const { currentUser, userProfile, isTreasurer } = useAuth();
+  // Both live queries run only for the treasurer role (the route guard also enforces it).
+  const { members, status: membersStatus } = useRegistry({ enabled: isTreasurer });
   const { items: offerings, status, error, loadedAt, retry } = useOfferings({ scope: 'all' });
   const { printDocument, printPortal, preparing } = usePrintDocument();
 

@@ -10,7 +10,7 @@ import { logFirestoreError } from '../utils/logFirestoreError';
  * Returns enriched members plus load status; errors are logged and returned, never
  * thrown, and `retry()` re-subscribes.
  */
-export default function useRegistry() {
+export default function useRegistry({ enabled = true } = {}) {
   const { currentUser, userRole } = useAuth();
   const [users, setUsers] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ready | error
@@ -19,6 +19,7 @@ export default function useRegistry() {
   const [loadedAt, setLoadedAt] = useState(null); // ms timestamp of the latest snapshot
 
   useEffect(() => {
+    if (!enabled) return undefined;
     const debug = { query: 'users (full registry)', uid: currentUser?.uid ?? null, role: userRole };
 
     const fail = (err) => {
@@ -49,7 +50,7 @@ export default function useRegistry() {
     }
 
     return () => unsubscribe();
-  }, [reloadKey, currentUser?.uid, userRole]);
+  }, [enabled, reloadKey, currentUser?.uid, userRole]);
 
   const retry = useCallback(() => {
     setError(null);

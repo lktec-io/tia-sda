@@ -5,7 +5,7 @@ import useRegistry from '../../hooks/useRegistry';
 import useRegistryPrint from '../../hooks/useRegistryPrint';
 import useRoleAnnouncements from '../../hooks/useRoleAnnouncements';
 import Alert from '../../components/Alert';
-import BrandLogo from '../../components/BrandLogo';
+import WelcomeCard from '../../components/WelcomeCard';
 import DonutChart from '../../components/charts/DonutChart';
 import GrowthChart from '../../components/charts/GrowthChart';
 import {
@@ -17,7 +17,7 @@ import {
   UsersIcon,
   WalletIcon
 } from '../../components/Icons';
-import { FEE_STATUSES, formatTZS } from '../../data/constants';
+import { FEE_STATUSES, formatRole, formatTZS } from '../../data/constants';
 import { computeLedger, exportRegistryCsv, getRegistryError, membershipGrowth } from '../../lib/registry';
 import { formatDate } from '../../utils/format';
 
@@ -41,7 +41,6 @@ export default function ExecutiveOverview() {
   const ready = status === 'ready';
   const show = (value) => (ready ? value : '—');
   const collectionRate = ledger.potential > 0 ? Math.round((ledger.revenue / ledger.potential) * 100) : 0;
-  const firstName = (userProfile?.fullName || '').split(' ')[0] || 'Leader';
   const latest = announcements.slice(0, 4);
   const addedThisMonth = growth.length ? growth[growth.length - 1].added : 0;
 
@@ -68,21 +67,13 @@ export default function ExecutiveOverview() {
 
   return (
     <div className="view exec">
-      <section className="exec-head">
-        <div className="exec-head-brand">
-          <BrandLogo />
-          <div>
-            <span className="exec-eyebrow">
-              <ShieldIcon width={14} height={14} />
-              Executive Command Dashboard
-            </span>
-            <h2>Shalom, {firstName}.</h2>
-            <p>
-              Membership and treasury at a glance. <em lang="sw">Karibu kwenye kituo cha uongozi.</em>
-            </p>
-          </div>
-        </div>
-      </section>
+      <WelcomeCard
+        name={userProfile?.fullName}
+        photoUrl={userProfile?.profilePictureUrl}
+        roleLabel={formatRole(userProfile)}
+        eyebrow="Executive Command Dashboard"
+        summary="Membership, fees and announcements at a glance."
+      />
 
       {status === 'error' && (
         <Alert type="error">

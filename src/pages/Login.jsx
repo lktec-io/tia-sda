@@ -9,7 +9,7 @@ import {
 } from 'firebase/auth';
 import { auth } from '../firebase';
 import { useAuth } from '../context/AuthContext';
-import BrandLogo from '../components/BrandLogo';
+import AuthLayout from '../components/AuthLayout';
 import {
   AlertIcon,
   CheckIcon,
@@ -271,15 +271,12 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-page">
-      <main className="auth-card">
-        <Link to="/" className="auth-brand-block" aria-label="TIA SDA Church — home">
-          <BrandLogo className="logo-lg" />
-          <span className="auth-brand-name">TIA SDA CHURCH · TUCASA</span>
-        </Link>
-        {renderCardBody()}
-      </main>
-      <Link to="/" className="auth-back">Back to public website</Link>
-    </div>
+    <AuthLayout
+      title="Karibu tena — welcome home."
+      message="Sign in for announcements, the worship roster, your giving statement and the fellowship directory."
+      verse={{ text: '“Remember the sabbath day, to keep it holy.”', ref: 'Exodus 20:8' }}
+    >
+      {renderCardBody()}
+    </AuthLayout>
   );
 }

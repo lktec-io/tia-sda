@@ -7,15 +7,18 @@ import { logFirestoreError } from '../utils/logFirestoreError';
 
 /**
  * Live offerings ledger.
- * - scope 'all'  (treasurer console): every receipt — leaders only.
+ * - scope 'all'  (treasurer console): every receipt — treasurer only (not even leaders).
  * - scope 'mine' (My Giving): only receipts where memberId == the signed-in user,
  *   the exact filter the security rules require for members.
  * Sorted by givingDate (newest first) on the client, so no composite index is needed.
  * `loadedAt` is the device clock at the latest snapshot (for "this month" filters).
  */
 export default function useOfferings({ scope = 'mine' } = {}) {
-  const { currentUser } = useAuth();
-  const uid = currentUser?.uid ?? null;
+  const { currentUser, isTreasurer } = useAuth();
+  // The full ledger is only ever requested by the treasurer; everyone else (including
+  // leaders) can only run the private memberId == uid query.
+  const allowed = scope === 'mine' || isTreasurer;
+  const uid = allowed ? currentUser?.uid ?? null : null;
   const [reloadKey, setReloadKey] = useState(0);
   const key = `${scope}:${uid}:${reloadKey}`;
   const [state, setState] = useState({ items: [], status: 'loading', error: null, loadedAt: null, key });
@@ -56,5 +59,8 @@ export default function useOfferings({ scope = 'mine' } = {}) {
 
   const retry = useCallback(() => setReloadKey((n) => n + 1), []);
 
+  if (!allowed) {
+    return { items: [], status: 'error', error: { code: 'permission-denied' }, loadedAt: null, retry };
+  }
   return { ...state, retry };
 }

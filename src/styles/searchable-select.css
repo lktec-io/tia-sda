@@ -81,7 +81,7 @@
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 4px;
-  box-shadow: 0 16px 32px -8px rgba(9, 24, 45, 0.22);
+  box-shadow: 0 16px 32px -8px rgba(10, 25, 47, 0.22);
   overflow: hidden;
   animation: ss-in 160ms ease-out;
 }
@@ -152,7 +152,7 @@
 
 .ss-option.is-active {
   background: #eef3f8;
-  color: #09182D;
+  color: #0A192F;
 }
 
 .ss-option.is-selected {

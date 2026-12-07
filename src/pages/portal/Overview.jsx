@@ -5,7 +5,7 @@ import AnnouncementPost from '../../components/AnnouncementPost';
 import Alert from '../../components/Alert';
 import EngagementPanel from '../../components/EngagementPanel';
 import FeeTracker from '../../components/FeeTracker';
-import MemberAvatar from '../../components/MemberAvatar';
+import WelcomeCard from '../../components/WelcomeCard';
 import ExecutiveOverview from './ExecutiveOverview';
 import {
   BookIcon,
@@ -36,6 +36,7 @@ const ROLE_SUMMARY = {
   reader: 'You follow TUCASA TIA Mbeya programs and public announcements as part of our wider network.',
   member: 'You are an active student member of TUCASA TIA Mbeya with full fellowship access.',
   associate: 'You are connected as an alumni or supporter of the TUCASA TIA Mbeya fellowship.',
+  treasurer: 'You serve as the church treasurer. Record tithes and offerings from the Treasury (Hazina) in the menu.',
   leader: 'You serve on the TUCASA TIA Mbeya leadership team. Manage members and publish updates from the Command Center.'
 };
 
@@ -53,7 +54,6 @@ function MemberOverview() {
   const fee = feeStatusInfo(feeStatus);
   const { announcements, recentCount, status } = useRoleAnnouncements();
 
-  const firstName = (userProfile?.fullName || '').split(' ')[0] || 'friend';
   const latest = announcements.slice(0, 3);
   const academic = userProfile?.academicDetails;
   const location = [canonicalArea(userProfile?.location?.residentialArea || ''), getHouseNumber(userProfile?.location)]
@@ -73,23 +73,17 @@ function MemberOverview() {
 
   return (
     <div className="view">
-      <section className="welcome-banner welcome-luxe">
-        <div className="welcome-identity">
-          <MemberAvatar name={userProfile?.fullName || ''} photoUrl={userProfile?.profilePictureUrl} size="lg" showStatus />
-          <div>
-            <span className="welcome-eyebrow">Member Workspace</span>
-            <h2>Welcome back, {firstName}.</h2>
-            <span className="welcome-sw" lang="sw">Karibu tena nyumbani</span>
-            <p>{ROLE_SUMMARY[isLeader ? 'leader' : feedRole] || ROLE_SUMMARY.member}</p>
-          </div>
-        </div>
-        <div className="welcome-badges">
-          <span className="badge badge-gold">{formatRole(userProfile)}</span>
-          <span className={`badge ${fee.value === 'fully_paid' ? 'badge-success' : fee.value === 'unpaid' ? 'badge-warning' : ''}`}>
-            Fee: {fee.label}
-          </span>
-        </div>
-      </section>
+      <WelcomeCard
+        name={userProfile?.fullName}
+        photoUrl={userProfile?.profilePictureUrl}
+        roleLabel={formatRole(userProfile)}
+        eyebrow="Member Workspace"
+        summary={ROLE_SUMMARY[userProfile?.role] || ROLE_SUMMARY[feedRole] || ROLE_SUMMARY.member}
+      >
+        <span className={`badge ${fee.value === 'fully_paid' ? 'badge-success' : fee.value === 'unpaid' ? 'badge-warning' : ''}`}>
+          Fee: {fee.label}
+        </span>
+      </WelcomeCard>
 
       {/* Fee arc ring beside the engagement bar graph (stacks on narrow screens). */}
       <div className="insight-row">

@@ -27,7 +27,7 @@
   gap: 6px 10px;
   margin-bottom: 8px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(212, 168, 67, 0.35);
+  border-bottom: 1px solid rgba(200, 155, 60, 0.35);
 }
 
 .roster-block-head h4 {
@@ -37,13 +37,13 @@
   margin: 0;
   font-size: 15px;
   font-weight: 900;
-  color: #09182D;
+  color: #0A192F;
 }
 
 .roster-block-head h4 span {
   font-size: 12px;
   font-weight: 700;
-  color: var(--gold-deep, #B38B2E);
+  color: var(--gold-deep, #A8822A);
 }
 
 .roster-time {
@@ -52,7 +52,7 @@
   gap: 5px;
   padding: 4px 9px;
   border-radius: 6px;
-  background: #09182D;
+  background: #0A192F;
   color: #fff;
   font-size: 12px;
   font-weight: 800;
@@ -60,7 +60,7 @@
 }
 
 .roster-time svg {
-  color: #D4A843;
+  color: #C89B3C;
 }
 
 .roster-time small {
@@ -109,7 +109,7 @@
   min-width: 0;
   font-size: 14px;
   font-weight: 800;
-  color: #09182D;
+  color: #0A192F;
   text-align: right;
   overflow-wrap: anywhere;
 }
@@ -131,9 +131,9 @@
   border-radius: 14px;
   background:
     linear-gradient(#fff, #fff) padding-box,
-    linear-gradient(135deg, #D4A843, #f3e3a3 40%, #B38B2E 70%, #D4A843) border-box;
+    linear-gradient(135deg, #C89B3C, #f3e3a3 40%, #A8822A 70%, #C89B3C) border-box;
   border: 2px solid transparent;
-  box-shadow: 0 22px 44px -28px rgba(9, 24, 45, 0.45), 0 0 0 6px rgba(212, 168, 67, 0.08);
+  box-shadow: 0 22px 44px -28px rgba(10, 25, 47, 0.45), 0 0 0 6px rgba(200, 155, 60, 0.08);
 }
 
 .roster-feature-head {
@@ -146,7 +146,7 @@
   display: inline-block;
   padding: 5px 12px;
   border-radius: 6px;
-  background: rgba(212, 168, 67, 0.14);
+  background: rgba(200, 155, 60, 0.14);
   color: #7a5f10;
   font-size: 11.5px;
   font-weight: 900;
@@ -162,7 +162,7 @@
   margin: 10px 0 0;
   font-size: clamp(19px, 3.4vw, 24px);
   font-weight: 900;
-  color: #09182D;
+  color: #0A192F;
   overflow-wrap: anywhere;
 }
 
@@ -171,15 +171,15 @@
 }
 
 .roster-feature .roster-block {
-  border-color: rgba(212, 168, 67, 0.4);
-  background: linear-gradient(180deg, rgba(212, 168, 67, 0.05), #fff 60%);
+  border-color: rgba(200, 155, 60, 0.4);
+  background: linear-gradient(180deg, rgba(200, 155, 60, 0.05), #fff 60%);
 }
 
 /* ---------- Archive accordion ---------- */
 .roster-archive-sw {
   font-size: 0.8em;
   font-weight: 700;
-  color: var(--gold-deep, #B38B2E);
+  color: var(--gold-deep, #A8822A);
 }
 
 .roster-archive-empty {
@@ -205,8 +205,8 @@
 }
 
 .roster-acc-item.is-open {
-  border-color: rgba(212, 168, 67, 0.6);
-  box-shadow: 0 10px 24px -18px rgba(9, 24, 45, 0.5);
+  border-color: rgba(200, 155, 60, 0.6);
+  box-shadow: 0 10px 24px -18px rgba(10, 25, 47, 0.5);
 }
 
 .roster-acc-toggle {
@@ -221,7 +221,7 @@
   background: transparent;
   font: inherit;
   text-align: left;
-  color: #09182D;
+  color: #0A192F;
   cursor: pointer;
   transition: all 0.3s ease-out;
 }
@@ -237,7 +237,7 @@
 
 .roster-acc-toggle > svg:first-child {
   flex-shrink: 0;
-  color: var(--gold-deep, #B38B2E);
+  color: var(--gold-deep, #A8822A);
 }
 
 .roster-acc-title {
@@ -314,7 +314,7 @@
 
 .roster-week label span {
   font-weight: 700;
-  color: var(--gold-deep, #B38B2E);
+  color: var(--gold-deep, #A8822A);
 }
 
 .roster-week-row {
@@ -362,12 +362,12 @@
   padding: 0 6px;
   font-size: 14px;
   font-weight: 900;
-  color: #09182D;
+  color: #0A192F;
 }
 
 .roster-fieldset legend > span {
   font-weight: 700;
-  color: var(--gold-deep, #B38B2E);
+  color: var(--gold-deep, #A8822A);
 }
 
 .roster-fieldset legend .roster-time {
@@ -451,14 +451,14 @@
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-left: 4px solid #D4A843;
+  border-left: 4px solid #C89B3C;
   border-radius: 10px;
   background: #fff;
   transition: all 0.3s ease-out;
 }
 
 .roster-card:hover {
-  box-shadow: 0 12px 26px -20px rgba(9, 24, 45, 0.55);
+  box-shadow: 0 12px 26px -20px rgba(10, 25, 47, 0.55);
 }
 
 .roster-card.is-editing {
@@ -482,12 +482,12 @@
   min-width: 0;
   font-size: 14.5px;
   font-weight: 900;
-  color: #09182D;
+  color: #0A192F;
 }
 
 .roster-card-date svg {
   flex-shrink: 0;
-  color: var(--gold-deep, #B38B2E);
+  color: var(--gold-deep, #A8822A);
 }
 
 .roster-card-summary {
