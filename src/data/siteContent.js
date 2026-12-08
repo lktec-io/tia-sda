@@ -1,6 +1,18 @@
 // Editable public-website content.
 // Update times, links and descriptions here — the Home page and footer read from this file.
 
+// Student photos are IMPORTED (not linked from /public), so Vite gives every build a
+// content-hashed URL such as /assets/tucasa1-Bx9f2a.jpg. Replace a photo in
+// src/assets/ and the next build gets a brand-new URL, which no browser, CDN or
+// service worker can have cached: the new photo appears on the very next refresh.
+import tucasa1 from '../assets/tucasa1.jpg';
+import tucasa2 from '../assets/tucasa2.jpg';
+import tucasa3 from '../assets/tucasa3.jpg';
+import tucasa4 from '../assets/IMG-20261121-WA0007.jpg.jpeg';
+
+// Every real TUCASA photo, in slideshow order (also used behind Login & Registration).
+export const studentPhotos = [tucasa1, tucasa2, tucasa3, tucasa4];
+
 export const album = {
   title: 'Ameshinda',
   year: 2026,
@@ -10,55 +22,61 @@ export const album = {
   videoSrc: '/assets/choir.mp4'
 };
 
-// Hero slideshow (slides right-to-left): every slide is ONE photo locked to ONE
-// scripture phrase and ONE introduction line, so image and words change together.
-// Photos live in /public/assets/ (tucasa1.jpg … tucasa5.jpg). A slide whose photo is
-// missing or fails to load is skipped automatically — just drop the file in to enable it.
+// Hero slideshow: every slide is ONE student photo locked to ONE scripture, so the
+// photo behind the hero and the verse on the "Bible Verse" card change together.
+// A slide whose photo fails to load is skipped automatically.
 export const heroSlides = [
   {
-    image: '/assets/tucasa1.jpg',
-    en: 'The Lord Is My Shepherd',
-    sw: 'Bwana Ndiye Mchungaji Wangu',
-    ref: 'Zaburi 23:1',
-    intro: 'A home for worship, fellowship and service at the Tanzania Institute of Accountancy, Mbeya.'
+    image: tucasa1,
+    en: 'The Lord is my shepherd; I shall not want.',
+    sw: 'Bwana ndiye mchungaji wangu, sitapungukiwa na kitu.',
+    ref: 'Zaburi 23:1'
   },
   {
-    image: '/assets/tucasa2.jpg',
-    en: 'Praise the Lord',
-    sw: 'Msifuni Bwana',
-    ref: 'Zaburi 150:1',
-    intro: 'Lift your voice with the TUCASA choir and a student family that sings with purpose.'
+    image: tucasa2,
+    en: 'Let everything that has breath praise the Lord.',
+    sw: 'Kila mwenye pumzi na amsifu Bwana.',
+    ref: 'Zaburi 150:6'
   },
   {
-    image: '/assets/tucasa3.jpg',
-    en: 'Give Thanks to the Lord',
-    sw: 'Mshukuruni Bwana',
-    ref: 'Zaburi 136:1',
-    intro: 'Grow in faith through Sabbath worship, Bible study and prayer with fellow students.'
+    image: tucasa3,
+    en: 'Remember the Sabbath day, to keep it holy.',
+    sw: 'Ikumbuke siku ya Sabato, uitakase.',
+    ref: 'Kutoka 20:8'
   },
   {
-    image: '/assets/tucasa4.jpg',
-    en: 'Remember the Sabbath Day',
-    sw: 'Ikumbuke Siku ya Sabato',
-    ref: 'Kutoka 20:8',
-    intro: 'Keep the Sabbath holy with a welcoming church family right here on campus.'
-  },
-  {
-    image: '/assets/tucasa5.jpg',
-    en: 'God Is Love',
-    sw: 'Mungu ni Upendo',
-    ref: '1 Yohana 4:8',
-    intro: 'Serve one another in love through welfare, visitation and outreach programs.'
-  },
-  {
-    image: '/assets/tucasa3.jpg',
-    en: 'Jesus Is Coming Again',
-    sw: 'Yesu Anakuja Tena',
-    ref: 'Yohana 14:3',
-    intro: 'Share the blessed hope of His return with every student at TIA Mbeya.'
+    image: tucasa4,
+    en: 'I will come again, and receive you unto myself.',
+    sw: 'Nitakuja tena niwakaribishe kwangu.',
+    ref: 'Yohana 14:3'
   }
 ];
-export const HERO_SLIDE_INTERVAL_MS = 3500;
+export const HERO_SLIDE_INTERVAL_MS = 6000;
+
+// The three electric-blue cards under the header. Confirm the wording with leadership.
+export const churchIdentity = {
+  vision: {
+    en: 'A Christ-centred student family at TIA Mbeya, growing in faith and ready for His soon return.',
+    sw: 'Familia ya wanafunzi inayomtazama Kristo, ikikua katika imani na kujiandaa kwa kurudi Kwake.'
+  },
+  mission: {
+    en: 'To make disciples of Jesus among students through Sabbath worship, fellowship, service and the everlasting gospel.',
+    sw: 'Kufanya wanafunzi wa Yesu kupitia ibada ya Sabato, ushirika, huduma na injili ya milele.'
+  }
+};
+
+// Hero headline (three beats) and the scripture strip in the top bar.
+export const heroMotto = ['Follow Jesus', 'Embrace His Mission', 'Change the World'];
+export const topBarNotices = [
+  'Bible Reading • Usomaji wa Biblia',
+  'Habari Mpya • Latest announcements below',
+  'Vespers • Friday sunset',
+  'Sabbath School • Saturday 9:00 AM',
+  'Divine Service • Saturday 11:00 AM',
+  'AY Programme • Saturday 3:30 PM',
+  'Mid-week Prayer • Wednesday evening',
+  'Ameshinda • 2026 Official Album'
+];
 
 // Confirm these times with church leadership before going live.
 // `sw` = Swahili sub-label shown in italics under the English title.
@@ -79,19 +97,6 @@ export const highlightCards = [
   { kind: 'Ministry', title: 'Campus Evangelism', sw: 'Uinjilisti', text: 'Sharing the blessed hope across TIA Mbeya and beyond.' },
   { kind: 'Choir', title: 'TUCASA Choir', sw: 'Kwaya', text: 'Rehearsals, Sabbath ministry and recording projects.' },
   { kind: 'Ministry', title: 'Mid-week Prayer', sw: 'Maombi', text: 'Wednesday evening prayer meeting for the whole fellowship.' }
-];
-
-// Kinetic ticker under the hero (shown in Space Mono, uppercase, gold separators).
-export const tickerItems = [
-  'AMESHINDA • 2026 OFFICIAL ALBUM',
-  'Vespers · Friday sunset',
-  'Sabbath School · Saturday 9:00 AM',
-  'Divine Service · Saturday 11:00 AM',
-  'AY Programme · Saturday 3:30 PM',
-  'Mid-week prayer · Wednesday',
-  'Hostel Bible study groups',
-  'Campus evangelism',
-  'Karibu nyumbani · Welcome home'
 ];
 
 // Badge on public announcements published within the last 48 hours.

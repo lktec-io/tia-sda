@@ -20,7 +20,7 @@ export default function DonutChart({
   centerLabel,
   title,
   showLegend = true,
-  trackColor = '#eef2f6',
+  trackColor = 'rgba(255, 255, 255, 0.08)',
   onSegmentClick,
   activeKey = null
 }) {

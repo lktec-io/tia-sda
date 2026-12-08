@@ -31,7 +31,7 @@
   font-size: clamp(18px, 2.4vw, 24px);
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: var(--navy);
+  color: var(--heading);
   overflow-wrap: anywhere;
 }
 
@@ -41,8 +41,8 @@
 }
 
 .tr-metric-total {
-  background: var(--navy);
-  border-color: var(--navy);
+  background: var(--grad-accent);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .tr-metric-total span,
@@ -51,7 +51,7 @@
 }
 
 .tr-metric-total strong {
-  color: var(--gold-light);
+  color: #fff;
 }
 
 /* ---------- Layout ---------- */
@@ -149,8 +149,8 @@
 
 .tr-chip.is-active {
   border-color: var(--chip-accent, var(--navy));
-  background: color-mix(in srgb, var(--chip-accent, #0A192F) 8%, #fff);
-  color: var(--navy);
+  background: color-mix(in srgb, var(--chip-accent, #1D5BFF) 18%, transparent);
+  color: var(--heading);
   box-shadow: inset 0 0 0 1px var(--chip-accent, var(--navy));
 }
 
@@ -160,8 +160,8 @@
 }
 
 .tr-pill.is-active {
-  border-color: var(--navy);
-  background: var(--navy);
+  border-color: var(--accent);
+  background: var(--accent);
   color: #fff;
 }
 
@@ -177,13 +177,13 @@
   height: 52px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
   overflow: hidden;
   transition: all 0.2s ease-out;
 }
 
 .tr-amount:focus-within {
-  border-color: var(--navy);
+  border-color: var(--accent);
   box-shadow: var(--focus-ring);
 }
 
@@ -205,7 +205,7 @@
   background: transparent;
   font-size: 22px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .tr-field input[type='date'],
@@ -216,14 +216,14 @@
   padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
   font-size: 14px;
   color: var(--text);
 }
 
 .tr-field input:focus {
   outline: none;
-  border-color: var(--navy);
+  border-color: var(--accent);
   box-shadow: var(--focus-ring);
 }
 
@@ -242,7 +242,7 @@
   background: var(--surface-tint);
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--heading);
   cursor: pointer;
   transition: all 0.2s ease-out;
 }
@@ -250,7 +250,7 @@
 .tr-preset:hover {
   border-style: solid;
   border-color: var(--gold);
-  background: rgba(200, 155, 60, 0.1);
+  background: rgba(56, 189, 248, 0.1);
 }
 
 .tr-preset-clear {
@@ -282,7 +282,7 @@
 }
 
 .tr-submit-summary strong {
-  color: var(--navy);
+  color: var(--heading);
 }
 
 /* ---------- Category breakdown ---------- */
@@ -332,14 +332,14 @@
 .tr-bar-value {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .tr-bar-track {
   grid-column: 1 / -1;
   height: 6px;
   border-radius: 6px;
-  background: #EEF2F6;
+  background: var(--surface-tint);
   overflow: hidden;
 }
 
@@ -361,7 +361,7 @@
   padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   font-size: 14px;
   color: var(--text);
@@ -380,8 +380,8 @@
   max-width: 100%;
   padding: 3px 9px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--chip-accent, #0A192F) 10%, #fff);
-  color: var(--navy);
+  background: color-mix(in srgb, var(--chip-accent, #1D5BFF) 20%, transparent);
+  color: var(--heading);
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -449,7 +449,7 @@
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--chip-accent, #0A192F) 10%, #fff);
+  background: color-mix(in srgb, var(--chip-accent, #1D5BFF) 20%, transparent);
   color: var(--chip-accent, var(--navy));
 }
 
@@ -467,7 +467,7 @@
   text-overflow: ellipsis;
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .txn-meta {
@@ -489,7 +489,7 @@
 .txn-amount {
   font-size: 15px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--heading);
   white-space: nowrap;
 }
 

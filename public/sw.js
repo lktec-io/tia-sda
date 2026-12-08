@@ -1,20 +1,26 @@
 /* TIA SDA Church — service worker (app shell + offline fallback).
  *
- * Deliberately conservative so the live portal never shows stale data:
+ * Deliberately conservative so the live portal never shows stale content:
  *  - Only same-origin GET requests are handled. Firebase (Auth/Firestore), Cloudinary,
  *    Google Fonts and every other cross-origin request go straight to the network.
  *  - Page navigations: network first; when offline, the cached app shell is served.
+ *  - Photos in /assets/ (the student photos, posters…): NETWORK FIRST. A replaced
+ *    photo always shows on the next refresh; the cached copy is only an offline
+ *    fallback. (The student photos are also imported through Vite, so each new
+ *    photo gets a brand-new hashed URL — e.g. /assets/tucasa1-Bx9f2a.jpg.)
+ *  - Video (choir.mp4) is never touched: range requests go straight to the network.
  *  - Hashed Vite build files (/assets/*.js|css|woff2): cache first (immutable).
- *  - Photos & video in /assets/ (tucasa1.jpg, choir.mp4 …) are NEVER cached by the
- *    worker, so a replaced photo in public/assets/ shows on the next refresh.
  *  - Logo + manifest: stale-while-revalidate.
- * Bump CACHE_VERSION to discard old caches after a breaking change.
+ * CACHE_VERSION v3 discards every v2 cache (including any stale photo) on activate.
  */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const SHELL_CACHE = `tucasa-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `tucasa-assets-${CACHE_VERSION}`;
+const IMAGE_CACHE = `tucasa-images-${CACHE_VERSION}`;
 const SHELL_URL = '/index.html';
 const PRECACHE = [SHELL_URL, '/logo.png', '/manifest.webmanifest'];
+const IMAGE_RE = /\.(jpe?g|png|webp|gif|avif|svg)$/i;
+const VIDEO_RE = /\.(mp4|webm|mov|m4v)$/i;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -26,7 +32,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const keep = new Set([SHELL_CACHE, ASSET_CACHE]);
+  const keep = new Set([SHELL_CACHE, ASSET_CACHE, IMAGE_CACHE]);
   event.waitUntil(
     caches
       .keys()
@@ -60,8 +66,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Photos / video: always straight from the network (no worker cache).
-  if (/\.(jpe?g|png|webp|gif|avif|svg|mp4|webm)$/i.test(url.pathname) && url.pathname !== '/logo.png') return;
+  // Video: always straight from the network.
+  if (VIDEO_RE.test(url.pathname)) return;
+
+  // Photos in /assets/: network first (bypassing the HTTP cache), cache as offline fallback.
+  if (url.pathname.startsWith('/assets/') && IMAGE_RE.test(url.pathname)) {
+    event.respondWith(
+      fetch(request, { cache: 'no-cache' })
+        .then((res) => putInCache(IMAGE_CACHE, request, res))
+        .catch(async () => (await caches.match(request)) || Response.error())
+    );
+    return;
+  }
 
   // Hashed build output never changes for a given URL
   if (url.pathname.startsWith('/assets/') && /\.(js|css|woff2?)$/.test(url.pathname)) {

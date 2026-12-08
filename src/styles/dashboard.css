@@ -28,7 +28,7 @@
   height: 13px;
   border-radius: 50%;
   background: #22c55e;
-  border: 2px solid var(--white);
+  border: 2px solid var(--line);
 }
 
 .avatar img {
@@ -128,7 +128,7 @@
 }
 
 .panel {
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
@@ -167,7 +167,7 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 800;
-  color: var(--sapphire);
+  color: var(--link);
   transition: gap var(--t-fast);
 }
 
@@ -224,7 +224,7 @@
   padding: 0 14px;
   border-radius: var(--radius);
   border: 1px solid var(--line-strong);
-  background: var(--white);
+  background: var(--surface);
   color: var(--text-soft);
   font-size: 13px;
   font-weight: 800;
@@ -233,13 +233,13 @@
 }
 
 .chip:hover {
-  border-color: var(--sapphire);
-  color: var(--sapphire);
+  border-color: var(--accent);
+  color: var(--link);
 }
 
 .chip.is-active {
-  background: var(--church-blue);
-  border-color: var(--church-blue);
+  background: var(--accent);
+  border-color: var(--accent);
   color: var(--white);
 }
 
@@ -252,7 +252,7 @@
 .post {
   position: relative;
   padding: 22px 24px;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-left: 3px solid var(--gold);
   border-radius: var(--radius);
@@ -307,21 +307,21 @@
 }
 
 .schedule-chip.schedule-scheduled {
-  background: rgba(200, 155, 60, 0.14);
-  border-color: rgba(200, 155, 60, 0.45);
-  color: #7a5f10;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--warning);
 }
 
 .schedule-chip.schedule-live {
-  background: rgba(22, 163, 74, 0.1);
-  border-color: rgba(22, 163, 74, 0.35);
-  color: #166534;
+  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: var(--success);
 }
 
 .schedule-chip.schedule-expired {
   background: rgba(100, 116, 139, 0.12);
   border-color: rgba(100, 116, 139, 0.35);
-  color: #475569;
+  color: var(--text-soft);
 }
 
 .schedule-chip svg {
@@ -369,7 +369,7 @@
   margin: 0 -24px 18px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: linear-gradient(135deg, #0A1A31 0%, #1a446c 100%);
+  background: linear-gradient(135deg, var(--midnight-2) 0%, var(--accent) 100%);
 }
 
 .post-poster img {
@@ -408,12 +408,12 @@
   text-transform: uppercase;
 }
 
-.cat-sabbath { background: #eef3f8; color: var(--sapphire); border-color: #d6e2ee; }
-.cat-choir { background: rgba(200, 155, 60, 0.12); color: var(--gold-deep); border-color: rgba(200, 155, 60, 0.4); }
-.cat-welfare { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
-.cat-evangelism { background: #f0fdf4; color: var(--success); border-color: var(--success-line); }
-.cat-fellowship { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
-.cat-general { background: #f1f5f9; color: #475569; border-color: var(--line-strong); }
+.cat-sabbath { background: var(--surface-tint); color: var(--link); border-color: var(--line-strong); }
+.cat-choir { background: rgba(56, 189, 248, 0.12); color: var(--gold-deep); border-color: rgba(56, 189, 248, 0.4); }
+.cat-welfare { background: var(--surface-tint); color: var(--error); border-color: rgba(167, 139, 250, 0.35); }
+.cat-evangelism { background: var(--surface-tint); color: var(--success); border-color: var(--success-line); }
+.cat-fellowship { background: var(--surface-tint); color: #C4B5FD; border-color: var(--line-strong); }
+.cat-general { background: var(--surface-tint); color: var(--text-soft); border-color: var(--line-strong); }
 
 .overview-grid {
   display: grid;
@@ -455,7 +455,7 @@
   align-self: center;
   border-radius: var(--radius);
   background: var(--surface-tint);
-  color: var(--sapphire);
+  color: var(--link);
 }
 
 .snapshot-row dt {
@@ -471,7 +471,7 @@
   grid-area: value;
   font-size: 14px;
   font-weight: 700;
-  color: var(--church-blue);
+  color: var(--heading);
   overflow-wrap: anywhere;
 }
 
@@ -512,34 +512,11 @@
   }
 }
 
-/* ---------- Member welcome: soft {
-  padding: 26px 28px;
-  background: var(--white);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--gold);
-  box-shadow: var(--shadow-sm);
-}
-
-/* ---------- Executive Command Dashboard (leaders): analytics {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-  padding: 24px 28px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--gold);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
-}
-
 /* Quiet KPI strip: numbers separated by hairlines, no coloured blocks */
 .exec-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-xs);
@@ -570,7 +547,7 @@
   font-size: clamp(20px, 2.4vw, 26px);
   font-weight: 900;
   line-height: 1.15;
-  color: var(--church-blue);
+  color: var(--heading);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -610,8 +587,8 @@
   padding: 16px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: var(--white);
-  color: var(--church-blue);
+  background: var(--surface);
+  color: var(--heading);
   font: inherit;
   text-align: left;
   white-space: normal;
@@ -622,7 +599,7 @@
 
 .exec-action:hover:not(:disabled) {
   transform: translateY(-2px);
-  border-color: rgba(200, 155, 60, 0.55);
+  border-color: rgba(56, 189, 248, 0.55);
   box-shadow: var(--shadow-md);
 }
 
@@ -639,7 +616,7 @@
   height: 42px;
   border-radius: 8px;
   background: var(--surface-tint);
-  color: var(--sapphire);
+  color: var(--link);
 }
 
 .exec-action-text {
@@ -681,7 +658,7 @@
 }
 
 .exec-post-info strong {
-  color: var(--church-blue);
+  color: var(--heading);
   font-size: 14px;
   white-space: nowrap;
   overflow: hidden;
@@ -766,7 +743,7 @@
 .identity-list dd {
   font-size: 14px;
   font-weight: 800;
-  color: var(--church-blue);
+  color: var(--heading);
   text-align: right;
   overflow-wrap: anywhere;
 }
@@ -800,7 +777,7 @@
   margin: 48px auto;
   padding: 44px 32px;
   text-align: center;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-top: 3px solid var(--error);
   border-radius: var(--radius-card);
@@ -836,33 +813,10 @@
 }
 
 /* ---------- 7. Responsive ---------- */
-/* Small desktops (961–1200px): narrower sidebar and compact top bar so the page
-   title, user block and logout never overlap or force a horizontal scroll. */
-
 @media (max-width: 1100px) {
   .overview-grid,
   .profile-grid {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 960px) {
-  /* Off-canvas drawer: always rendered and positioned; transform/shadow/visibility
-     animate together with `transition: all 0.3s ease-out`. `visibility` is
-     interpolated natively — visible for the whole slide-in {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    z-index: 40;
-    width: 280px;
-    max-width: 85vw;
-    overflow-x: hidden;
-    transform: translateX(-100%);
-    visibility: hidden;
-    box-shadow: none;
-    will-change: transform;
-    transition: all 0.3s ease-out;
   }
 }
 
@@ -910,8 +864,8 @@
   margin: 0;
   padding: 10px 14px;
   border-radius: 8px;
-  background: rgba(10, 25, 47, 0.05);
-  border: 1px solid rgba(10, 25, 47, 0.1);
+  background: rgba(6, 13, 36, 0.55);
+  border: 1px solid var(--line);
   font-size: 13px;
   font-weight: 600;
   color: var(--text-soft);
@@ -956,7 +910,7 @@
   height: 42px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -986,8 +940,8 @@
 .directory-search input:focus,
 .directory-select select:focus {
   outline: none;
-  border-color: #1a446c;
-  box-shadow: 0 0 0 3px rgba(26, 68, 108, 0.15);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.24);
 }
 
 .letter-index {
@@ -1002,23 +956,23 @@
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   font-size: 12.5px;
   font-weight: 800;
-  color: #1a446c;
+  color: var(--link);
   cursor: pointer;
   transition: all 0.3s ease-out;
 }
 
 .letter-chip:hover:not(:disabled) {
-  border-color: #C89B3C;
-  background: rgba(200, 155, 60, 0.1);
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.1);
 }
 
 .letter-chip.is-active {
-  background: #0A192F;
-  border-color: #0A192F;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 
@@ -1046,7 +1000,7 @@
   margin: 6px 0 0;
   font-size: 18px;
   font-weight: 900;
-  color: #0A192F;
+  color: var(--heading);
 }
 
 .directory-grid {
@@ -1066,7 +1020,7 @@
   min-width: 0;
   padding: 22px 16px 18px;
   text-align: center;
-  background: var(--white, #fff);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
@@ -1075,12 +1029,12 @@
 
 .directory-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(200, 155, 60, 0.55);
-  box-shadow: 0 14px 30px -18px rgba(10, 25, 47, 0.45);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.65);
 }
 
 .directory-card .avatar {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(200, 155, 60, 0.55);
+  box-shadow: 0 0 0 3px var(--midnight-2), 0 0 0 5px rgba(56, 189, 248, 0.55);
 }
 
 .directory-card h4 {
@@ -1089,7 +1043,7 @@
   font-size: 15.5px;
   font-weight: 800;
   line-height: 1.3;
-  color: #0A192F;
+  color: var(--heading);
   overflow-wrap: anywhere;
 }
 
@@ -1112,7 +1066,7 @@
 }
 
 .directory-course strong {
-  color: #1a446c;
+  color: var(--link);
 }
 
 .directory-tags {
@@ -1167,7 +1121,7 @@
 }
 
 .directory-private a {
-  color: #1a446c;
+  color: var(--link);
 }
 
 @media (max-width: 760px) {
@@ -1194,12 +1148,12 @@
   max-width: 100%;
   padding: 3px 9px;
   border-radius: 4px;
-  background: #f1f5f9;
+  background: var(--surface-tint);
   font-size: 12.5px;
 }
 
 .post-dates .is-event {
-  background: rgba(200, 155, 60, 0.12);
+  background: rgba(56, 189, 248, 0.12);
 }
 
 .post-dates dt {
@@ -1219,7 +1173,7 @@
   margin: 0;
   min-width: 0;
   font-weight: 800;
-  color: var(--church-blue);
+  color: var(--heading);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1279,7 +1233,7 @@
   height: 64px;
   overflow: hidden;
   border-radius: 4px;
-  background: linear-gradient(135deg, #0A1A31 0%, #1a446c 100%);
+  background: linear-gradient(135deg, var(--midnight-2) 0%, var(--accent) 100%);
   color: var(--gold);
 }
 
@@ -1360,7 +1314,7 @@
   font: inherit;
   font-size: 13px;
   font-weight: 800;
-  color: var(--sapphire, #1a446c);
+  color: var(--link);
   cursor: pointer;
 }
 
@@ -1448,7 +1402,7 @@
   height: 44px;
   flex-shrink: 0;
   font-size: 15px;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(200, 155, 60, 0.55);
+  box-shadow: 0 0 0 2px var(--midnight-2), 0 0 0 3px rgba(56, 189, 248, 0.55);
 }
 
 .directory-grid.is-list .directory-card-main {
@@ -1537,14 +1491,6 @@
 }
 
 @media (max-width: 767.98px) {
-  /* Compact 54px header: page title left {
-    height: 54px;
-    min-height: 54px;
-    padding: 0 16px;
-    padding-top: env(safe-area-inset-top);
-    box-sizing: content-box;
-  }
-
   /* The top bar already names the page: the in-page H2 would only repeat it.
      Keep it for screen readers, drop it visually, and tighten the head row. */
   .view-head > div > h2 {
@@ -1679,7 +1625,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(10, 25, 47, 0.45);
+  background: rgba(6, 13, 36, 0.55);
 }
 
 .photo-editor-cam {
@@ -1690,9 +1636,9 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 2px solid #fff;
+  border: 2px solid var(--line);
   border-radius: 50%;
-  background: var(--navy);
+  background: var(--midnight-2);
   color: var(--gold-light);
 }
 
@@ -1794,7 +1740,7 @@
   font-size: clamp(20px, 3vw, 26px);
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--navy);
+  color: var(--heading);
   overflow-wrap: break-word;
 }
 
@@ -1826,7 +1772,7 @@
   height: 28px;
   padding: 0 12px;
   border-radius: 999px;
-  background: var(--navy);
+  background: var(--accent);
   color: #fff;
   font-size: 12.5px;
   font-weight: 700;
@@ -1841,10 +1787,10 @@
   max-width: 100%;
   height: 28px;
   padding: 0 10px;
-  border: 1px solid rgba(200, 155, 60, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   border-radius: 6px;
-  background: rgba(200, 155, 60, 0.1);
-  color: var(--navy);
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--heading);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -1921,7 +1867,7 @@
 }
 
 .welcome-card .avatar {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line);
+  box-shadow: 0 0 0 3px var(--midnight-2), 0 0 0 4px var(--line);
 }
 
 .role-pill {
@@ -1952,7 +1898,7 @@
   background: var(--canvas);
   font-size: 14px;
   font-weight: 600;
-  color: var(--navy);
+  color: var(--heading);
   transition: border-color 0.2s ease-out, background 0.2s ease-out;
 }
 
@@ -1969,8 +1915,8 @@
 }
 
 .welcome-action:hover {
-  border-color: var(--navy);
-  background: #fff;
+  border-color: var(--accent);
+  background: var(--surface);
 }
 
 .welcome-action:focus-visible {
@@ -2046,8 +1992,8 @@
   width: 38px;
   height: 38px;
   border-radius: 8px;
-  background: var(--navy);
-  color: var(--gold-light);
+  background: var(--grad-accent);
+  color: #fff;
 }
 
 .fee-card-title {
@@ -2059,7 +2005,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .fee-card-title span {
@@ -2077,7 +2023,7 @@
   background: var(--canvas);
   font-size: 13px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--heading);
   white-space: nowrap;
 }
 
@@ -2085,7 +2031,7 @@
   height: 10px;
   overflow: hidden;
   border-radius: 6px;
-  background: #E8EDF3;
+  background: var(--surface-raised);
 }
 
 .fee-card-bar span {
@@ -2093,7 +2039,7 @@
   height: 100%;
   min-width: 0;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--navy), #1E3A64);
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
   transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -2108,7 +2054,7 @@
 }
 
 .fee-card-status strong {
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .fee-steps {
@@ -2139,7 +2085,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #E2E8F0;
+  background: var(--surface-raised);
   color: var(--text-muted);
 }
 
@@ -2158,8 +2104,8 @@
 }
 
 .fee-step.is-paid {
-  border-color: rgba(5, 150, 105, 0.3);
-  background: rgba(5, 150, 105, 0.06);
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.06);
 }
 
 .fee-step.is-paid .fee-step-icon {
@@ -2208,7 +2154,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .engagement-range {
@@ -2246,7 +2192,7 @@
   font-size: 20px;
   font-weight: 700;
   line-height: 1.1;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .engagement-pill span {
@@ -2276,14 +2222,14 @@
   height: 44px;
   margin-bottom: 4px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   color: var(--gold-deep);
 }
 
 .engagement-empty strong {
   font-size: 14.5px;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .engagement-empty p {

@@ -4,6 +4,7 @@ import { categorySwahili, latestUpdateLabel, swahiliLabels } from '../data/siteC
 import { cloudinaryFit } from '../lib/cloudinary';
 import { effectiveDate, issuerOf } from '../utils/announcements';
 import { formatLongDate, toDate } from '../utils/format';
+import '../styles/announcement-modal.css';
 
 /**
  * Centered, landscape announcement viewer.

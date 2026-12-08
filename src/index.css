@@ -1,75 +1,99 @@
 /* ==========================================================================
-   TIA SDA CHURCH — GLOBAL DESIGN SYSTEM (v2: "Smart, Simple & Reverent")
-   Fintech-grade calm: flat white cards on a cool canvas, 1px borders instead of
-   heavy shadows, 6–8px corners, Plus Jakarta Sans for the interface and
-   Space Mono for every figure, date, phone number, amount and code.
-   Page-specific styles live in src/styles/*.css
+   TIA SDA CHURCH — GLOBAL DESIGN SYSTEM (v3: "Midnight Glass")
+   Deep Midnight Navy canvas, Electric Royal Blue actions, frosted-glass surfaces
+   and real TUCASA student photography. Plus Jakarta Sans for the interface,
+   Space Mono (.font-mono) for every date, badge, TZS amount, phone and code.
+   Page-specific styles live in src/styles/*.css. Print styles (print.css) are
+   self-contained black-on-white and never read these tokens.
    ========================================================================== */
 
 :root {
-  /* Brand palette */
-  --navy: #0A192F;            /* Primary Sanctuary Navy */
-  --church-blue: #0A192F;     /* legacy alias used across component styles */
-  --sapphire: #1A3A63;        /* supporting navy for links / secondary actions */
-  --sapphire-light: #24508A;
-  --white: #ffffff;
-  --slate: #475569;
-  --gold: #C89B3C;            /* Warm Gold (accent) */
-  --gold-light: #D9B35E;
-  --gold-deep: #A8822A;
+  color-scheme: dark;
 
-  /* Neutrals */
-  --canvas: #F4F6F9;
-  --ink: #081729;
-  --text: #0F172A;
-  --text-soft: #334155;
-  --text-muted: #475569;
-  --line: #E2E8F0;
-  --line-strong: #CBD5E1;
-  --surface: #FFFFFF;
-  --surface-alt: #F4F6F9;
-  --surface-tint: #F1F5F9;
+  /* ---- Canvas ---- */
+  --midnight: #060D24;          /* Deep Midnight Canvas */
+  --midnight-2: #0A1435;        /* raised midnight (panels, tooltips) */
+  --canvas: #060D24;
 
-  /* Semantic */
-  --success: #059669;
-  --success-bg: #ECFDF5;
-  --success-line: #A7F3D0;
-  --info: #1D4ED8;
-  --info-bg: #EFF6FF;
-  --info-line: #DBEAFE;
-  --warning: #D97706;
-  --warning-bg: #FFFBEB;
-  --warning-line: #FDE68A;
-  --error: #DC2626;
-  --danger: #DC2626;
-  --error-bg: #FEF2F2;
-  --error-line: #FECACA;
+  /* ---- Frosted glass ---- */
+  --glass: rgba(15, 28, 63, 0.45);
+  --glass-strong: rgba(15, 28, 63, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-blur: blur(18px);
+  --surface: rgba(255, 255, 255, 0.05);        /* card fill */
+  --surface-alt: rgba(255, 255, 255, 0.03);
+  --surface-tint: rgba(255, 255, 255, 0.07);   /* hover / inset fill */
+  --surface-raised: rgba(255, 255, 255, 0.1);
+  --surface-solid: #0E1A3F;                    /* opaque glass: menus, dialogs, sheets */
 
-  /* Gradients (kept subtle) */
-  --grad-brand: linear-gradient(135deg, #0A192F 0%, #1A3A63 100%);
-  --grad-gold: linear-gradient(135deg, #D9B35E 0%, #C89B3C 60%, #A8822A 100%);
+  /* ---- Accents ---- */
+  --accent: #1D5BFF;            /* Electric Royal Blue */
+  --accent-hover: #1449D8;
+  --accent-soft: rgba(29, 91, 255, 0.16);
+  --cyan: #38BDF8;              /* uppercase micro-headers, highlights */
+  --cyan-light: #7DD3FC;
+  --link: #7AA7FF;
+  --grad-accent: linear-gradient(135deg, #1D5BFF 0%, #0F349C 100%);
 
-  /* Radius: 6px controls, 8px cards */
-  --radius: 6px;
-  --radius-card: 8px;
+  /* ---- Text ---- */
+  --heading: #FFFFFF;
+  --text: #FFFFFF;
+  --text-soft: #CBD5E1;
+  --text-muted: #94A3B8;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.24);
+
+  /* ---- Semantic (bright, for dark surfaces) ---- */
+  --success: #34D399;
+  --success-bg: rgba(52, 211, 153, 0.12);
+  --success-line: rgba(52, 211, 153, 0.35);
+  --info: #60A5FA;
+  --info-bg: rgba(96, 165, 250, 0.12);
+  --info-line: rgba(96, 165, 250, 0.35);
+  --warning: #FBBF24;
+  --warning-bg: rgba(251, 191, 36, 0.12);
+  --warning-line: rgba(251, 191, 36, 0.35);
+  --error: #F87171;
+  --danger: #EF4444;
+  --error-bg: rgba(248, 113, 113, 0.12);
+  --error-line: rgba(248, 113, 113, 0.35);
+
+  /* ---- Legacy aliases (older component styles) ---- */
+  --navy: #1D5BFF;
+  --church-blue: #FFFFFF;
+  --sapphire: #7AA7FF;
+  --sapphire-light: #7AA7FF;
+  --ink: #FFFFFF;
+  --white: #FFFFFF;
+  --slate: #94A3B8;
+  --gold: #38BDF8;
+  --gold-light: #7DD3FC;
+  --gold-deep: #38BDF8;
+  --grad-brand: linear-gradient(135deg, #1D5BFF 0%, #0F349C 100%);
+  --grad-gold: linear-gradient(135deg, #1D5BFF 0%, #0F349C 100%);
+
+  /* ---- Geometry: cards 14px, buttons & inputs 8px, badges 6px ---- */
+  --radius: 8px;
+  --radius-card: 14px;
+  --radius-chip: 6px;
   --radius-pill: 999px;
 
-  /* Depth — flat by default; shadows only for overlays and hover lift */
+  /* ---- Depth ---- */
   --shadow-xs: none;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 6px 16px -8px rgba(10, 25, 47, 0.18);
-  --shadow-lg: 0 24px 48px -16px rgba(10, 25, 47, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 28px -14px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 30px 60px -24px rgba(0, 0, 0, 0.8);
   --shadow-gold: none;
-  --focus-ring: 0 0 0 3px rgba(26, 58, 99, 0.18);
+  --focus-ring: 0 0 0 3px rgba(29, 91, 255, 0.35);
 
-  /* Type & motion */
+  /* ---- Type & motion ---- */
   --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --t-fast: 160ms var(--ease);
   --t-base: 260ms var(--ease);
 
-  --nav-height: 68px;
+  --nav-height: 72px;
   --bottom-nav-height: 64px;
 }
 
@@ -81,55 +105,67 @@
 }
 
 html {
+  max-width: 100%;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-}
-
-body {
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--text);
-  background: var(--canvas);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  max-width: 100%;
-  /* clip (not hidden): stops sideways scroll without turning <body> into a scroll
-     container, so sticky headers keep working. */
-  overflow-x: clip;
-}
-
-html {
-  max-width: 100%;
+  background: var(--midnight);
   overflow-x: hidden; /* fallback for browsers without clip */
   overflow-x: clip;
 }
 
-/* ---------- Anti-overflow safety net ----------
-   Page wrappers can never be wider than the viewport. `max-width: 100%` (not 100vw,
-   which includes the desktop scrollbar and itself causes overflow) and
-   `overflow-x: clip` (not hidden, which would turn the wrapper into a scroll
-   container and break the sticky top bar / sidebar). `hidden` is the fallback for
-   browsers without `clip`. html/body are deliberately excluded: body's own
-   `overflow-x: hidden` (above) already propagates to the viewport. */
+body {
+  position: relative;
+  min-height: 100vh;
+  max-width: 100%;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  color: var(--text);
+  background: var(--midnight);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* clip (not hidden): no sideways scroll, and <body> never becomes a scroll
+     container, so sticky headers keep working. */
+  overflow-x: clip;
+}
+
+/* Soft electric glows behind every glass surface (fixed, never scrolls, no layout). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vw 50vh at 100% 0%, rgba(29, 91, 255, 0.16), transparent 70%),
+    radial-gradient(50vw 50vh at 0% 100%, rgba(56, 189, 248, 0.08), transparent 70%),
+    var(--midnight);
+}
+
+/* Page wrappers can never be wider than the viewport. */
 #root,
 .home,
 .portal,
-.auth-page {
+.auth-page,
+main,
+section {
   max-width: 100%;
-  box-sizing: border-box;
   overflow-x: hidden;
   overflow-x: clip;
 }
 
-/* Grid/flex children may shrink below their content width instead of pushing out. */
 .view,
 .panel {
   min-width: 0;
 }
 
-img, svg, video {
+img, svg, video, canvas, iframe {
   display: block;
+  max-width: 100%;
+}
+
+table, input, select, textarea {
   max-width: 100%;
 }
 
@@ -143,15 +179,40 @@ button, input, select, textarea {
 }
 
 h1, h2, h3, h4 {
-  color: var(--church-blue);
+  color: var(--heading);
   line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h1, h2, h3, h4, p, li, dd, dt, strong, label, legend {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+::selection {
+  background: rgba(29, 91, 255, 0.45);
+  color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--cyan);
   outline-offset: 2px;
+}
+
+/* Native form controls (date pickers, select menus) render dark. */
+input, select, textarea {
+  color-scheme: dark;
+}
+
+select option {
+  background: var(--surface-solid);
+  color: var(--text);
+}
+
+/* The hidden attribute always wins over component display rules. */
+[hidden] {
+  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -166,83 +227,82 @@ h1, h2, h3, h4 {
 .container {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1140px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 0 20px;
 }
 
 .section {
-  padding: 96px 0;
+  padding: 88px 0;
   scroll-margin-top: var(--nav-height);
 }
 
 .section-head {
-  max-width: 640px;
-  margin: 0 auto 48px;
+  max-width: 660px;
+  margin: 0 auto 44px;
   text-align: center;
 }
 
+/* Cyan uppercase micro-header ("TUCASA PUBLIC CAMPUS MINISTRY") */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold-deep);
   margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
 }
 
 .section-title {
-  font-size: clamp(28px, 4vw, 38px);
+  font-size: clamp(28px, 4vw, 40px);
   margin-bottom: 14px;
 }
 
 .section-lead {
-  color: var(--text-muted);
+  color: var(--text-soft);
   font-size: 17px;
 }
 
-/* ---------- Buttons ---------- */
+/* Frosted glass helper */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* ---------- Buttons (8px corners) ---------- */
 .btn {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 48px;
-  padding: 0 24px;
-  border-radius: var(--radius);
-  border: 1px solid transparent;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform var(--t-fast), box-shadow var(--t-fast), background var(--t-fast),
-    border-color var(--t-fast), color var(--t-fast);
-}
-
-.btn:hover { transform: translateY(-1px); }
-.btn:active { transform: translateY(0); }
-
-/* ---------- Button geometry & overflow rule (applies app-wide) ----------
-   Every button-like control: 4–10px corner radius (the scale used is 4px for
-   buttons, up to 10px for large controls — never round pills, never 0px) {
   max-width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
+  height: 48px;
+  padding: 0 22px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  border: 1px solid transparent;
   border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast),
+    box-shadow var(--t-fast), transform var(--t-fast);
 }
+
+.btn:active:not(:disabled) { transform: translateY(1px); }
 
 .btn:disabled {
   cursor: not-allowed;
-  opacity: 0.65;
-  transform: none;
+  opacity: 0.6;
 }
 
 .btn-sm {
@@ -253,63 +313,81 @@ h1, h2, h3, h4 {
 
 .btn-block { width: 100%; }
 
-.btn-primary {
-  background: var(--grad-brand);
-  color: var(--white);
-  box-shadow: var(--shadow-md);
-}
-
-.btn-primary:hover { box-shadow: var(--shadow-lg); }
-
+/* Electric Royal Blue: the primary action everywhere */
+.btn-primary,
 .btn-gold {
-  background: var(--grad-gold);
-  color: var(--church-blue);
-  box-shadow: var(--shadow-gold);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(29, 91, 255, 0.85);
 }
 
-.btn-gold:hover { box-shadow: 0 12px 28px -6px rgba(200, 155, 60, 0.7); }
+.btn-primary:hover:not(:disabled),
+.btn-gold:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
 
+/* Frosted glass button (sits on photos) */
 .btn-glass {
   background: rgba(255, 255, 255, 0.08);
-  color: var(--white);
+  color: #fff;
   border-color: rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.btn-glass:hover {
+.btn-glass:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.5);
 }
 
-.btn-outline {
-  background: var(--white);
-  color: var(--sapphire);
+.btn-outline,
+.btn-outline-light {
+  background: transparent;
+  color: #fff;
   border-color: var(--line-strong);
 }
 
-.btn-outline:hover {
-  border-color: var(--sapphire);
-  box-shadow: var(--shadow-sm);
+.btn-outline:hover:not(:disabled),
+.btn-outline-light:hover:not(:disabled) {
+  background: var(--surface-tint);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
-.btn-danger {
-  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-  color: var(--white);
-  box-shadow: 0 6px 16px -6px rgba(185, 28, 28, 0.6);
+/* High-contrast white button (e.g. "Login" in the public header) */
+.btn-light {
+  background: #fff;
+  color: var(--midnight);
 }
 
-.btn-danger:hover {
-  box-shadow: 0 10px 22px -6px rgba(185, 28, 28, 0.7);
+.btn-light:hover:not(:disabled) {
+  background: #E2E8F0;
+}
+
+.btn-danger,
+.btn-crimson {
+  background: var(--danger);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 10px 22px -12px rgba(239, 68, 68, 0.8);
+}
+
+.btn-danger:hover:not(:disabled),
+.btn-crimson:hover:not(:disabled) {
+  background: #DC2626;
+}
+
+.btn-crimson:focus-visible {
+  outline: 3px solid rgba(248, 113, 113, 0.45);
+  outline-offset: 2px;
 }
 
 .btn-link {
-  background: none;
-  border: none;
   padding: 0;
-  color: var(--sapphire);
-  font-weight: 700;
+  border: none;
+  background: none;
+  color: var(--link);
   font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: underline;
   text-decoration-color: transparent;
@@ -318,11 +396,35 @@ h1, h2, h3, h4 {
 }
 
 .btn-link:hover {
-  color: var(--church-blue);
+  color: #fff;
   text-decoration-color: currentColor;
 }
 
-/* ---------- Form fields ---------- */
+/* No button/link text may leak past its box. */
+.icon-btn,
+.panel-link,
+.exec-action,
+.chip,
+.letter-chip {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.btn > span:not(.spinner),
+.panel-link > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(button, .icon-btn, .view-toggle button, .letter-chip, .active-chip),
+:where(input, select, textarea) {
+  border-radius: var(--radius);
+}
+
+/* ---------- Form fields: translucent glass inputs ---------- */
 .field {
   display: flex;
   flex-direction: column;
@@ -330,10 +432,10 @@ h1, h2, h3, h4 {
 }
 
 .field label {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-soft);
   margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
 }
 
 .field input,
@@ -342,31 +444,30 @@ h1, h2, h3, h4 {
   height: 46px;
   padding: 0 14px;
   font-size: 15px;
-  color: var(--text);
-  background: var(--white);
-  border: 1px solid var(--line-strong);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius);
   outline: none;
   transition: border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);
 }
 
 .field input::placeholder,
-.field textarea::placeholder { color: #94a3b8; }
+.field textarea::placeholder { color: #8391A7; }
 
 .field input:hover,
 .field select:hover,
-.field textarea:hover { border-color: #94a3b8; }
+.field textarea:hover { border-color: rgba(255, 255, 255, 0.32); }
 
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  border-color: var(--sapphire);
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.08);
   box-shadow: var(--focus-ring);
 }
 
-.field select {
-  cursor: pointer;
-}
+.field select { cursor: pointer; }
 
 .field textarea {
   height: auto;
@@ -394,47 +495,49 @@ h1, h2, h3, h4 {
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  margin-bottom: 20px;
   padding: 12px 14px;
-  border-radius: var(--radius);
   border: 1px solid;
+  border-radius: var(--radius);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
-  margin-bottom: 20px;
   animation: alert-in 240ms var(--ease);
 }
 
-.alert-error { background: var(--error-bg); color: var(--error); border-color: var(--error-line); }
-.alert-info { background: var(--info-bg); color: var(--info); border-color: var(--info-line); }
-.alert-success { background: var(--success-bg); color: var(--success); border-color: var(--success-line); }
-.alert-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-line); }
+.alert-error { background: var(--error-bg); color: #FECACA; border-color: var(--error-line); }
+.alert-info { background: var(--info-bg); color: #BFDBFE; border-color: var(--info-line); }
+.alert-success { background: var(--success-bg); color: #A7F3D0; border-color: var(--success-line); }
+.alert-warning { background: var(--warning-bg); color: #FDE68A; border-color: var(--warning-line); }
 
 @keyframes alert-in {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------- Badges ---------- */
+/* ---------- Badges & pills (6px) ---------- */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   height: 26px;
   padding: 0 10px;
-  border-radius: var(--radius);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
   background: var(--surface-tint);
-  color: var(--sapphire);
-  border: 1px solid #d6e2ee;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .badge-gold {
-  background: rgba(200, 155, 60, 0.12);
-  color: var(--gold-deep);
-  border-color: rgba(200, 155, 60, 0.4);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--cyan-light);
+  border-color: rgba(56, 189, 248, 0.4);
 }
 
 .badge-success {
@@ -449,30 +552,34 @@ h1, h2, h3, h4 {
   border-color: var(--warning-line);
 }
 
-/* ---------- Brand logo circle ---------- */
+.cat-badge,
+.schedule-chip,
+.chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Brand logo: circular white badge (the logo is blue on white) ---------- */
 .logo-circle {
   display: grid;
   place-items: center;
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
   overflow: hidden;
-  background: var(--grad-brand);
-  border: 2px solid var(--gold);
-  color: var(--gold);
-  font-weight: 900;
-  font-size: 15px;
-  letter-spacing: 0.02em;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.35);
 }
 
-/* `contain` on white so any logo shape (round, square, wide) shows whole. */
 .logo-circle img {
   width: 100%;
   height: 100%;
-  padding: 3px;
+  padding: 4px;
   object-fit: contain;
-  background: #ffffff;
 }
 
 /* ---------- Spinner & full-screen loader ---------- */
@@ -480,14 +587,14 @@ h1, h2, h3, h4 {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2.5px solid rgba(26, 68, 108, 0.18);
-  border-top-color: var(--sapphire);
+  border: 2.5px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--accent);
   animation: spin 0.8s linear infinite;
 }
 
 .spinner-light {
   border-color: rgba(255, 255, 255, 0.3);
-  border-top-color: var(--white);
+  border-top-color: #fff;
 }
 
 @keyframes spin {
@@ -496,19 +603,19 @@ h1, h2, h3, h4 {
 
 .loading-screen {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 18px;
-  background: var(--surface-alt);
+  background: transparent;
   color: var(--text-muted);
-  font-weight: 700;
   font-size: 14px;
+  font-weight: 700;
   letter-spacing: 0.04em;
 }
 
-/* Logo at the absolute centre, circled by a slowly rotating gold arc. */
 .loading-mark {
   position: relative;
   display: grid;
@@ -521,8 +628,8 @@ h1, h2, h3, h4 {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 3px solid rgba(200, 155, 60, 0.18);
-  border-top-color: var(--gold);
+  border: 3px solid rgba(29, 91, 255, 0.2);
+  border-top-color: var(--accent);
   animation: spin 1.1s linear infinite;
 }
 
@@ -536,26 +643,26 @@ h1, h2, h3, h4 {
   color: var(--text-muted);
 }
 
-/* ---------- "New announcement live" crimson ribbon (feeds) ---------- */
+/* ---------- "New announcement live" ribbon ---------- */
 .new-ribbon {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 22px;
   padding: 10px 18px;
-  border-radius: 8px;
   border: 1px solid rgba(255, 120, 140, 0.55);
+  border-radius: var(--radius);
   background: linear-gradient(90deg, #7f0f24 0%, #b3122f 50%, #7f0f24 100%);
-  color: #ffffff;
+  color: #fff;
   text-align: center;
   animation: crimsonPulse 1.6s ease-in-out infinite;
 }
 
 .new-ribbon-text {
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.14em;
   overflow-wrap: anywhere;
 }
@@ -565,41 +672,27 @@ h1, h2, h3, h4 {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #ffffff;
+  background: #fff;
   box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8);
   animation: crimsonDot 1.6s ease-out infinite;
 }
 
 .new-ribbon-count {
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
   background: rgba(255, 255, 255, 0.18);
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-weight: 700;
 }
 
 @keyframes crimsonPulse {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(220, 20, 60, 0.55), 0 6px 18px -6px rgba(179, 18, 47, 0.6);
-    filter: brightness(1);
-  }
-  50% {
-    box-shadow: 0 0 0 6px rgba(220, 20, 60, 0), 0 0 28px 4px rgba(220, 20, 60, 0.55);
-    filter: brightness(1.18);
-  }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 20, 60, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(220, 20, 60, 0), 0 0 28px 4px rgba(220, 20, 60, 0.45); }
 }
 
 @keyframes crimsonDot {
   0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8); }
   100% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .new-ribbon,
-  .new-ribbon-dot {
-    animation: none;
-  }
 }
 
 /* ---------- Configuration error screen ---------- */
@@ -608,63 +701,91 @@ h1, h2, h3, h4 {
   display: grid;
   place-items: center;
   padding: 24px 16px;
-  background: var(--surface-alt);
 }
 
 .config-error-card {
   width: 100%;
   max-width: 560px;
   padding: 36px 32px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--gold);
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  border-top: 3px solid var(--accent);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .config-error-card h1 {
-  font-size: 22px;
   margin: 18px 0 10px;
+  font-size: 22px;
 }
 
 .config-error-card p {
-  color: var(--text-soft);
   margin-bottom: 12px;
+  color: var(--text-soft);
 }
 
 .config-error-card ul,
 .config-error-card ol {
-  padding-left: 20px;
-  margin-bottom: 16px;
-  color: var(--text-soft);
   display: grid;
   gap: 6px;
+  margin-bottom: 16px;
+  padding-left: 20px;
+  color: var(--text-soft);
   font-size: 14px;
 }
 
 .config-error-card code {
   padding: 1px 6px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-chip);
   background: var(--surface-tint);
-  color: var(--church-blue);
+  color: var(--cyan-light);
   font-size: 13px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 720px) {
-  .section { padding: 72px 0; }
-  .section-head { margin-bottom: 36px; }
+/* ---------- Feed states & skeleton loaders (public feed and portal lists) ---------- */
+.feed-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 40px 28px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
-/* The hidden attribute always wins over component display rules. */
-[hidden] {
-  display: none !important;
+.feed-state svg {
+  color: var(--cyan);
+}
+
+.skeleton {
+  border-radius: var(--radius-chip);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-badge { width: 90px; height: 24px; }
+.skeleton-title { width: 75%; height: 22px; margin: 4px 0; }
+.skeleton-line { width: 100%; height: 12px; }
+.skeleton-line.short { width: 55%; }
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }
 
 /* ==========================================================================
-   CONFIRMATION DIALOG — frosted glass, crimson execute, link-style cancel
-   (shared by member and leader pages; rendered in a portal on <body>)
+   CONFIRMATION DIALOG — opaque frosted glass (portal on <body>)
    ========================================================================== */
 .dialog-backdrop {
   position: fixed;
@@ -673,7 +794,7 @@ h1, h2, h3, h4 {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(11, 29, 48, 0.42);
+  background: rgba(3, 7, 20, 0.6);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   animation: dialogFade 0.2s ease-out;
@@ -685,16 +806,15 @@ h1, h2, h3, h4 {
   width: 100%;
   max-width: 440px;
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: 32px 28px 22px;
   text-align: center;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 10px;
-  box-shadow:
-    0 40px 80px -24px rgba(11, 29, 48, 0.55),
-    0 0 0 1px rgba(10, 25, 47, 0.06);
-  animation: dialogPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  background: rgba(14, 26, 63, 0.92);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+  animation: dialogPop 0.32s var(--ease);
 }
 
 .dialog-icon {
@@ -705,25 +825,17 @@ h1, h2, h3, h4 {
   height: 64px;
   margin: 0 auto 14px;
   border-radius: 50%;
-  background: var(--info-bg, #eff6ff);
-  color: #1a446c;
+  background: var(--accent-soft);
+  color: var(--link);
 }
 
 .dialog-danger .dialog-icon {
-  background: linear-gradient(145deg, #fff1f2, #ffe4e6);
-  color: #b0102f;
+  background: var(--error-bg);
+  color: var(--error);
 }
 
 .dialog-icon-ring {
-  position: absolute;
-  inset: -7px;
-  border-radius: 50%;
-  border: 2px solid rgba(26, 68, 108, 0.12);
-}
-
-.dialog-danger .dialog-icon-ring {
-  border-color: rgba(220, 20, 60, 0.25);
-  animation: dialogRing 1.8s ease-out infinite;
+  display: none;
 }
 
 .dialog-warning {
@@ -732,11 +844,11 @@ h1, h2, h3, h4 {
   gap: 5px;
   margin-bottom: 8px;
   padding: 3px 10px;
-  border-radius: 4px;
-  background: rgba(220, 20, 60, 0.08);
-  color: #b0102f;
+  border-radius: var(--radius-chip);
+  background: var(--error-bg);
+  color: var(--error);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -744,15 +856,15 @@ h1, h2, h3, h4 {
 .dialog-title {
   margin: 0 0 8px;
   font-size: 20px;
-  font-weight: 900;
-  color: var(--church-blue, #0A192F);
+  font-weight: 800;
+  color: #fff;
   overflow-wrap: anywhere;
 }
 
 .dialog-message {
   margin: 0 0 16px;
   color: var(--text-soft);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -762,24 +874,24 @@ h1, h2, h3, h4 {
   gap: 2px;
   margin-bottom: 22px;
   padding: 12px 14px;
-  border-radius: 6px;
-  background: #f8fafc;
   border: 1px solid var(--line);
-  font-size: 14px;
+  border-radius: var(--radius);
+  background: var(--surface-tint);
   color: var(--text-muted);
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 .dialog-detail strong {
-  color: var(--church-blue, #0A192F);
+  color: #fff;
   font-size: 15px;
 }
 
 .dialog-detail small {
   margin-top: 6px;
+  color: var(--error);
   font-size: 12px;
   font-weight: 700;
-  color: var(--error);
 }
 
 .dialog-actions {
@@ -794,50 +906,27 @@ h1, h2, h3, h4 {
   justify-content: center;
 }
 
-.btn-crimson {
-  background: linear-gradient(180deg, #e11d48, #b0102f);
-  border: 1px solid #9f0d2a;
-  color: #fff;
-  box-shadow: 0 10px 22px -12px rgba(176, 16, 47, 0.8);
-}
-
-.btn-crimson:hover:not(:disabled) {
-  background: linear-gradient(180deg, #f43f5e, #c8102e);
-  box-shadow: 0 14px 28px -12px rgba(176, 16, 47, 0.9);
-}
-
-.btn-crimson:focus-visible {
-  outline: 3px solid rgba(220, 20, 60, 0.35);
-  outline-offset: 2px;
-}
-
-/* Cancel reads as a quiet text link, not a competing button. */
 .dialog-cancel {
   align-self: center;
   max-width: 100%;
   padding: 8px 12px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: transparent;
+  color: var(--text-soft);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
-  color: #1a446c;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(26, 68, 108, 0.35);
+  text-decoration-color: rgba(203, 213, 225, 0.35);
   cursor: pointer;
-  transition: all 0.3s ease-out;
+  transition: color 0.2s ease-out, text-decoration-color 0.2s ease-out;
 }
 
 .dialog-cancel:hover:not(:disabled) {
-  color: #0A192F;
+  color: #fff;
   text-decoration-color: currentColor;
-}
-
-.dialog-cancel:focus-visible {
-  outline: 2px solid #1a446c;
-  outline-offset: 2px;
 }
 
 .dialog-cancel:disabled {
@@ -855,24 +944,19 @@ h1, h2, h3, h4 {
   to { opacity: 1; transform: none; }
 }
 
-@keyframes dialogRing {
-  0% { transform: scale(0.9); opacity: 1; }
-  100% { transform: scale(1.25); opacity: 0; }
-}
-
 /* ==========================================================================
-   LIST / GRID VIEW TOGGLE (segmented control)
+   LIST / GRID VIEW TOGGLE + TOOLBAR SEARCH
    ========================================================================== */
 .view-toggle {
+  box-sizing: border-box;
   display: inline-flex;
   flex-shrink: 0;
   max-width: 100%;
-  padding: 3px;
   gap: 2px;
+  padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
-  box-sizing: border-box;
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .view-toggle button {
@@ -882,55 +966,34 @@ h1, h2, h3, h4 {
   min-width: 0;
   height: 32px;
   padding: 0 12px;
+  overflow: hidden;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-chip);
   background: transparent;
+  color: var(--text-muted);
   font: inherit;
   font-size: 13px;
-  font-weight: 800;
-  color: #64748b;
+  font-weight: 700;
   white-space: nowrap;
-  overflow: hidden;
   cursor: pointer;
-  transition: all 0.3s ease-out;
+  transition: background 0.2s ease-out, color 0.2s ease-out;
 }
 
 .view-toggle button:hover {
-  color: #0A192F;
-  background: #f1f5f9;
+  color: #fff;
+  background: var(--surface-tint);
 }
 
 .view-toggle button[aria-pressed='true'] {
-  background: #0A192F;
+  background: var(--accent);
   color: #fff;
-  box-shadow: 0 4px 10px -6px rgba(10, 25, 47, 0.6);
-}
-
-.view-toggle button:focus-visible {
-  outline: 2px solid #C89B3C;
-  outline-offset: 1px;
 }
 
 .view-toggle-dark {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--line);
+  background: var(--surface);
 }
 
-.view-toggle-dark button {
-  color: #cbd5e1;
-}
-
-.view-toggle-dark button:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.view-toggle-dark button[aria-pressed='true'] {
-  background: #C89B3C;
-  color: #0A192F;
-}
-
-/* Toolbar row: search + toggle (wraps cleanly on phones) */
 .list-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -948,12 +1011,16 @@ h1, h2, h3, h4 {
   flex: 1 1 240px;
 }
 
+.toolbar-search {
+  position: relative;
+}
+
 .toolbar-search svg {
   position: absolute;
-  left: 12px;
   top: 50%;
+  left: 12px;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: var(--text-muted);
   pointer-events: none;
 }
 
@@ -962,35 +1029,24 @@ h1, h2, h3, h4 {
   width: 100%;
   height: 40px;
   padding: 0 12px 0 38px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-  transition: all 0.3s ease-out;
+  font-weight: 500;
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.toolbar-search input::placeholder {
+  color: #8391A7;
 }
 
 .toolbar-search input:focus {
   outline: none;
-  border-color: #1a446c;
-  box-shadow: 0 0 0 3px rgba(26, 68, 108, 0.15);
-}
-
-.toolbar-search-dark input {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-}
-
-.toolbar-search-dark input::placeholder {
-  color: #94a3b8;
-}
-
-.toolbar-search-dark input:focus {
-  border-color: #C89B3C;
-  box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.2);
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 @media (max-width: 420px) {
@@ -1005,7 +1061,7 @@ h1, h2, h3, h4 {
 }
 
 /* ==========================================================================
-   SUCCESS OVERLAY — full-screen confirmation with pulsing animated tick
+   SUCCESS OVERLAY — full-screen confirmation with animated tick
    ========================================================================== */
 .success-overlay {
   position: fixed;
@@ -1015,8 +1071,8 @@ h1, h2, h3, h4 {
   place-items: center;
   padding: 16px;
   background:
-    radial-gradient(circle at 50% 40%, rgba(200, 155, 60, 0.22), transparent 55%),
-    rgba(11, 29, 48, 0.82);
+    radial-gradient(circle at 50% 40%, rgba(29, 91, 255, 0.3), transparent 55%),
+    rgba(3, 7, 20, 0.86);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   animation: dialogFade 0.3s ease-out;
@@ -1029,7 +1085,7 @@ h1, h2, h3, h4 {
   text-align: center;
   color: #fff;
   overflow-wrap: anywhere;
-  animation: dialogPop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: dialogPop 0.5s var(--ease);
 }
 
 .success-tick {
@@ -1047,7 +1103,7 @@ h1, h2, h3, h4 {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid rgba(200, 155, 60, 0.55);
+  border: 2px solid rgba(56, 189, 248, 0.55);
   animation: successPulse 1.6s ease-out infinite;
 }
 
@@ -1062,8 +1118,8 @@ h1, h2, h3, h4 {
 }
 
 .success-tick-circle {
-  fill: rgba(200, 155, 60, 0.14);
-  stroke: #C89B3C;
+  fill: rgba(29, 91, 255, 0.2);
+  stroke: var(--cyan);
   stroke-width: 3;
   stroke-dasharray: 302;
   stroke-dashoffset: 302;
@@ -1084,22 +1140,22 @@ h1, h2, h3, h4 {
 .success-card h2 {
   margin: 0 0 6px;
   font-size: clamp(22px, 5vw, 28px);
-  font-weight: 900;
+  font-weight: 800;
   color: #fff;
 }
 
 .success-card .success-sw {
   display: block;
   margin-bottom: 12px;
+  color: var(--cyan);
   font-size: 14px;
   font-weight: 700;
-  color: #C89B3C;
 }
 
 .success-card p {
-  margin: 0 auto 22px;
   max-width: 34ch;
-  color: #cbd5e1;
+  margin: 0 auto 22px;
+  color: var(--text-soft);
   line-height: 1.55;
 }
 
@@ -1107,23 +1163,23 @@ h1, h2, h3, h4 {
   height: 4px;
   max-width: 220px;
   margin: 0 auto 10px;
+  overflow: hidden;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.14);
-  overflow: hidden;
 }
 
 .success-progress span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #C89B3C, #f3e3a3);
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
   transform-origin: left;
   animation: successCountdown var(--success-ms, 2500ms) linear forwards;
 }
 
 .success-card small {
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 700;
-  color: #94a3b8;
 }
 
 @keyframes successDraw {
@@ -1145,30 +1201,6 @@ h1, h2, h3, h4 {
   to { transform: scaleX(1); }
 }
 
-/* ==========================================================================
-   ACTION LINK CONTAINMENT — no button/link text may leak past its box
-   ========================================================================== */
-.btn,
-a.btn,
-.icon-btn,
-.btn-link,
-.panel-link,
-.exec-action,
-.chip,
-.letter-chip {
-  box-sizing: border-box;
-  max-width: 100%;
-  overflow: hidden;
-}
-
-.btn > span:not(.spinner),
-.panel-link > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .dialog-backdrop,
   .dialog,
@@ -1177,7 +1209,8 @@ a.btn,
   .success-tick::before,
   .success-tick::after,
   .success-tick svg,
-  .dialog-danger .dialog-icon-ring {
+  .new-ribbon,
+  .new-ribbon-dot {
     animation: none;
   }
 
@@ -1193,16 +1226,8 @@ a.btn,
 }
 
 /* ==========================================================================
-   DESIGN SYSTEM v2 — global enforcement layer
-   Loaded last in index.css so it wins over older component defaults.
+   SPACE MONO — dates, badges, TZS amounts, phones, receipt IDs, course codes
    ========================================================================== */
-
-/* ---------- Space Mono: figures,
-currency,
-dates,
-phones,
-codes,
-IDs ---------- */
 .font-mono,
 time,
 code,
@@ -1243,7 +1268,6 @@ kbd,
   letter-spacing: -0.01em;
 }
 
-/* Space Mono is wide: keep big figures in proportion. */
 .metric-value,
 .treasury-value,
 .exec-kpi-value {
@@ -1251,110 +1275,30 @@ kbd,
   letter-spacing: -0.03em;
 }
 
-.badge,
-.cat-badge,
-.schedule-chip {
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-/* SVG chart text */
 .growth-axis,
 .growth-tip-title,
 .growth-tip-body {
   font-family: var(--font-mono);
 }
 
-/* ---------- Typography rhythm (Plus Jakarta Sans 400–700) ---------- */
-body {
-  color: var(--text);
-  letter-spacing: -0.005em;
-}
-
-h1, h2, h3, h4 {
-  color: var(--navy);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-/* ---------- Geometry: 6px controls, 8px cards ---------- */
-:where(button, .btn, .icon-btn, .chip, .view-toggle button, .letter-chip, .active-chip) {
-  border-radius: 6px;
-}
-
-:where(input, select, textarea) {
-  border-radius: 6px;
-}
-
-.btn {
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.btn:hover {
-  transform: none;
-}
-
-.btn-primary {
-  background: var(--navy);
-  box-shadow: none;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: #13284A;
-  box-shadow: none;
-}
-
-.btn-gold {
-  background: var(--gold);
-  color: var(--navy);
-  box-shadow: none;
-}
-
-.btn-gold:hover:not(:disabled) {
-  background: var(--gold-light);
-  box-shadow: none;
-}
-
-.btn-outline {
-  border-color: var(--line);
-  color: var(--navy);
-}
-
-.btn-outline:hover:not(:disabled) {
-  border-color: var(--navy);
-  background: var(--surface-tint);
-  box-shadow: none;
-}
-
-.btn-danger {
-  background: var(--danger);
-  box-shadow: none;
-}
-
-.btn-danger:hover:not(:disabled) {
-  background: #B91C1C;
-  box-shadow: none;
-}
-
-/* ---------- Cards: crisp white surfaces,
-1px #E2E8F0,
-no heavy shadows ---------- */
+/* ==========================================================================
+   GLASS CARDS — one surface language for every card in the system
+   (translucent fill over the glowing canvas; no per-card backdrop blur, so a
+   fixed drawer or menu inside a card is never trapped by a containing block)
+   ========================================================================== */
 .panel,
 .metric,
 .exec-kpi,
 .exec-action,
-
 .post,
 .directory-card,
 .roster-block,
 .roster-card,
 .roster-acc-item,
 .published-item,
-.feed-state,
 .empty-state.panel {
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
   box-shadow: none;
 }
 
@@ -1372,49 +1316,39 @@ no heavy shadows ---------- */
 .published-item:hover,
 .directory-card:hover,
 .roster-card:hover {
-  box-shadow: var(--shadow-sm);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
-/* ---------- Status colours ---------- */
-.badge-success {
-  color: var(--success);
-}
-
-.badge-warning {
-  color: var(--warning);
-}
-
-/* ---------- Zero horizontal overflow ---------- */
-#root,
-.home,
-.portal,
-.auth-page {
-  max-width: 100%;
-  overflow-x: clip;
+.dialog-icon-ring,
+.ticker {
+  border: none;
 }
 
 /* ==========================================================================
-   SMART INSTALL CARD (PWA) — bottom floating sheet
+   INSTALL TOAST (PWA) — frosted glass sheet, electric blue action
    ========================================================================== */
 .install-card {
   position: fixed;
+  right: 16px;
   bottom: calc(16px + env(safe-area-inset-bottom));
   left: 16px;
-  right: 16px;
   z-index: 999;
   box-sizing: border-box;
   max-width: 440px;
   margin: 0 auto;
   padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 24px 48px -20px rgba(10, 25, 47, 0.45);
-  animation: installSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid var(--glass-border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: rgba(14, 26, 63, 0.9);
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  animation: installSlideUp 0.5s var(--ease);
 }
 
-/* In the portal on phones, float above the bottom navigation bar. */
+/* In the portal on phones, float above the bottom tab bar. */
 body:has(.shell-tabbar) .install-card {
   bottom: calc(var(--bottom-nav-height) + 12px + env(safe-area-inset-bottom));
 }
@@ -1433,13 +1367,20 @@ body:has(.shell-tabbar) .install-card {
   padding-right: 28px;
 }
 
-.install-card-logo {
+.install-card-badge {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
   width: 48px;
   height: 48px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  border-radius: 50%;
   background: #fff;
+}
+
+.install-card-logo {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
 }
 
@@ -1451,15 +1392,15 @@ body:has(.shell-tabbar) .install-card {
 }
 
 .install-card-text strong {
+  color: #fff;
   font-size: 15px;
   font-weight: 700;
-  color: var(--navy);
 }
 
 .install-card-text span {
+  color: var(--text-soft);
   font-size: 13px;
   line-height: 1.4;
-  color: var(--text-muted);
 }
 
 .install-card-x {
@@ -1471,7 +1412,7 @@ body:has(.shell-tabbar) .install-card {
   width: 32px;
   height: 32px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -1479,7 +1420,7 @@ body:has(.shell-tabbar) .install-card {
 
 .install-card-x:hover {
   background: var(--surface-tint);
-  color: var(--navy);
+  color: #fff;
 }
 
 .install-card-actions {
@@ -1492,32 +1433,25 @@ body:has(.shell-tabbar) .install-card {
 .install-card-primary {
   flex: 1;
   height: 44px;
-  background: var(--gold);
-  color: var(--navy);
-}
-
-.install-card-primary:hover:not(:disabled) {
-  background: var(--navy);
-  color: #fff;
 }
 
 .install-card-later {
   flex-shrink: 0;
   height: 44px;
   padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: #fff;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-soft);
   cursor: pointer;
 }
 
 .install-card-later:hover {
-  border-color: var(--navy);
-  color: var(--navy);
+  border-color: rgba(255, 255, 255, 0.5);
+  background: var(--surface-tint);
 }
 
 .install-card-ios {
@@ -1535,18 +1469,18 @@ body:has(.shell-tabbar) .install-card {
   gap: 4px;
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
   color: var(--text-soft);
+  font-size: 13px;
 }
 
 .install-card-ios strong {
-  color: var(--navy);
+  color: #fff;
 }
 
 .install-share {
   display: inline-block;
   vertical-align: -2px;
-  color: #1d6fe0;
+  color: var(--cyan);
 }
 
 @keyframes installSlideUp {
@@ -1573,87 +1507,11 @@ body:has(.shell-tabbar) .install-card {
 }
 
 /* ==========================================================================
-   CLEAN SURFACES — no ornamental stripes,
-.editorial {
-  border-top: none;
-  border-bottom: none;
-}
-
-.roster-card,
-.cc-filter-banner,
-.post,
-.published-item {
-  border: 1px solid var(--line);
-}
-
-.cc-section + .cc-section,
-.cc-anchor + .cc-section,
-.cc-section + .cc-anchor {
-  border-top: none;
-}
-
-.ticker {
-  border-top: none;
-  border-bottom: none;
-}
-
-.dialog-icon-ring {
-  display: none;
-}
-
-.directory-card .avatar,
-.directory-grid.is-list .avatar {
-  box-shadow: none;
-}
-
-/* ==========================================================================
-   ZERO OVERFLOW (320–430px) — nothing may spill past the right edge
+   ZERO OVERFLOW (320–430px)
    ========================================================================== */
-#root,
-.home,
-.portal,
-.auth-page,
-main,
-section {
-  max-width: 100%;
-  overflow-x: clip;
-}
-
-h1,
-h2,
-h3,
-h4,
-p,
-li,
-dd,
-dt,
-strong,
-label,
-legend {
-  overflow-wrap: break-word;
-  word-break: normal;
-}
-
-img,
-svg,
-video,
-canvas,
-iframe,
-table,
-input,
-select,
-textarea {
-  max-width: 100%;
-}
-
-.badge,
-.cat-badge,
-.schedule-chip,
-.chip {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+@media (max-width: 720px) {
+  .section { padding: 64px 0; }
+  .section-head { margin-bottom: 32px; }
 }
 
 @media (max-width: 430px) {
@@ -1666,94 +1524,4 @@ textarea {
     padding-left: 14px;
     padding-right: 14px;
   }
-}
-
-/* ==========================================================================
-   INSTALL TOAST — high-contrast alert style (navy, white text, gold accent)
-   ========================================================================== */
-.install-card.install-toast {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 4px solid var(--gold);
-  border-radius: 8px;
-  background: var(--navy);
-  color: #fff;
-  box-shadow: 0 24px 48px -16px rgba(10, 25, 47, 0.6);
-}
-
-.install-toast .install-card-badge {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.install-toast .install-card-logo {
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 6px;
-}
-
-.install-toast .install-card-text strong {
-  color: #fff;
-}
-
-.install-toast .install-card-text span {
-  color: #CBD5E1;
-}
-
-.install-toast .install-card-x {
-  color: #94A3B8;
-}
-
-.install-toast .install-card-x:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-
-.install-toast .install-card-primary {
-  background: var(--gold);
-  color: var(--navy);
-  font-weight: 700;
-}
-
-.install-toast .install-card-primary:hover:not(:disabled) {
-  background: #fff;
-  color: var(--navy);
-}
-
-.install-toast .install-card-later {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: transparent;
-  color: #fff;
-}
-
-.install-toast .install-card-later:hover {
-  border-color: #fff;
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-}
-
-.install-toast .install-card-ios {
-  border-top-color: rgba(255, 255, 255, 0.12);
-}
-
-.install-toast .install-card-ios ol {
-  color: #CBD5E1;
-}
-
-.install-toast .install-card-ios strong {
-  color: #fff;
-}
-
-.install-toast .install-share {
-  color: var(--gold-light);
-}
-
-.install-toast :focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
 }
