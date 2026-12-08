@@ -26,7 +26,9 @@ import { formatDate } from '../../utils/format';
  * membership growth chart), a quiet KPI strip and one-click executive actions.
  */
 export default function ExecutiveOverview() {
-  const { userProfile } = useAuth();
+  // Shared by leaders and the treasurer; leader-only destinations are swapped for
+  // treasury ones when the viewer is the treasurer.
+  const { userProfile, isLeader } = useAuth();
   const { members, status, error, retry, loadedAt } = useRegistry();
   const { announcements, recentCount, status: feedStatus } = useRoleAnnouncements();
   const { exportPdf, printPortal, preparing } = useRegistryPrint();
@@ -71,13 +73,21 @@ export default function ExecutiveOverview() {
         name={userProfile?.fullName}
         photoUrl={userProfile?.profilePictureUrl}
         roleLabel={formatRole(userProfile)}
-        eyebrow="Executive Command Dashboard"
-        summary="Membership, fees and announcements at a glance."
-        actions={[
-          { to: '/leader', label: 'Command Center', icon: ShieldIcon },
-          { to: '/leader/publish', label: 'Publish', icon: SendIcon },
-          { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, badge: recentCount }
-        ]}
+        eyebrow={isLeader ? 'Executive Command Dashboard' : 'Treasury Dashboard'}
+        summary={isLeader ? 'Membership, fees and announcements at a glance.' : 'Membership fees and the flock at a glance.'}
+        actions={
+          isLeader
+            ? [
+                { to: '/leader', label: 'Command Center', icon: ShieldIcon },
+                { to: '/leader/publish', label: 'Publish', icon: SendIcon },
+                { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, badge: recentCount }
+              ]
+            : [
+                { to: '/leader/treasury', label: 'Treasury', icon: WalletIcon },
+                { to: '/dashboard/giving', label: 'My Giving', icon: FileIcon },
+                { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, badge: recentCount }
+              ]
+        }
       />
 
       {status === 'error' && (
@@ -117,7 +127,7 @@ export default function ExecutiveOverview() {
         <article className="panel">
           <div className="panel-head">
             <h3><WalletIcon width={18} height={18} /> Fee Status Distribution</h3>
-            <span className="exec-chart-sub">Click a slice to open those members</span>
+            <span className="exec-chart-sub">{isLeader ? 'Click a slice to open those members' : 'Live ledger'}</span>
           </div>
           {ready ? (
             <DonutChart
@@ -125,7 +135,7 @@ export default function ExecutiveOverview() {
               segments={feeSegments}
               centerValue={ledger.total}
               centerLabel="members"
-              onSegmentClick={openFeeSlice}
+              onSegmentClick={isLeader ? openFeeSlice : undefined}
             />
           ) : (
             <div className="panel-loading"><span className="spinner" /><span>Loading ledger...</span></div>
@@ -141,7 +151,7 @@ export default function ExecutiveOverview() {
             <GrowthChart
               points={growth}
               title="Membership directory growth over the last six months"
-              onPointClick={openGrowthMonth}
+              onPointClick={isLeader ? openGrowthMonth : undefined}
             />
           ) : (
             <div className="panel-loading"><span className="spinner" /><span>Loading directory...</span></div>
@@ -151,13 +161,23 @@ export default function ExecutiveOverview() {
 
       {/* ---------- Quick actions ---------- */}
       <section className="exec-actions" aria-label="Quick actions">
-        <Link to="/leader/publish" className="exec-action">
-          <span className="exec-action-icon"><SendIcon width={20} height={20} /></span>
-          <span className="exec-action-text">
-            <strong>Publish an Update</strong>
-            <small>Announcement with poster</small>
-          </span>
-        </Link>
+        {isLeader ? (
+          <Link to="/leader/publish" className="exec-action">
+            <span className="exec-action-icon"><SendIcon width={20} height={20} /></span>
+            <span className="exec-action-text">
+              <strong>Publish an Update</strong>
+              <small>Announcement with poster</small>
+            </span>
+          </Link>
+        ) : (
+          <Link to="/leader/treasury" className="exec-action">
+            <span className="exec-action-icon"><WalletIcon width={20} height={20} /></span>
+            <span className="exec-action-text">
+              <strong>Record an Offering</strong>
+              <small>Zaka &amp; Sadaka receipts</small>
+            </span>
+          </Link>
+        )}
 
         <button type="button" className="exec-action" onClick={downloadPdf} disabled={!ready || members.length === 0 || preparing}>
           <span className="exec-action-icon"><FileIcon width={20} height={20} /></span>
@@ -175,21 +195,31 @@ export default function ExecutiveOverview() {
           </span>
         </button>
 
-        <Link to="/leader" className="exec-action">
-          <span className="exec-action-icon"><ShieldIcon width={20} height={20} /></span>
-          <span className="exec-action-text">
-            <strong>Command Center</strong>
-            <small>Registry & fee ledger</small>
-          </span>
-        </Link>
+        {isLeader ? (
+          <Link to="/leader" className="exec-action">
+            <span className="exec-action-icon"><ShieldIcon width={20} height={20} /></span>
+            <span className="exec-action-text">
+              <strong>Command Center</strong>
+              <small>Registry & fee ledger</small>
+            </span>
+          </Link>
+        ) : (
+          <Link to="/dashboard/giving" className="exec-action">
+            <span className="exec-action-icon"><FileIcon width={20} height={20} /></span>
+            <span className="exec-action-text">
+              <strong>My Giving</strong>
+              <small>Your own receipts</small>
+            </span>
+          </Link>
+        )}
       </section>
 
       {/* ---------- Latest posts ---------- */}
       <section className="panel">
         <div className="panel-head">
           <h3><MegaphoneIcon width={18} height={18} /> Latest Announcements</h3>
-          <Link to="/leader/publish" className="panel-link">
-            Manage
+          <Link to={isLeader ? '/leader/publish' : '/dashboard/announcements'} className="panel-link">
+            {isLeader ? 'Manage' : 'View all'}
           </Link>
         </div>
         {feedStatus === 'loading' && (

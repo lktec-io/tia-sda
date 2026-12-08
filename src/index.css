@@ -70,7 +70,7 @@
   --t-base: 260ms var(--ease);
 
   --nav-height: 68px;
-  --bottom-nav-height: 62px;
+  --bottom-nav-height: 64px;
 }
 
 /* ---------- Reset & base ---------- */
@@ -123,8 +123,6 @@ html {
 }
 
 /* Grid/flex children may shrink below their content width instead of pushing out. */
-.portal-body,
-.portal-main,
 .view,
 .panel {
   min-width: 0;
@@ -230,11 +228,7 @@ h1, h2, h3, h4 {
 
 /* ---------- Button geometry & overflow rule (applies app-wide) ----------
    Every button-like control: 4–10px corner radius (the scale used is 4px for
-   buttons, up to 10px for large controls — never round pills, never 0px), and it
-   can never be wider than its container: long labels truncate with "…".
-   Wrapped in :where() so specificity is zero — component classes that need a
-   different display (grid icon buttons, stretched card titles) still win. */
-:where(button, .btn, .icon-btn, .btn-logout, .btn-link) {
+   buttons, up to 10px for large controls — never round pills, never 0px) {
   max-width: 100%;
   display: inline-flex;
   align-items: center;
@@ -243,13 +237,6 @@ h1, h2, h3, h4 {
   overflow: hidden;
   text-overflow: ellipsis;
   border-radius: var(--radius);
-}
-
-/* Ellipsis needs the label in its own shrinkable box inside the flex button. */
-:where(.btn, .icon-btn, .btn-logout) > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .btn:disabled {
@@ -1166,9 +1153,7 @@ a.btn,
 .icon-btn,
 .btn-link,
 .panel-link,
-.quick-card,
 .exec-action,
-.side-link,
 .chip,
 .letter-chip {
   box-sizing: border-box;
@@ -1235,7 +1220,6 @@ kbd,
 .donut-center strong,
 .donut-legend-value,
 .drawer-fee-summary strong,
-.engagement-totals strong,
 .cell-link,
 .cell-joined,
 .cell-stack strong,
@@ -1360,7 +1344,7 @@ no heavy shadows ---------- */
 .metric,
 .exec-kpi,
 .exec-action,
-.quick-card,
+
 .post,
 .directory-card,
 .roster-block,
@@ -1404,8 +1388,6 @@ no heavy shadows ---------- */
 #root,
 .home,
 .portal,
-.portal-body,
-.portal-main,
 .auth-page {
   max-width: 100%;
   overflow-x: clip;
@@ -1433,12 +1415,12 @@ no heavy shadows ---------- */
 }
 
 /* In the portal on phones, float above the bottom navigation bar. */
-body:has(.bottom-nav) .install-card {
+body:has(.shell-tabbar) .install-card {
   bottom: calc(var(--bottom-nav-height) + 12px + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 768px) {
-  body:has(.bottom-nav) .install-card {
+  body:has(.shell-tabbar) .install-card {
     bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
@@ -1630,8 +1612,6 @@ body:has(.bottom-nav) .install-card {
 #root,
 .home,
 .portal,
-.portal-body,
-.portal-main,
 .auth-page,
 main,
 section {

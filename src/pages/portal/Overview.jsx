@@ -14,9 +14,7 @@ import {
   MapPinIcon,
   MegaphoneIcon,
   PhoneIcon,
-  ShieldIcon,
   UserIcon,
-  UsersIcon,
   WalletIcon
 } from '../../components/Icons';
 import {
@@ -42,16 +40,16 @@ const ROLE_SUMMARY = {
 };
 
 /**
- * /dashboard: leaders get the Executive Command Dashboard; everyone else gets the
- * personal member overview. (Two components so neither calls hooks conditionally.)
+ * /dashboard: leaders and the treasurer get the executive dashboard; everyone else
+ * gets the personal member overview. (Two components so neither calls hooks conditionally.)
  */
 export default function Overview() {
-  const { isLeader } = useAuth();
-  return isLeader ? <ExecutiveOverview /> : <MemberOverview />;
+  const { isLeader, isTreasurer } = useAuth();
+  return isLeader || isTreasurer ? <ExecutiveOverview /> : <MemberOverview />;
 }
 
 function MemberOverview() {
-  const { userProfile, feedRole, isLeader, feeStatus } = useAuth();
+  const { userProfile, feedRole, feeStatus } = useAuth();
   const fee = feeStatusInfo(feeStatus);
   const { announcements, recentCount, status } = useRoleAnnouncements();
 
@@ -81,7 +79,7 @@ function MemberOverview() {
         eyebrow="Member Workspace"
         summary={ROLE_SUMMARY[userProfile?.role] || ROLE_SUMMARY[feedRole] || ROLE_SUMMARY.member}
         actions={[
-          { to: '/dashboard/roster', label: 'View Roster', icon: CalendarIcon },
+          { to: '/dashboard/roster', label: 'Worship Roster', icon: CalendarIcon },
           { to: '/dashboard/giving', label: 'My Giving', icon: WalletIcon },
           { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, badge: recentCount }
         ]}
@@ -97,46 +95,6 @@ function MemberOverview() {
         <EngagementPanel uid={userProfile?.uid} />
       </div>
 
-      <section className="quick-grid">
-        <Link to="/dashboard/announcements" className="quick-card">
-          <span className="quick-icon"><MegaphoneIcon /></span>
-          <span className="quick-text">
-            <strong>
-              Internal Announcements
-              {recentCount > 0 && <span className="red-alert-pulse" aria-label={`${recentCount} new in the last 48 hours`} />}
-            </strong>
-            <small>
-              {status === 'ready' ? `${announcements.length} post${announcements.length === 1 ? '' : 's'} for you` : 'Live fellowship updates'}
-            </small>
-          </span>
-        </Link>
-
-        <Link to="/dashboard/profile" className="quick-card">
-          <span className="quick-icon"><MapPinIcon /></span>
-          <span className="quick-text">
-            <strong>Update My Location</strong>
-            <small>Keep your housing current for welfare visits</small>
-          </span>
-        </Link>
-
-        {isLeader ? (
-          <Link to="/leader" className="quick-card quick-card-gold">
-            <span className="quick-icon"><ShieldIcon /></span>
-            <span className="quick-text">
-              <strong>Command Center</strong>
-              <small>Registry, fees & analytics</small>
-            </span>
-          </Link>
-        ) : (
-          <Link to="/dashboard/directory" className="quick-card">
-            <span className="quick-icon"><UsersIcon /></span>
-            <span className="quick-text">
-              <strong>Flock Directory</strong>
-              <small lang="sw">Orodha ya Washiriki</small>
-            </span>
-          </Link>
-        )}
-      </section>
 
       <div className="overview-grid">
         <section className="panel">

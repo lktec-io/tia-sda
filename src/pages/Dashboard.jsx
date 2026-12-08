@@ -21,76 +21,81 @@ import useRoleAnnouncements from '../hooks/useRoleAnnouncements';
 import useDirectorySync from '../hooks/useDirectorySync';
 import { formatRole } from '../data/constants';
 import '../styles/dashboard.css';
+import '../styles/portal-shell.css';
 
 const MEMBER_NAV = [
-  { to: '/dashboard', label: 'Dashboard Overview', icon: GridIcon, end: true },
-  { to: '/dashboard/announcements', label: 'Internal Announcements', icon: MegaphoneIcon },
-  { to: '/dashboard/directory', label: 'Flock Directory', sw: 'Orodha ya Washiriki', icon: UsersIcon },
-  { to: '/dashboard/roster', label: 'Worship Roster', sw: 'Ratiba ya Wahudumu', icon: CalendarIcon },
-  { to: '/dashboard/giving', label: 'My Giving', sw: 'Matoleo Yangu', icon: WalletIcon },
+  { to: '/dashboard', label: 'Overview', icon: GridIcon, end: true },
+  { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, alert: true },
+  { to: '/dashboard/roster', label: 'Worship Roster', icon: CalendarIcon },
+  { to: '/dashboard/giving', label: 'My Giving', icon: WalletIcon },
+  { to: '/dashboard/directory', label: 'Flock Directory', icon: UsersIcon },
   { to: '/dashboard/profile', label: 'My Profile', icon: UserIcon }
 ];
 
 const LEADER_NAV = [
   { to: '/leader', label: 'Command Center', icon: ShieldIcon, end: true },
-  { to: '/leader/publish', label: 'Publish Announcement', icon: SendIcon },
-  { to: '/dashboard/schedule-worship', label: 'Manage Roster', sw: 'Panga Wahudumu', icon: CalendarIcon }
+  { to: '/leader/publish', label: 'Publish', icon: SendIcon },
+  { to: '/dashboard/schedule-worship', label: 'Manage Roster', icon: CalendarIcon }
 ];
 
-// Shown only to the treasurer role (leaders do not see offering records).
-const TREASURER_NAV = [{ to: '/leader/treasury', label: 'Treasury', sw: 'Hazina', icon: WalletIcon }];
+// Treasurer only: leaders never see offering records.
+const TREASURER_NAV = [{ to: '/leader/treasury', label: 'Treasury', icon: WalletIcon }];
 
-// Phones (< 768px): one 4-tab bottom bar. Three destinations + "Menu", which opens the
-// drawer (Worship Roster, Flock Directory, Profile, leader tools, logout).
-const BOTTOM_NAV = [
-  { to: '/dashboard', label: 'Overview', icon: GridIcon, end: true },
-  { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, alert: true },
-  { to: '/dashboard/giving', label: 'My Giving', icon: WalletIcon }
-];
-
+// One short, single-line title per page (the only page header in the portal).
 const PAGE_TITLES = {
-  '/dashboard': 'Dashboard Overview',
-  '/dashboard/announcements': 'Internal Announcements',
+  '/dashboard': 'Overview',
+  '/dashboard/announcements': 'Updates',
   '/dashboard/directory': 'Flock Directory',
   '/dashboard/roster': 'Worship Roster',
   '/dashboard/giving': 'My Giving',
-  '/leader/treasury': 'Treasury · Hazina',
-  '/dashboard/schedule-worship': 'Manage Worship Roster',
   '/dashboard/profile': 'My Profile',
-  '/leader': 'Leadership Command Center',
-  '/leader/publish': 'Publish Announcement'
+  '/dashboard/schedule-worship': 'Manage Roster',
+  '/leader': 'Command Center',
+  '/leader/publish': 'Publish',
+  '/leader/treasury': 'Treasury'
 };
 
-function SidebarLink({ item, onNavigate, alertCount = 0 }) {
-  const Icon = item.icon;
+const titleFor = (path) => PAGE_TITLES[path] || (path.startsWith('/leader/publish/') ? 'Edit Announcement' : 'Portal');
+
+function NavGroup({ label, items, onNavigate, recentCount }) {
   return (
-    <li>
-      <NavLink
-        to={item.to}
-        end={item.end}
-        className={({ isActive }) => `side-link ${isActive ? 'is-active' : ''}`}
-        onClick={onNavigate}
-      >
-        <Icon width={18} height={18} />
-        <span>
-          {item.label}
-          {item.sw && <small className="side-link-sw" lang="sw">{item.sw}</small>}
-        </span>
-        {alertCount > 0 && (
-          <span
-            className="red-alert-pulse"
-            role="status"
-            aria-label={`${alertCount} new announcement${alertCount === 1 ? '' : 's'} in the last 48 hours`}
-          />
-        )}
-      </NavLink>
-    </li>
+    <div className="shell-group">
+      {label && <p className="shell-group-label">{label}</p>}
+      <ul>
+        {items.map((item) => {
+          const Icon = item.icon;
+          const alert = item.alert && recentCount > 0;
+          return (
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => `shell-link ${isActive ? 'is-active' : ''}`.trim()}
+                onClick={onNavigate}
+              >
+                <Icon width={18} height={18} />
+                <span className="shell-link-label">{item.label}</span>
+                {alert && (
+                  <span className="shell-count font-mono" aria-label={`${recentCount} new in the last 48 hours`}>
+                    {recentCount}
+                  </span>
+                )}
+              </NavLink>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
 /**
- * Portal shell shared by the Member Workspace and the Leadership Command Center:
- * responsive sidebar drawer + top bar, with the active view rendered in <Outlet />.
+ * Portal shell for every signed-in page.
+ * - ≥ 768px: light 256px sidebar (scrolling links, Logout pinned at the bottom) + one
+ *   60px top bar (page title · avatar + role).
+ * - < 768px: the same sidebar becomes a slide-out drawer, opened from "Menu" in the
+ *   single 64px bottom tab bar (Overview · Updates · My Giving/Treasury · Menu).
+ * Each view fades up on entry (.page-enter).
  */
 export default function Dashboard() {
   const { currentUser, userProfile, isLeader, isTreasurer, logout } = useAuth();
@@ -98,16 +103,22 @@ export default function Dashboard() {
   const { pathname } = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  // Posts published in the last 48 h for this user's audience → crimson nav alert.
+  // Posts from the last 48 h for this user's audience → unread counters.
   const { recentCount } = useRoleAnnouncements();
   // Keeps this user's Flock Directory card (photo, name, course, ministry) current.
   useDirectorySync(userProfile);
 
-  const fullName = userProfile?.fullName || currentUser?.email || 'Member';
-  const statusLabel = `Active ${formatRole(userProfile)}`;
-  const cleanPath = pathname.replace(/\/$/, '');
-  const pageTitle =
-    PAGE_TITLES[cleanPath] || (cleanPath.startsWith('/leader/publish/') ? 'Edit Announcement' : 'Member Portal');
+  const cleanPath = pathname.replace(/\/$/, '') || '/';
+  const pageTitle = titleFor(cleanPath);
+  const roleLabel = formatRole(userProfile);
+
+  const tabs = [
+    { to: '/dashboard', label: 'Overview', icon: GridIcon, end: true },
+    { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, alert: true },
+    isTreasurer
+      ? { to: '/leader/treasury', label: 'Treasury', icon: WalletIcon }
+      : { to: '/dashboard/giving', label: 'My Giving', icon: WalletIcon }
+  ];
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -132,167 +143,110 @@ export default function Dashboard() {
   };
 
   return (
-    <div className={`portal ${drawerOpen ? 'drawer-open' : ''}`}>
-      <aside className="sidebar" id="portal-sidebar" aria-label="Portal navigation">
-        <div className="sidebar-head">
-          <Link to="/" className="sidebar-brand" onClick={closeDrawer}>
+    <div className={`portal shell ${drawerOpen ? 'is-drawer-open' : ''}`.trim()}>
+      <aside className="shell-sidebar" id="portal-sidebar" aria-label="Portal navigation">
+        <div className="shell-brand">
+          <Link to="/" className="shell-brand-link" onClick={closeDrawer}>
             <BrandLogo />
             <span>
-              <strong>TUCASA</strong>
-              <small>TIA Mbeya Portal</small>
+              <strong>TIA SDA Church</strong>
+              <small>TUCASA Mbeya</small>
             </span>
           </Link>
-          <button type="button" className="sidebar-close" onClick={closeDrawer} aria-label="Close navigation">
+          <button type="button" className="shell-close" onClick={closeDrawer} aria-label="Close menu">
             <CloseIcon width={18} height={18} />
           </button>
         </div>
 
-        <nav className="sidebar-nav">
-          <p className="sidebar-label">Workspace</p>
-          <ul>
-            {MEMBER_NAV.map((item) => (
-              <SidebarLink
-                key={item.to}
-                item={item}
-                onNavigate={closeDrawer}
-                alertCount={item.to === '/dashboard/announcements' ? recentCount : 0}
-              />
-            ))}
-          </ul>
-
-          {isLeader && (
-            <>
-              <p className="sidebar-label sidebar-label-gold">Leadership</p>
-              <ul>
-                {LEADER_NAV.map((item) => (
-                  <SidebarLink key={item.to} item={item} onNavigate={closeDrawer} />
-                ))}
-              </ul>
-            </>
-          )}
-
-          {isTreasurer && (
-            <>
-              <p className="sidebar-label sidebar-label-gold">Treasury</p>
-              <ul>
-                {TREASURER_NAV.map((item) => (
-                  <SidebarLink key={item.to} item={item} onNavigate={closeDrawer} />
-                ))}
-              </ul>
-            </>
-          )}
+        <nav className="shell-nav">
+          <NavGroup items={MEMBER_NAV} onNavigate={closeDrawer} recentCount={recentCount} />
+          {isLeader && <NavGroup label="Leadership" items={LEADER_NAV} onNavigate={closeDrawer} />}
+          {isTreasurer && <NavGroup label="Treasury" items={TREASURER_NAV} onNavigate={closeDrawer} />}
         </nav>
 
-        <div className="sidebar-foot">
-          <Link to="/" className="side-link" onClick={closeDrawer}>
+        {/* Pinned footer: always visible, never scrolled away. */}
+        <div className="shell-foot">
+          <Link to="/" className="shell-link" onClick={closeDrawer}>
             <HomeIcon width={18} height={18} />
-            <span>Public Website</span>
+            <span className="shell-link-label">Public Website</span>
           </Link>
-          {/* Phones: the top bar has no logout button, so it lives in the menu. */}
-          <button type="button" className="side-link side-logout" onClick={handleLogout} disabled={signingOut}>
+          <button type="button" className="shell-link shell-logout" onClick={handleLogout} disabled={signingOut}>
             <LogoutIcon width={18} height={18} />
-            <span>{signingOut ? 'Signing out...' : 'Logout'}</span>
+            <span className="shell-link-label">{signingOut ? 'Signing out…' : 'Logout'}</span>
           </button>
         </div>
       </aside>
 
       <button
         type="button"
-        className="sidebar-scrim"
+        className="shell-scrim"
         onClick={closeDrawer}
-        aria-label="Close navigation"
+        aria-label="Close menu"
         tabIndex={drawerOpen ? 0 : -1}
       />
 
-      <div className="portal-body">
-        <header className="topbar">
-          <div className="topbar-left">
-            <button
-              type="button"
-              className="topbar-menu"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open navigation"
-              aria-controls="portal-sidebar"
-              aria-expanded={drawerOpen}
-            >
-              <MenuIcon />
-              {/* On phones the sidebar is hidden, so surface the new-post alert here too. */}
-              {recentCount > 0 && <span className="red-alert-pulse red-alert-corner" aria-hidden="true" />}
-            </button>
-            <h1 className="topbar-title">{pageTitle}</h1>
-          </div>
-
-          <div className="topbar-right">
-            <div className="topbar-user">
-              <MemberAvatar
-                name={userProfile?.fullName || currentUser?.email || ''}
-                photoUrl={userProfile?.profilePictureUrl}
-                showStatus
-              />
-              <span className="topbar-role">{formatRole(userProfile)}</span>
-              <span className="topbar-user-text">
-                <strong>{fullName}</strong>
-                <small>
-                  <span className="status-dot" aria-hidden="true" />
-                  {statusLabel}
-                </small>
-              </span>
-            </div>
-
-            <button type="button" className="btn-logout" onClick={handleLogout} disabled={signingOut}>
-              <LogoutIcon width={17} height={17} />
-              <span>{signingOut ? 'Signing out...' : 'Logout'}</span>
-            </button>
-          </div>
+      <div className="shell-body">
+        <header className="shell-topbar">
+          <h1 className="shell-title">{pageTitle}</h1>
+          <Link to="/dashboard/profile" className="shell-user" aria-label={`My profile (${roleLabel})`}>
+            <MemberAvatar
+              name={userProfile?.fullName || currentUser?.email || ''}
+              photoUrl={userProfile?.profilePictureUrl}
+              size="sm"
+            />
+            <span className="shell-role">{roleLabel}</span>
+          </Link>
         </header>
 
-        <main className="portal-main has-bottom-nav">
-          {/* Keeps the sidebar and top bar on screen while a view's chunk loads. */}
+        <main className="shell-main">
           <Suspense
             fallback={
               <div className="panel panel-loading" role="status">
                 <span className="spinner" />
-                <span>Loading...</span>
+                <span>Loading…</span>
               </div>
             }
           >
-            <Outlet />
+            {/* Keyed by route so each view replays the entrance animation. */}
+            <div key={cleanPath} className="shell-content page-enter">
+              <Outlet />
+            </div>
           </Suspense>
         </main>
       </div>
 
-      <nav className="bottom-nav" aria-label="Quick navigation">
-        {BOTTOM_NAV.map((item) => {
+      <nav className="shell-tabbar" aria-label="Quick navigation">
+        {tabs.map((item) => {
           const Icon = item.icon;
-          const showAlert = item.alert && recentCount > 0;
+          const alert = item.alert && recentCount > 0;
           return (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) => `bottom-nav-item ${isActive ? 'is-active' : ''}`}
+              className={({ isActive }) => `shell-tab ${isActive ? 'is-active' : ''}`.trim()}
               onClick={closeDrawer}
             >
-              <span className="bottom-nav-icon">
+              <span className="shell-tab-icon">
                 <Icon width={21} height={21} />
-                {showAlert && <span className="bottom-nav-dot" aria-hidden="true" />}
+                {alert && <span className="shell-tab-dot" aria-hidden="true" />}
               </span>
-              <span className="bottom-nav-label">{item.label}</span>
-              {showAlert && <span className="sr-only">({recentCount} new)</span>}
+              <span className="shell-tab-label">{item.label}</span>
+              {alert && <span className="sr-only">({recentCount} new)</span>}
             </NavLink>
           );
         })}
         <button
           type="button"
-          className={`bottom-nav-item ${drawerOpen ? 'is-active' : ''}`}
+          className={`shell-tab ${drawerOpen ? 'is-active' : ''}`.trim()}
           onClick={() => setDrawerOpen((open) => !open)}
           aria-expanded={drawerOpen}
           aria-controls="portal-sidebar"
         >
-          <span className="bottom-nav-icon">
+          <span className="shell-tab-icon">
             <MenuIcon width={21} height={21} />
           </span>
-          <span className="bottom-nav-label">Menu</span>
+          <span className="shell-tab-label">Menu</span>
         </button>
       </nav>
     </div>

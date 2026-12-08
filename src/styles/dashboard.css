@@ -1,333 +1,9 @@
-/* ==========================================================================
-   PORTAL SHELL & MEMBER WORKSPACE
-   1. Shell (sidebar, top bar, drawer)
-   2. Shared view primitives (panels, states, chips)
-   3. Announcement posts & category badges
-   4. Overview
-   5. My Profile
-   6. Access denied
-   7. Responsive
-   ========================================================================== */
 
-/* ---------- 1. Shell ---------- */
-.portal {
-  --sidebar-width: 268px;
-  display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  min-height: 100vh;
-  background: var(--surface-alt);
-}
-
-.sidebar {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(180deg, #0A192F 0%, #0A1A31 100%);
-  border-right: 1px solid rgba(200, 155, 60, 0.18);
-  color: #cbd5e1;
-  z-index: 40;
-}
-
-.sidebar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: var(--nav-height);
-  padding: 0 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--white);
-}
-
-.sidebar-brand strong {
-  display: block;
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  line-height: 1.1;
-}
-
-.sidebar-brand small {
-  font-size: 12px;
-  color: #94a3b8;
-  font-weight: 600;
-}
-
-.sidebar-close {
-  display: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: transparent;
-  color: var(--white);
-  cursor: pointer;
-}
-
-.sidebar-nav {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px 14px;
-}
-
-.sidebar-nav ul {
-  list-style: none;
-  display: grid;
-  gap: 4px;
-  margin-bottom: 24px;
-}
-
-.sidebar-label {
-  padding: 0 12px;
-  margin-bottom: 10px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #64748b;
-}
-
-.sidebar-label-gold {
-  color: var(--gold);
-}
-
-.side-link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius);
-  font-size: 14px;
-  font-weight: 700;
-  color: #cbd5e1;
-  transition: all 0.3s ease-out;
-}
-
-.side-link:hover {
-  transform: translateX(3px);
-}
-
-/* Bilingual nav entries (e.g. Flock Directory / Orodha ya Washiriki) */
-.side-link:has(.side-link-sw) {
-  height: auto;
-  min-height: 48px;
-  padding-block: 6px;
-}
-
-.side-link-sw {
-  display: block;
-  margin-top: 1px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: rgba(200, 155, 60, 0.85);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Crimson "new announcement" indicator (last 48 h) with a flashing halo */
-.red-alert-pulse {
-  position: relative;
-  flex-shrink: 0;
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  margin-left: auto;
-  border-radius: 50%;
-  background: #dc143c;
-  box-shadow: 0 0 8px rgba(220, 20, 60, 0.8);
-  animation: crimsonFlash 1.2s ease-in-out infinite;
-}
-
-.red-alert-pulse::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: #dc143c;
-  animation: crimsonRing 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes crimsonFlash {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
 
 @keyframes crimsonRing {
   0% { transform: scale(1); opacity: 0.75; }
   100% { transform: scale(3); opacity: 0; }
 }
-
-/* Inline next to a heading (e.g. the Overview quick card) */
-.quick-text strong .red-alert-pulse {
-  margin-left: 8px;
-  vertical-align: middle;
-}
-
-/* Corner badge on the mobile menu button */
-.red-alert-corner {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  margin: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .red-alert-pulse,
-  .red-alert-pulse::after {
-    animation: none;
-  }
-}
-
-.side-link svg {
-  flex-shrink: 0;
-  color: #94a3b8;
-  transition: color var(--t-fast);
-}
-
-.side-link:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--white);
-}
-
-.side-link:hover svg {
-  color: var(--white);
-}
-
-.side-link.is-active {
-  background: linear-gradient(90deg, rgba(200, 155, 60, 0.16) 0%, rgba(200, 155, 60, 0.04) 100%);
-  color: var(--white);
-}
-
-.side-link.is-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--gold);
-}
-
-.side-link.is-active svg {
-  color: var(--gold);
-}
-
-.sidebar-foot {
-  padding: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.sidebar-scrim {
-  display: none;
-}
-
-.portal-body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: var(--nav-height);
-  padding: 0 32px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-}
-
-.topbar-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.topbar-menu {
-  position: relative;
-  display: none;
-  place-items: center;
-  overflow: visible;
-  transition: all 0.3s ease-out;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: var(--radius);
-  border: 1px solid var(--line-strong);
-  background: var(--white);
-  color: var(--church-blue);
-  cursor: pointer;
-}
-
-.topbar-title {
-  font-size: 18px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.topbar-user {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.topbar-user-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.topbar-user-text strong {
-  font-size: 14px;
-  color: var(--church-blue);
-  max-width: 200px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.topbar-user-text small {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--success);
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22c55e;
-}
-
 .avatar {
   position: relative;
   display: grid;
@@ -394,47 +70,11 @@
   border-width: 1.5px;
 }
 
-.btn-logout {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line-strong);
-  background: var(--white);
-  color: var(--text-soft);
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
-}
-
-.btn-logout:hover {
-  border-color: var(--error-line);
-  background: var(--error-bg);
-  color: var(--error);
-}
-
-.btn-logout:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.portal-main {
-  flex: 1;
-  width: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 32px;
-}
-
 /* ---------- 2. Shared view primitives ---------- */
 .view {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  animation: alert-in 280ms var(--ease);
 }
 
 .view .alert {
@@ -774,63 +414,6 @@
 .cat-evangelism { background: #f0fdf4; color: var(--success); border-color: var(--success-line); }
 .cat-fellowship { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
 .cat-general { background: #f1f5f9; color: #475569; border-color: var(--line-strong); }
-
-.quick-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.quick-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-xs);
-  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
-}
-
-.quick-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: #d6e2ee;
-}
-
-.quick-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius);
-  background: var(--surface-tint);
-  color: var(--sapphire);
-}
-
-.quick-card-gold .quick-icon {
-  background: var(--grad-gold);
-  color: var(--church-blue);
-}
-
-.quick-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.quick-text strong {
-  font-size: 15px;
-  color: var(--church-blue);
-}
-
-.quick-text small {
-  font-size: 13px;
-  color: var(--text-muted);
-}
 
 .overview-grid {
   display: grid;
@@ -1255,32 +838,6 @@
 /* ---------- 7. Responsive ---------- */
 /* Small desktops (961–1200px): narrower sidebar and compact top bar so the page
    title, user block and logout never overlap or force a horizontal scroll. */
-@media (min-width: 961px) and (max-width: 1200px) {
-  .portal {
-    --sidebar-width: 236px;
-  }
-
-  .portal-main {
-    padding: 24px;
-  }
-
-  .topbar {
-    padding: 0 24px;
-  }
-
-  .topbar-user-text strong {
-    max-width: 140px;
-  }
-
-  .btn-logout span {
-    display: none;
-  }
-
-  .btn-logout {
-    width: 40px;
-    padding: 0;
-  }
-}
 
 @media (max-width: 1100px) {
   .overview-grid,
@@ -1290,15 +847,9 @@
 }
 
 @media (max-width: 960px) {
-  .portal {
-    grid-template-columns: 1fr;
-  }
-
   /* Off-canvas drawer: always rendered and positioned; transform/shadow/visibility
      animate together with `transition: all 0.3s ease-out`. `visibility` is
-     interpolated natively — visible for the whole slide-in, hidden only once the
-     slide-out completes — so closed links leave the tab order without a jump. */
-  .sidebar {
+     interpolated natively — visible for the whole slide-in {
     position: fixed;
     top: 0;
     left: 0;
@@ -1313,81 +864,12 @@
     will-change: transform;
     transition: all 0.3s ease-out;
   }
-
-  .drawer-open .sidebar {
-    transform: translateX(0);
-    visibility: visible;
-    box-shadow: 24px 0 48px rgba(0, 0, 0, 0.3);
-  }
-
-  /* Labels scale down fluidly on compact phones and truncate instead of wrapping. */
-  .side-link {
-    font-size: clamp(13px, 3.6vw, 14px);
-    gap: 10px;
-  }
-
-  .side-link span {
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sidebar-brand strong {
-    font-size: clamp(14px, 4vw, 16px);
-  }
-
-  .sidebar-brand small {
-    font-size: clamp(11px, 3.2vw, 12px);
-  }
-
-  /* Links cascade in slightly after the panel for a fluid feel. */
-  .sidebar-nav li {
-    opacity: 0;
-    transform: translateX(-12px);
-    transition: all 0.3s ease-out;
-  }
-
-  .drawer-open .sidebar-nav li {
-    opacity: 1;
-    transform: translateX(0);
-    transition-delay: 0.08s;
-  }
-
-  .sidebar-close,
-  .topbar-menu {
-    display: grid;
-  }
-
-  .sidebar-scrim {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 35;
-    border: none;
-    background: rgba(11, 29, 48, 0.5);
-    opacity: 0;
-    pointer-events: none;
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
-    transition: all 0.3s ease-out;
-  }
-
-  .drawer-open .sidebar-scrim {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .quick-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ---------- < 768px: every dashboard row collapses to one fluid column ---------- */
 @media (max-width: 767px) {
   .overview-grid,
-  .profile-grid,
-  .quick-grid {
+.profile-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1395,36 +877,9 @@
 .panel-head {
     flex-wrap: wrap;
   }
-
-  .topbar-title {
-    font-size: 16px;
-  }
 }
 
 @media (max-width: 720px) {
-  .topbar {
-    padding: 0 16px;
-  }
-
-  .topbar-user-text,
-  .btn-logout span {
-    display: none;
-  }
-
-  .btn-logout {
-    width: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .topbar-right {
-    gap: 10px;
-  }
-
-  .portal-main {
-    padding: 20px 16px 40px;
-  }
-
   .panel {
     padding: 18px;
   }
@@ -2047,29 +1502,6 @@
     transform: none;
   }
 }
-
-/* ==========================================================================
-   PORTAL v2 — calm fintech workspace
-   ========================================================================== */
-.portal {
-  background: var(--canvas);
-}
-
-.topbar {
-  background: rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid var(--line);
-  box-shadow: none;
-}
-
-.topbar-title {
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.portal-main {
-  gap: 0;
-}
-
 .view {
   gap: 24px;
 }
@@ -2093,245 +1525,24 @@
   font-weight: 700;
 }
 
-.quick-card {
-  background: var(--surface);
-  padding: 18px;
-}
-
-.quick-card:hover {
-  border-color: var(--navy);
-  transform: none;
-}
-
 .post {
   border-left: 1px solid var(--line);
   box-shadow: none;
 }
 
-/* Sidebar: quieter brand + active state */
-.sidebar {
-  background: var(--navy);
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.side-link {
-  font-weight: 600;
-}
-
-.side-link.is-active {
-  background: rgba(200, 155, 60, 0.14);
-  color: #fff;
-}
-
-/* ---------- Bottom navigation (phones < 768px) ---------- */
-.bottom-nav {
-  display: none;
-}
-
 @media (max-width: 767.98px) {
-  .bottom-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 45;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    box-sizing: border-box;
-    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
-    padding: 0 4px env(safe-area-inset-bottom);
-    background: rgba(255, 255, 255, 0.96);
-    border-top: 1px solid var(--line);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  .bottom-nav-item {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-width: 0;
-    height: var(--bottom-nav-height);
-    padding: 0 2px;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: color 0.2s ease-out;
-  }
-
-  .bottom-nav-item::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 28%;
-    right: 28%;
-    height: 3px;
-    border-radius: 0 0 3px 3px;
-    background: var(--gold);
-    transform: scaleX(0);
-    transition: transform 0.25s var(--ease);
-  }
-
-  .bottom-nav-item.is-active {
-    color: var(--navy);
-  }
-
-  .bottom-nav-item.is-active::before {
-    transform: scaleX(1);
-  }
-
-  .bottom-nav-item:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: -4px;
-  }
-
-  .bottom-nav-icon {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 28px;
-    border-radius: 8px;
-    transition: background 0.2s ease-out;
-  }
-
-  .bottom-nav-item.is-active .bottom-nav-icon {
-    background: rgba(10, 25, 47, 0.07);
-  }
-
-  .bottom-nav-dot {
-    position: absolute;
-    top: 1px;
-    right: 9px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    border: 2px solid #fff;
-    background: var(--danger);
-    box-sizing: content-box;
-  }
-
-  .bottom-nav-label {
-    max-width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1;
-  }
-
-  /* Content clears the bar; the drawer's footer clears it too. */
-  .portal-main.has-bottom-nav {
-    padding-bottom: calc(var(--bottom-nav-height) + 28px + env(safe-area-inset-bottom));
-  }
-
-  /* "More" in the bottom bar replaces the top-bar hamburger on phones. */
-  .topbar-menu {
-    display: none !important;
-  }
-
   .panel {
     padding: 18px 16px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bottom-nav-item::before {
-    transition: none;
-  }
-}
-
-/* ==========================================================================
-   PHASE 3 — zero-clutter mobile shell (< 768px)
-   ========================================================================== */
-.topbar-role {
-  display: none;
-}
-
-.side-logout {
-  width: 100%;
-  border: none;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  justify-content: flex-start;
-}
-
-.side-logout:hover:not(:disabled) {
-  background: rgba(220, 38, 38, 0.12);
-  color: #fecaca;
-}
-
 @media (max-width: 767.98px) {
-  /* Compact 54px header: page title left, avatar + role right. Nothing else. */
-  .topbar {
+  /* Compact 54px header: page title left {
     height: 54px;
     min-height: 54px;
     padding: 0 16px;
     padding-top: env(safe-area-inset-top);
     box-sizing: content-box;
-  }
-
-  .topbar-title {
-    font-size: 16px;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .topbar-left {
-    min-width: 0;
-  }
-
-  .topbar-right {
-    flex-shrink: 0;
-    gap: 8px;
-  }
-
-  .topbar-user {
-    gap: 8px;
-  }
-
-  .topbar-user .avatar {
-    width: 32px;
-    height: 32px;
-    font-size: 12px;
-  }
-
-  .topbar-role {
-    display: inline-flex;
-    align-items: center;
-    height: 24px;
-    max-width: 96px;
-    padding: 0 8px;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--surface-tint);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--navy);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .topbar-user-text,
-  .btn-logout {
-    display: none !important;
-  }
-
-  .side-logout {
-    display: flex;
   }
 
   /* The top bar already names the page: the in-page H2 would only repeat it.
@@ -2357,14 +1568,8 @@
   .view {
     gap: 18px;
   }
-
-  .portal-main {
-    padding-top: 16px;
-  }
 }
 
-/* ---------- Zero-overflow guarantee (320–414px) ---------- */
-.portal-main,
 .view,
 .panel,
 .table-wrap,
@@ -2382,15 +1587,6 @@
   min-width: 0;
 }
 
-.portal input,
-.portal select,
-.portal textarea,
-.portal svg,
-.portal img,
-.portal video {
-  max-width: 100%;
-}
-
 .panel h2,
 .panel h3,
 .panel p,
@@ -2400,11 +1596,6 @@
 }
 
 @media (max-width: 414px) {
-  .portal-main {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
   .panel {
     padding: 16px 14px;
   }
@@ -2557,56 +1748,6 @@
 }
 
 /* ==========================================================================
-   SIDEBAR — logout always reachable
-   Column layout at the dynamic viewport height: brand (fixed) · links (scroll) ·
-   footer with Logout (pinned, clear of the iPhone home indicator).
-   ========================================================================== */
-.sidebar {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100dvh;
-  overflow: hidden;
-}
-
-.sidebar-head {
-  flex-shrink: 0;
-}
-
-.sidebar-nav {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.sidebar-foot {
-  display: grid;
-  gap: 4px;
-  flex-shrink: 0;
-  padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
-  background: var(--navy);
-}
-
-.side-logout {
-  display: flex;
-}
-
-/* One logout everywhere: the pinned sidebar button. */
-.btn-logout {
-  display: none !important;
-}
-
-@media (max-width: 960px) {
-  /* The open drawer sits above the bottom bar so its footer is never covered. */
-  .sidebar {
-    z-index: 50;
-  }
-}
-
-/* ==========================================================================
    WELCOME BACK CARD (member + executive overview)
    ========================================================================== */
 .welcome-card {
@@ -2745,8 +1886,7 @@
 .engagement-panel,
 .roster-feature,
 .tr-metric,
-.directory-card,
-.quick-card {
+.directory-card {
   padding: 20px;
   border-radius: 8px;
 }
@@ -2757,14 +1897,13 @@
 
 @media (max-width: 767.98px) {
   .insight-row,
-  .overview-grid,
-  .exec-analytics,
-  .cc-analytics,
-  .tr-grid,
-  .metric-grid,
-  .exec-kpis,
-  .quick-grid,
-  .profile-layout {
+.overview-grid,
+.exec-analytics,
+.cc-analytics,
+.tr-grid,
+.metric-grid,
+.exec-kpis,
+.profile-layout {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 

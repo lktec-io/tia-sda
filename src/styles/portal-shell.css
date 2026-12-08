@@ -1,0 +1,612 @@
+/* ==========================================================================
+   PORTAL SHELL — "Smart, Simple, Fluid, Uncluttered"
+   One light sidebar · one 60px top bar · one 64px phone tab bar.
+   Geometry: cards & modals 12px · buttons, inputs & nav items 8px · badges 6px.
+   Motion: cubic-bezier(0.16, 1, 0.3, 1), transform/opacity only.
+   (The public website does not load this file.)
+   ========================================================================== */
+
+.shell {
+  --shell-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --shell-sidebar: 256px;
+  --shell-topbar: 60px;
+  --shell-tabbar: 64px;
+  --card-radius: 12px;
+  --control-radius: 8px;
+  --chip-radius: 6px;
+  --card-shadow: 0 1px 3px rgba(10, 25, 47, 0.04);
+
+  display: grid;
+  grid-template-columns: var(--shell-sidebar) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
+  background: var(--canvas);
+}
+
+/* ---------- Sidebar (desktop) / drawer (phones) ---------- */
+.shell-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.shell-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 8px;
+  height: var(--shell-topbar);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.shell-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.shell-brand-link .logo-circle {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.shell-brand-link span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.shell-brand-link strong {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shell-brand-link small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.shell-close {
+  display: none;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* Scrolling middle: only the links move. */
+.shell-nav {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 12px;
+}
+
+.shell-group ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell-group-label {
+  margin: 0 0 8px;
+  padding: 0 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.shell-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--control-radius);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--shell-ease),
+    color 0.25s var(--shell-ease);
+}
+
+.shell-link svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: color 0.25s var(--shell-ease);
+}
+
+.shell-link-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shell-link:hover {
+  background: var(--surface-tint);
+  color: var(--navy);
+}
+
+.shell-link.is-active {
+  background: var(--navy);
+  color: #fff;
+}
+
+.shell-link.is-active svg {
+  color: var(--gold-light);
+}
+
+.shell-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.shell-count {
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--chip-radius);
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+/* Pinned footer — Logout is always visible. */
+.shell-foot {
+  display: grid;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.shell-logout:hover:not(:disabled) {
+  background: #FEF2F2;
+  color: var(--danger);
+}
+
+.shell-logout:hover:not(:disabled) svg {
+  color: var(--danger);
+}
+
+.shell-logout:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.shell-scrim {
+  display: none;
+}
+
+/* ---------- Body + single top bar ---------- */
+.shell-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shell-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--shell-topbar);
+  padding: 0 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.shell-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.shell-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 4px 4px 4px 4px;
+  border-radius: var(--control-radius);
+  transition: background-color 0.25s var(--shell-ease);
+}
+
+.shell-user:hover {
+  background: var(--surface-tint);
+}
+
+.shell-user .avatar {
+  width: 34px;
+  height: 34px;
+}
+
+.shell-role {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  max-width: 110px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--chip-radius);
+  background: var(--surface-tint);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Content container (same on every page) ---------- */
+.shell-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.shell-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.page-enter {
+  animation: pageEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The top bar is the only page header: in-page H2 titles stay for screen readers. */
+.shell-content .view-head > div > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.shell-content .view-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.shell-content .view-head p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.shell-content .view-head:not(:has(p, .btn, .badge, .live-pill, a)) {
+  display: none;
+}
+
+/* ---------- Phone tab bar ---------- */
+.shell-tabbar {
+  display: none;
+}
+
+/* ==========================================================================
+   UNIFIED GEOMETRY & SURFACES (portal only)
+   ========================================================================== */
+.shell :is(
+    .panel,
+    .metric,
+    .exec-kpi,
+    .exec-action,
+    .welcome-card,
+    .fee-card,
+    .engagement-panel,
+    .treasury,
+    .tr-metric,
+    .directory-card,
+    .roster-block,
+    .roster-card,
+    .roster-feature,
+    .roster-acc-item,
+    .post,
+    .published-item,
+    .cc-filter-banner,
+    .giving-privacy,
+    .directory-privacy,
+    .empty-state.panel,
+    .access-denied
+  ) {
+  border-radius: var(--card-radius);
+}
+
+.shell :is(.panel, .metric, .exec-kpi, .exec-action, .welcome-card, .fee-card, .tr-metric, .directory-card, .roster-card, .post, .published-item) {
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.shell .welcome-card {
+  border-left: 4px solid var(--gold);
+}
+
+.shell :is(.btn, .icon-btn, .btn-sm, .welcome-action, .view-toggle, .tr-chip, .tr-pill, .tr-preset, .active-chip, .ss-trigger, .ss-panel),
+.shell :is(input, select, textarea) {
+  border-radius: var(--control-radius);
+}
+
+.shell :is(.badge, .cat-badge, .schedule-chip, .chip, .letter-chip, .role-pill, .date-badge, .live-pill, .tr-type-tag) {
+  border-radius: var(--chip-radius);
+}
+
+/* Dialogs are cards too. */
+.dialog {
+  border-radius: 12px;
+}
+
+.dialog,
+.drawer {
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Compact toolbars wrap instead of scrolling sideways. */
+.shell :is(.list-toolbar, .chip-row, .registry-toolbar, .registry-filters-main, .directory-filter-row, .fee-chips, .letter-index) {
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.shell .chip-row {
+  display: flex;
+  gap: 6px;
+}
+
+.shell .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.shell :is(img, svg, video, canvas, table) {
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   PHONES (< 768px): drawer + single bottom tab bar
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 60;
+    width: 300px;
+    max-width: 82vw;
+    box-shadow: none;
+    visibility: hidden;
+    transform: translate3d(-100%, 0, 0);
+    transition:
+      transform 0.4s var(--shell-ease),
+      visibility 0.4s var(--shell-ease),
+      box-shadow 0.4s var(--shell-ease);
+  }
+
+  .is-drawer-open .shell-sidebar {
+    visibility: visible;
+    transform: none;
+    box-shadow: 24px 0 48px -12px rgba(10, 25, 47, 0.3);
+  }
+
+  .shell-close {
+    display: grid;
+  }
+
+  .shell-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: block;
+    border: none;
+    background: rgba(10, 25, 47, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--shell-ease);
+  }
+
+  .is-drawer-open .shell-scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .shell-topbar {
+    height: auto;
+    min-height: var(--shell-topbar);
+    padding: env(safe-area-inset-top) 16px 0;
+  }
+
+  .shell-title {
+    font-size: 17px;
+  }
+
+  .shell-content {
+    padding: 20px 16px 88px;
+  }
+
+  .shell-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    box-sizing: border-box;
+    height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom));
+    padding: 0 6px env(safe-area-inset-bottom);
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .shell-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    height: var(--shell-tabbar);
+    padding: 0 2px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--text-muted);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.25s var(--shell-ease);
+  }
+
+  .shell-tab-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 30px;
+    border-radius: var(--control-radius);
+    transition: background-color 0.25s var(--shell-ease);
+  }
+
+  .shell-tab.is-active {
+    color: var(--navy);
+  }
+
+  .shell-tab.is-active .shell-tab-icon {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .shell-tab:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -4px;
+  }
+
+  .shell-tab-dot {
+    position: absolute;
+    top: 2px;
+    right: 10px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--danger);
+  }
+
+  .shell-tab-label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 360px) {
+  .shell-role {
+    display: none;
+  }
+
+  .shell-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+
+  .shell-sidebar,
+  .shell-scrim,
+  .shell-link,
+  .shell-tab {
+    transition: none;
+  }
+}
