@@ -2401,16 +2401,22 @@
   background: #F1F6F3;
 }
 
+/* Crimson alert pill: TANGAZO • ANNOUNCEMENT */
 .post-strip-label {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
-  color: var(--green);
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #DC2626;
+  color: #FFFFFF;
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
   text-transform: uppercase;
+  box-shadow: 0 1px 2px rgba(153, 27, 27, 0.25);
 }
 
 .post-strip-label svg {
@@ -2452,5 +2458,379 @@
   .post:not(.post-row) {
     --post-pad-x: 22px;
     --post-pad-y: 20px;
+  }
+}
+
+/* ==========================================================================
+   MY PROFILE — private fields, office box, Security & Password panel
+   ========================================================================== */
+.field-hint {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.profile-office {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid #CFE3D6;
+  border-radius: 9px;
+  background: var(--green-soft);
+}
+
+.profile-office .field {
+  margin-bottom: 0;
+}
+
+.profile-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.profile-check input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--green);
+}
+
+.security-panel {
+  margin-top: 4px;
+}
+
+.security-sw {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.security-form .field {
+  margin-bottom: 12px;
+}
+
+.security-hint {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.security-actions {
+  flex-wrap: wrap;
+}
+
+.shell .password-wrap {
+  position: relative;
+}
+
+.shell .password-wrap input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.shell .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 38px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.shell .password-toggle:hover {
+  background: var(--surface-tint);
+  color: var(--text);
+}
+
+@media (max-width: 767.98px) {
+  .security-actions .btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   BAPTISM STATISTICS (leaders only) — tappable counts filter the registry
+   ========================================================================== */
+.baptism-card {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.baptism-card .panel-head {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 0;
+}
+
+.baptism-sw {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.baptism-bar {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #E8F0EB;
+}
+
+.baptism-bar span {
+  height: 100%;
+  transition: width 0.6s var(--ease);
+}
+
+.baptism-bar .is-baptized {
+  background: var(--green);
+}
+
+.baptism-bar .is-unbaptized {
+  background: var(--amber-light);
+}
+
+.baptism-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.baptism-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #DCE5DF;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.baptism-option:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-alt);
+}
+
+.baptism-option.is-active {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.baptism-option.is-unbaptized.is-active {
+  border-color: var(--amber-light);
+  background: #FFFBEB;
+}
+
+.baptism-option:disabled {
+  cursor: default;
+}
+
+.baptism-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.baptism-option.is-unbaptized .baptism-icon {
+  background: #FFFBEB;
+  color: var(--amber);
+}
+
+.baptism-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.baptism-text strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.baptism-text small {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.baptism-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.baptism-figures strong {
+  color: var(--heading);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.baptism-figures small {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.baptism-unrecorded {
+  justify-self: start;
+  font-size: 13px;
+  text-align: left;
+}
+
+.baptism-unrecorded.is-active {
+  text-decoration-color: currentColor;
+}
+
+.baptism-badge.is-baptized {
+  border-color: var(--success-line);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.baptism-badge.is-unbaptized {
+  border-color: var(--warning-line);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+@media (min-width: 640px) {
+  .baptism-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   OUR LEADERS / VIONGOZI WETU — leader cards by hierarchy
+   ========================================================================== */
+.leaders-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leader-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #DCE5DF;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.leader-card .avatar {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px #CFE3D6;
+}
+
+.leader-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.leader-card h3 {
+  margin: 2px 0 0;
+  color: var(--heading);
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.leader-position {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 9px;
+  overflow: hidden;
+  border: 1px solid #CFE3D6;
+  border-radius: 6px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.leader-position svg {
+  flex-shrink: 0;
+  color: var(--amber);
+}
+
+.leader-role-en {
+  color: var(--amber);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.leader-course {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.leader-contact {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.leader-contact .btn {
+  width: 100%;
+}
+
+.leader-no-contact {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #EDF2EE;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+@media (min-width: 640px) {
+  .leaders-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
   }
 }

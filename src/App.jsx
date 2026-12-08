@@ -19,6 +19,7 @@ const Overview = lazyPage(() => import('./pages/portal/Overview'));
 const MemberAnnouncements = lazyPage(() => import('./pages/portal/MemberAnnouncements'));
 const MyProfile = lazyPage(() => import('./pages/portal/MyProfile'));
 const FlockDirectory = lazyPage(() => import('./pages/portal/FlockDirectory'));
+const OurLeaders = lazyPage(() => import('./pages/portal/OurLeaders'));
 const WorshipRoster = lazyPage(() => import('./pages/portal/WorshipRoster'));
 const WorshipScheduler = lazyPage(() => import('./pages/leader/WorshipScheduler'));
 const MyGiving = lazyPage(() => import('./pages/portal/MyGiving'));
@@ -46,6 +47,7 @@ const App = () => {
                 <Route path="/dashboard" element={<Overview />} />
                 <Route path="/dashboard/announcements" element={<MemberAnnouncements />} />
                 <Route path="/dashboard/directory" element={<FlockDirectory />} />
+                <Route path="/dashboard/leaders" element={<OurLeaders />} />
                 <Route path="/dashboard/roster" element={<WorshipRoster />} />
                 <Route path="/dashboard/giving" element={<MyGiving />} />
                 <Route path="/dashboard/profile" element={<MyProfile />} />

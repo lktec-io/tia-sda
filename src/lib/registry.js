@@ -3,6 +3,7 @@
 import {
   FEE_ANNUAL_TZS,
   FEE_PER_SEMESTER_TZS,
+  baptismLabel,
   canonicalArea,
   feeStatusInfo,
   formatAcademicLevel,
@@ -45,6 +46,32 @@ export function computeLedger(members) {
   const revenue = semesterPaid * FEE_PER_SEMESTER_TZS + fullyPaid * FEE_ANNUAL_TZS;
   const potential = members.length * FEE_ANNUAL_TZS;
   return { total: members.length, fullyPaid, semesterPaid, unpaid, revenue, potential, outstanding: potential - revenue };
+}
+
+/** Baptism filter values: the two statuses plus profiles that never recorded one. */
+export const BAPTISM_FILTERS = ['baptized', 'unbaptized', 'unrecorded'];
+
+/** Baptism bucket of a profile ('unrecorded' for older profiles without the field). */
+export const baptismBucket = (u) =>
+  u.baptismStatus === 'baptized' || u.baptismStatus === 'unbaptized' ? u.baptismStatus : 'unrecorded';
+
+/** Leader-only baptism statistics: counts + whole-number percentages of the registry. */
+export function computeBaptism(members) {
+  const total = members.length;
+  const count = (bucket) => members.filter((u) => baptismBucket(u) === bucket).length;
+  const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
+  const baptized = count('baptized');
+  const unbaptized = count('unbaptized');
+  const unrecorded = total - baptized - unbaptized;
+  return {
+    total,
+    baptized,
+    unbaptized,
+    unrecorded,
+    baptizedPct: pct(baptized),
+    unbaptizedPct: pct(unbaptized),
+    unrecordedPct: pct(unrecorded)
+  };
 }
 
 /**
@@ -98,6 +125,8 @@ export const REGISTRY_CSV_COLUMNS = [
   { header: 'Residential Area', value: (u) => u.area },
   { header: 'House Number / Hostel Block', value: (u) => u.houseNumber },
   { header: 'Ministry Wing', value: (u) => u.ministryWing || 'None' },
+  { header: 'Leadership Position', value: (u) => u.leadershipPosition || '' },
+  { header: 'Baptism Status', value: (u) => baptismLabel(u.baptismStatus) },
   { header: 'Registered On', value: (u) => isoDate(u.createdAt) },
   { header: 'Profile Picture URL', value: (u) => u.profilePictureUrl },
   { header: 'Member ID', value: (u) => u.id }

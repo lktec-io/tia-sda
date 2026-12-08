@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarIcon, ChurchIcon, MegaphoneIcon } from './Icons';
+import { BellIcon, CalendarIcon, ChurchIcon } from './Icons';
 import { categorySwahili, latestUpdateLabel } from '../data/siteContent';
 import { cloudinaryBanner } from '../lib/cloudinary';
 import { formatDate, formatLongDate, toDate } from '../utils/format';
@@ -41,8 +41,8 @@ function PosterCanvas({ imageUrl, category }) {
 }
 
 /**
- * Church announcement card: "TANGAZO LA KANISA • ANNOUNCEMENT" header strip with a
- * megaphone and a Space Mono date stamp, a framed poster, then the post itself.
+ * Church announcement card: "TANGAZO • ANNOUNCEMENT" header strip with a crimson
+ * alert pill (bell icon) and a Space Mono date stamp, a framed poster, then the post itself.
  * Used on the homepage (clickable via `onOpen`) and as the publisher's live preview.
  */
 export default function PublicAnnouncementCard({ announcement, onOpen }) {
@@ -60,10 +60,10 @@ export default function PublicAnnouncementCard({ announcement, onOpen }) {
         .join(' ')}
     >
       <header className="announcement-strip">
-        <span className="announcement-strip-label">
-          <MegaphoneIcon width={15} height={15} />
+        <span className="announcement-strip-label alert-pill">
+          <BellIcon width={13} height={13} aria-hidden="true" />
           <span>
-            <span lang="sw">TANGAZO LA KANISA</span> • ANNOUNCEMENT
+            <span lang="sw">TANGAZO</span> • ANNOUNCEMENT
           </span>
         </span>
         <time

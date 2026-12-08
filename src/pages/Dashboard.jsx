@@ -29,6 +29,7 @@ const MEMBER_NAV = [
   { to: '/dashboard/roster', label: 'Worship Roster', icon: CalendarIcon },
   { to: '/dashboard/giving', label: 'My Giving', icon: WalletIcon },
   { to: '/dashboard/directory', label: 'Flock Directory', icon: UsersIcon },
+  { to: '/dashboard/leaders', label: 'Our Leaders', icon: ShieldIcon },
   { to: '/dashboard/profile', label: 'My Profile', icon: UserIcon }
 ];
 
@@ -46,6 +47,7 @@ const PAGE_TITLES = {
   '/dashboard': 'Overview',
   '/dashboard/announcements': 'Updates',
   '/dashboard/directory': 'Flock Directory',
+  '/dashboard/leaders': 'Our Leaders',
   '/dashboard/roster': 'Worship Roster',
   '/dashboard/giving': 'My Giving',
   '/dashboard/profile': 'My Profile',

@@ -4,11 +4,10 @@ import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import useRegistry from '../../hooks/useRegistry';
 import useOfferings from '../../hooks/useOfferings';
-import usePrintDocument from '../../hooks/usePrintDocument';
+import usePdfDownload from '../../hooks/usePdfDownload';
 import Alert from '../../components/Alert';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import SearchableSelect from '../../components/SearchableSelect';
-import { OfferingReceipt, TreasuryLedgerReport } from '../../components/TreasuryPrint';
 import { CheckIcon, DownloadIcon, FileIcon, SearchIcon, TrashIcon, WalletIcon } from '../../components/Icons';
 import { PAYMENT_METHODS, SDA_OFFERING_TYPES, formatTZS, offeringTypeInfo } from '../../data/constants';
 import {
@@ -45,7 +44,8 @@ export default function TreasuryManager() {
   // Both live queries run only for the treasurer role (the route guard also enforces it).
   const { members, status: membersStatus } = useRegistry({ enabled: isTreasurer });
   const { items: offerings, status, error, loadedAt, retry } = useOfferings({ scope: 'all' });
-  const { printDocument, printPortal, preparing } = usePrintDocument();
+  // Direct .pdf downloads (jsPDF, loaded on demand) — no print dialog.
+  const { download, preparing, error: pdfError } = usePdfDownload();
 
   // ---------- Entry form ----------
   const [memberLabel, setMemberLabel] = useState('');
@@ -172,15 +172,11 @@ export default function TreasuryManager() {
     setLedgerMsg(count ? { type: 'success', text: `Exported ${count} receipt${count === 1 ? '' : 's'} to CSV.` } : { type: '', text: '' });
   };
 
-  const exportPdf = () => {
-    printDocument((onLogo, generatedAt) => (
-      <TreasuryLedgerReport offerings={ledgerItems} scope={scopeLabel} generatedAt={generatedAt} onLogoSettled={onLogo} />
-    ));
-  };
+  const exportPdf = () =>
+    download(async () => (await import('../../lib/pdf')).exportTreasuryLedgerPdf(ledgerItems, scopeLabel));
 
-  const printReceipt = (offering) => {
-    printDocument((onLogo, generatedAt) => <OfferingReceipt offering={offering} generatedAt={generatedAt} onLogoSettled={onLogo} />);
-  };
+  const printReceipt = (offering) =>
+    download(async () => (await import('../../lib/pdf')).exportOfferingReceiptPdf(offering));
 
   const confirmDelete = async () => {
     if (!toDelete) return;
@@ -463,6 +459,7 @@ export default function TreasuryManager() {
         </div>
 
         {ledgerMsg.text && <Alert type={ledgerMsg.type}>{ledgerMsg.text}</Alert>}
+        {pdfError && <Alert type="error">{pdfError}</Alert>}
 
         {status === 'loading' && (
           <div className="panel-loading">
@@ -556,7 +553,6 @@ export default function TreasuryManager() {
         )}
       </section>
 
-      {printPortal}
 
       <ConfirmDialog
         open={Boolean(toDelete)}

@@ -27,6 +27,7 @@ import {
   getCourseName,
   getHouseNumber,
   isLeaderProfile,
+  baptismLabel,
   ministryLabel,
   ASSIGNABLE_ROLES,
   ROLE_LABELS
@@ -245,6 +246,8 @@ export default function MemberDrawer({
             rows={[
               { label: 'Access Level', value: formatRole(member) },
               { label: 'Ministry Wing', value: ministryLabel(member.ministryWing) },
+              { label: 'Leadership Position', value: member.leadershipPosition || '' },
+              { label: 'Baptism Status', value: baptismLabel(member.baptismStatus) },
               { label: 'Membership Fee', value: `${fee.label} (${formatTZS(fee.amount)})` }
             ]}
           />

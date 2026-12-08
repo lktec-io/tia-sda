@@ -127,7 +127,7 @@
 .hero {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   min-height: 460px;
   min-height: min(78svh, 620px);
   overflow: hidden;
@@ -179,34 +179,44 @@
   to { transform: translate3d(-100%, 0, 0); }
 }
 
-/* Green-tinted scrim, darkest at the bottom where the text sits. */
+/* Green-tinted scrim, evenly weighted so the centered text reads on any photo. */
 .hero-overlay {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(5, 46, 22, 0.15) 0%, rgba(5, 46, 22, 0.35) 45%, rgba(5, 46, 22, 0.88) 100%);
+    radial-gradient(ellipse at center, rgba(5, 46, 22, 0.5) 0%, rgba(5, 46, 22, 0.25) 70%),
+    linear-gradient(180deg, rgba(5, 46, 22, 0.35) 0%, rgba(5, 46, 22, 0.55) 55%, rgba(5, 46, 22, 0.85) 100%);
 }
 
-.hero-inner {
+.hero .hero-inner {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
   padding-top: 72px;
-  padding-bottom: 36px;
+  padding-bottom: 40px;
+  text-align: center;
 }
 
 .hero-title {
-  max-width: 14ch;
-  margin-bottom: 10px;
+  max-width: 18ch;
+  margin: 0 auto 12px;
   color: #fff;
-  font-size: clamp(30px, 8.6vw, 56px);
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .hero-sub {
-  margin-bottom: 22px;
-  color: rgba(255, 255, 255, 0.88);
+  max-width: 100%;
+  margin: 0 auto 24px;
+  color: rgba(255, 255, 255, 0.9);
   font-size: 15px;
   font-weight: 500;
   line-height: 1.45;
@@ -215,18 +225,24 @@
 .hero-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
 }
 
 .hero-btn.btn {
-  flex: 1 1 140px;
+  flex: 1 1 auto;
+  min-width: 140px;
   height: 46px;
-  max-width: 220px;
+  max-width: 240px;
+  padding: 0 24px;
+  border-radius: 9px;
   font-weight: 600;
 }
 
 .hero-dots {
   display: flex;
+  justify-content: center;
   gap: 6px;
   margin-top: 26px;
   list-style: none;
@@ -247,22 +263,21 @@
 
 @media (min-width: 768px) {
   .hero {
-    align-items: center;
     min-height: 560px;
   }
 
-  .hero-inner {
+  .hero .hero-inner {
     padding-top: 96px;
     padding-bottom: 96px;
   }
 
   .hero-sub {
     font-size: 17px;
+    white-space: nowrap;
   }
 
   .hero-btn.btn {
     flex: none;
-    padding: 0 24px;
   }
 }
 

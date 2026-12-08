@@ -77,6 +77,29 @@ service cloud.firestore {
         && (value == '' || value.matches('^https://res[.]cloudinary[.]com/.+'));
     }
 
+    // Baptism status (private: users/{uid} only, never the directory).
+    function isBaptismStatus(value) {
+      return value in ['baptized', 'unbaptized'];
+    }
+
+    // Official offices (mirror of LEADERSHIP_POSITIONS in src/data/constants.js).
+    function isLeadershipPosition(value) {
+      return value in [
+        'Mwenyekiti (Chairperson)', 'Makamu Mwenyekiti (Vice Chairperson)',
+        'Katibu Mkuu (General Secretary)', 'Katibu Msaidizi (Assistant Secretary)',
+        'Mhazini (Treasurer)', 'Mhazini Msaidizi (Assistant Treasurer)',
+        'Kiongozi wa Uinjilisti (Evangelism & Stewardship)',
+        'Kiongozi wa Kwaya / Muziki (Choir & Music Director)',
+        'Kiongozi wa Ustawi (Welfare & Dorcas)',
+        'Kiongozi wa Mawasiliano & Media (Media & Technical)',
+        'Mzee wa Kanisa / Mshauri (Church Elder / Patron)'
+      ];
+    }
+
+    function isOfficerRole(role) {
+      return role in ['leader', 'treasurer'];
+    }
+
     // ------------------------------------------------- users: validation
     // location: { residentialArea, houseNumber } — the single-field housing schema.
     // (The retired roomNumber key is removed by My Profile on save.)
@@ -103,7 +126,8 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly([
           'uid', 'fullName', 'email', 'phone', 'role', 'status', 'membershipFeePaid', 'feeStatus',
-          'profilePictureUrl', 'academicDetails', 'location', 'ministryWing', 'createdAt'
+          'profilePictureUrl', 'academicDetails', 'location', 'ministryWing', 'createdAt',
+          'baptismStatus', 'leadershipPosition', 'showLeaderContact'
         ])
         // Semester fee ledger always starts unpaid.
         && (!('feeStatus' in d) || d.feeStatus == 'unpaid')
@@ -121,6 +145,10 @@ service cloud.firestore {
         && (!('profilePictureUrl' in d) || isValidPhotoUrl(d.profilePictureUrl))
         && (!('academicDetails' in d) || isValidAcademic(d.academicDetails))
         && (!('location' in d) || isValidLocation(d.location))
+        && (!('baptismStatus' in d) || isBaptismStatus(d.baptismStatus))
+        // Only verified leader sign-ups choose an office and contact preference.
+        && (!('leadershipPosition' in d) || (d.role == 'leader' && isLeadershipPosition(d.leadershipPosition)))
+        && (!('showLeaderContact' in d) || (d.role == 'leader' && d.showLeaderContact is bool))
         && d.createdAt == request.time;
     }
 
@@ -129,7 +157,8 @@ service cloud.firestore {
     function isValidSelfUpdate() {
       let d = request.resource.data;
       return changedKeys().hasOnly([
-          'phone', 'location', 'profilePictureUrl', 'academicDetails', 'ministryWing', 'updatedAt'
+          'phone', 'location', 'profilePictureUrl', 'academicDetails', 'ministryWing', 'updatedAt',
+          'baptismStatus', 'leadershipPosition', 'showLeaderContact'
         ])
         && isShortString(d.get('phone', ''), 20)
         && (!('location' in changedKeys()) || isValidLocation(d.location))
@@ -137,6 +166,13 @@ service cloud.firestore {
         && (!('academicDetails' in changedKeys()) || isValidAcademic(d.academicDetails))
         && (!('ministryWing' in changedKeys())
               || d.ministryWing in ['None', 'Choir', 'Evangelism', 'Welfare', 'Media'])
+        && (!('baptismStatus' in changedKeys()) || isBaptismStatus(d.baptismStatus))
+        // Only leaders/treasurers carry an office and a contact preference.
+        && (!('leadershipPosition' in changedKeys())
+              || (isOfficerRole(resource.data.role)
+                  && (d.leadershipPosition == '' || isLeadershipPosition(d.leadershipPosition))))
+        && (!('showLeaderContact' in changedKeys())
+              || (isOfficerRole(resource.data.role) && d.showLeaderContact is bool))
         && (!('updatedAt' in changedKeys()) || d.updatedAt == request.time);
     }
 
@@ -144,7 +180,11 @@ service cloud.firestore {
     function isValidLeaderUpdate(uid) {
       let d = request.resource.data;
       return !isSelf(uid)
-        && !changedKeys().hasAny(['uid', 'email', 'createdAt'])
+        // showLeaderContact is the member's own consent: leaders never change it.
+        && !changedKeys().hasAny(['uid', 'email', 'createdAt', 'showLeaderContact'])
+        && (!('baptismStatus' in changedKeys()) || isBaptismStatus(d.baptismStatus))
+        && (!('leadershipPosition' in changedKeys())
+              || d.leadershipPosition == '' || isLeadershipPosition(d.leadershipPosition))
         && d.role in ['reader', 'member', 'associate', 'leader', 'treasurer']
         // Roles: nobody can be promoted to leader here, and leaders' roles are not changeable.
         && (!('role' in changedKeys())
@@ -195,15 +235,18 @@ service cloud.firestore {
 
     // --------------------------------------------- directory: validation
     // Public-to-members "Flock Directory" card. Only non-sensitive keys are allowed —
-    // phone, housing and fee status can never be written here. Name and photo must
-    // mirror the owner's profile (getAfter also sees a profile created in the same batch).
+    // housing, fee and baptism status can never be written here. Name, photo, office
+    // and contact phone must mirror the owner's profile (getAfter also sees a profile
+    // created in the same batch). A phone appears only for a leader/treasurer who
+    // opted in (showLeaderContact), for the members' "Our Leaders" page.
     function isValidDirectoryEntry(uid) {
       let d = request.resource.data;
       let profile = getAfter(profilePath(uid)).data;
       return existsAfter(profilePath(uid))
         && d.keys().hasOnly([
           'uid', 'fullName', 'profilePictureUrl', 'courseCode', 'courseName',
-          'academicLevel', 'ministryWing', 'updatedAt'
+          'academicLevel', 'ministryWing', 'updatedAt',
+          'yearOfStudy', 'leadershipPosition', 'contactPhone'
         ])
         && d.keys().hasAll(['uid', 'fullName', 'updatedAt'])
         && d.uid == uid
@@ -213,6 +256,11 @@ service cloud.firestore {
         && isShortString(d.get('courseName', ''), 120)
         && d.get('academicLevel', '') in ['', 'certificate', 'diploma', 'degree']
         && isShortString(d.get('ministryWing', ''), 40)
+        && isShortString(d.get('yearOfStudy', ''), 10)
+        && d.get('leadershipPosition', '') == (isOfficerRole(profile.role)
+              ? profile.get('leadershipPosition', '') : '')
+        && d.get('contactPhone', '') == ((isOfficerRole(profile.role) && profile.get('showLeaderContact', false) == true)
+              ? profile.get('phone', '') : '')
         && d.updatedAt == request.time;
     }
 
@@ -238,7 +286,89 @@ service cloud.firestore {
 
     function isSabbathId(id) {
       let parts = id.split('-');
-      return id.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])
+      return id.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        // timestamp.dayOfWeek(): 1 = Monday ... 6 = Saturday, 7 = Sunday.
+        && timestamp.date(int(parts[0]), int(parts[1]), int(parts[2])).dayOfWeek() == 6;
+    }
+
+    function isValidWorshipSchedule(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'sabatoDate', 'midweek', 'sabbathSchool', 'divineService',
+          'createdBy', 'createdByName', 'createdAt', 'updatedBy', 'updatedAt'
+        ])
+        && d.keys().hasAll(['sabatoDate', 'midweek', 'sabbathSchool', 'divineService', 'createdBy', 'createdAt'])
+        && d.sabatoDate == id
+        && isSabbathId(id)
+        && d.midweek is map
+        && d.midweek.keys().hasOnly(['wednesdayPrayer', 'fridayVespers'])
+        && isDuty(d.midweek, 'wednesdayPrayer') && isDuty(d.midweek, 'fridayVespers')
+        && d.sabbathSchool is map
+        && d.sabbathSchool.keys().hasOnly(['chair', 'memoryVerse', 'missionStory', 'lessonStudy'])
+        && isDuty(d.sabbathSchool, 'chair') && isDuty(d.sabbathSchool, 'memoryVerse')
+        && isDuty(d.sabbathSchool, 'missionStory') && isDuty(d.sabbathSchool, 'lessonStudy')
+        && d.divineService is map
+        && d.divineService.keys().hasOnly(['chair', 'mainScripture', 'preacher', 'offering'])
+        && isDuty(d.divineService, 'chair') && isDuty(d.divineService, 'mainScripture')
+        && isDuty(d.divineService, 'preacher') && isDuty(d.divineService, 'offering')
+        && isShortString(d.get('createdByName', ''), 120);
+    }
+
+    // ----------------------------------------------- treasury: validation
+    // offerings/{receiptNo}: one immutable receipt per document (mirror of src/lib/treasury.js
+    // and SDA_OFFERING_TYPES / PAYMENT_METHODS in src/data/constants.js).
+    function receiptCounterPath(receiptNo) {
+      return /databases/$(database)/documents/counters/$('offerings-' + receiptNo.split('-')[1]);
+    }
+
+    function isValidOffering(receiptNo) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'receiptNo', 'memberId', 'memberName', 'offeringType', 'offeringLabel', 'amount',
+          'paymentMethod', 'givingDate', 'note', 'recordedBy', 'recordedByName', 'createdAt'
+        ])
+        && d.keys().hasAll([
+          'receiptNo', 'memberId', 'memberName', 'offeringType', 'amount',
+          'paymentMethod', 'givingDate', 'recordedBy', 'createdAt'
+        ])
+        && d.receiptNo == receiptNo
+        && receiptNo.matches('^TIA-[0-9]{4}-[0-9]{4,6}$')
+        && d.memberId is string
+        && exists(profilePath(d.memberId))
+        && isShortString(d.memberName, 120) && d.memberName.size() > 0
+        && d.offeringType in [
+              'tithe', 'regular_offering', 'sabbath_school', 'camp_meeting',
+              'thanksgiving', 'building', 'evangelism_welfare', 'tucasa_ministry'
+            ]
+        && isShortString(d.get('offeringLabel', ''), 120)
+        && d.amount is int && d.amount > 0 && d.amount <= 100000000
+        && d.paymentMethod in [
+              'Cash (Fedha Taslimu)', 'M-Pesa', 'Mixx by Yas (Tigo Pesa)', 'Airtel Money', 'Bank Transfer'
+            ]
+        && d.givingDate is string
+        && d.givingDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        // The receipt year is the giving year.
+        && receiptNo.split('-')[1] == d.givingDate.split('-')[0]
+        && isShortString(d.get('note', ''), 80)
+        && d.recordedBy == request.auth.uid
+        && isShortString(d.get('recordedByName', ''), 120)
+        && d.createdAt == request.time
+        // Issued in the same transaction that advanced the year's receipt counter to this number.
+        && existsAfter(receiptCounterPath(receiptNo))
+        && getAfter(receiptCounterPath(receiptNo)).data.last == int(receiptNo.split('-')[2]);
+    }
+
+    function isValidCounter(counterId) {
+      let d = request.resource.data;
+      return counterId.matches('^offerings-[0-9]{4}$')
+        && d.keys().hasOnly(['year', 'last'])
+        && d.year is int
+        && counterId == 'offerings-' + string(d.year)
+        && d.last is int;
+    }
+
+    // ================================================================ users
+    match /users/{uid} {
       // The treasurer reads the registry to attribute offerings to members.
       allow get: if isSelf(uid) || isLeader() || isTreasurer();
       allow list: if isLeader() || isTreasurer();
@@ -289,10 +419,7 @@ service cloud.firestore {
     match /users/{uid}/engagement/{monthId} {
       allow read: if isSelf(uid) || isLeader();
       allow create, update: if isLeader()
-                            && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])
-  }
-}
-)
+                            && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
                             && isValidEngagement(monthId);
       allow delete: if isLeader();
     }
@@ -337,324 +464,6 @@ service cloud.firestore {
                     && request.resource.data.year == resource.data.year
                     && request.resource.data.last == resource.data.last + 1;
       allow delete: if false;
-    }
-
-    // Everything else is closed by default.
-  }
-}
-)
-        // timestamp.dayOfWeek(): 1 = Monday ... 6 = Saturday, 7 = Sunday.
-        && timestamp.date(int(parts[0]), int(parts[1]), int(parts[2])).dayOfWeek() == 6;
-    }
-
-    function isValidWorshipSchedule(id) {
-      let d = request.resource.data;
-      return d.keys().hasOnly([
-          'sabatoDate', 'midweek', 'sabbathSchool', 'divineService',
-          'createdBy', 'createdByName', 'createdAt', 'updatedBy', 'updatedAt'
-        ])
-        && d.keys().hasAll(['sabatoDate', 'midweek', 'sabbathSchool', 'divineService', 'createdBy', 'createdAt'])
-        && d.sabatoDate == id
-        && isSabbathId(id)
-        && d.midweek is map
-        && d.midweek.keys().hasOnly(['wednesdayPrayer', 'fridayVespers'])
-        && isDuty(d.midweek, 'wednesdayPrayer') && isDuty(d.midweek, 'fridayVespers')
-        && d.sabbathSchool is map
-        && d.sabbathSchool.keys().hasOnly(['chair', 'memoryVerse', 'missionStory', 'lessonStudy'])
-        && isDuty(d.sabbathSchool, 'chair') && isDuty(d.sabbathSchool, 'memoryVerse')
-        && isDuty(d.sabbathSchool, 'missionStory') && isDuty(d.sabbathSchool, 'lessonStudy')
-        && d.divineService is map
-        && d.divineService.keys().hasOnly(['chair', 'mainScripture', 'preacher', 'offering'])
-        && isDuty(d.divineService, 'chair') && isDuty(d.divineService, 'mainScripture')
-        && isDuty(d.divineService, 'preacher') && isDuty(d.divineService, 'offering')
-        && isShortString(d.get('createdByName', ''), 120);
-    }
-
-    // ----------------------------------------------- treasury: validation
-    // offerings/{receiptNo}: one immutable receipt per document (mirror of src/lib/treasury.js
-    // and SDA_OFFERING_TYPES / PAYMENT_METHODS in src/data/constants.js).
-    function receiptCounterPath(receiptNo) {
-      return /databases/$(database)/documents/counters/$('offerings-' + receiptNo.split('-')[1]);
-    }
-
-    function isValidOffering(receiptNo) {
-      let d = request.resource.data;
-      return d.keys().hasOnly([
-          'receiptNo', 'memberId', 'memberName', 'offeringType', 'offeringLabel', 'amount',
-          'paymentMethod', 'givingDate', 'note', 'recordedBy', 'recordedByName', 'createdAt'
-        ])
-        && d.keys().hasAll([
-          'receiptNo', 'memberId', 'memberName', 'offeringType', 'amount',
-          'paymentMethod', 'givingDate', 'recordedBy', 'createdAt'
-        ])
-        && d.receiptNo == receiptNo
-        && receiptNo.matches('^TIA-[0-9]{4}-[0-9]{4,6}
-      allow get: if isSelf(uid) || isLeader();
-      allow list: if isLeader();
-
-      allow create: if isSelf(uid) && isValidRegistration(uid);
-
-      allow update: if (isSelf(uid) && isValidSelfUpdate())
-                    || (isLeader() && isValidLeaderUpdate(uid));
-
-      // Leaders may remove members from the registry — never themselves or another leader.
-      allow delete: if isLeader()
-                    && !isSelf(uid)
-                    && resource.data.role != 'leader';
-    }
-
-    // ======================================================== announcements
-    match /announcements/{announcementId} {
-      allow read: if 'reader' in resource.data.visibleTo
-                  || isLeader()
-                  || (hasProfile() && myProfile().role in resource.data.visibleTo);
-
-      allow create: if isLeader()
-                    && isValidAnnouncement()
-                    && request.resource.data.authorId == request.auth.uid
-                    && request.resource.data.publishedAt == request.time;
-
-      // Edit Mode: original author/date are preserved; edits are stamped with the editor.
-      allow update: if isLeader()
-                    && isValidAnnouncement()
-                    && !changedKeys().hasAny(['authorId', 'authorName', 'publishedAt'])
-                    && (!('updatedBy' in changedKeys()) || request.resource.data.updatedBy == request.auth.uid)
-                    && (!('updatedAt' in changedKeys()) || request.resource.data.updatedAt == request.time);
-
-      allow delete: if isLeader();
-    }
-
-    // ==================================================== flock directory
-    match /directory/{uid} {
-      // Any registered profile may browse; entries hold no sensitive fields.
-      allow read: if hasProfile();
-      allow create, update: if (isSelf(uid) || isLeader()) && isValidDirectoryEntry(uid);
-      allow delete: if isSelf(uid) || isLeader();
-    }
-
-    // ================================================ engagement analytics
-    match /users/{uid}/engagement/{monthId} {
-      allow read: if isSelf(uid) || isLeader();
-      allow create, update: if isLeader()
-                            && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])
-  }
-}
-)
-                            && isValidEngagement(monthId);
-      allow delete: if isLeader();
-    }
-
-    // Everything else is closed by default.
-  }
-}
-)
-        && d.memberId is string
-        && exists(profilePath(d.memberId))
-        && isShortString(d.memberName, 120) && d.memberName.size() > 0
-        && d.offeringType in [
-              'tithe', 'regular_offering', 'sabbath_school', 'camp_meeting',
-              'thanksgiving', 'building', 'evangelism_welfare', 'tucasa_ministry'
-            ]
-        && isShortString(d.get('offeringLabel', ''), 120)
-        && d.amount is int && d.amount > 0 && d.amount <= 100000000
-        && d.paymentMethod in [
-              'Cash (Fedha Taslimu)', 'M-Pesa', 'Mixx by Yas (Tigo Pesa)', 'Airtel Money', 'Bank Transfer'
-            ]
-        && d.givingDate is string
-        && d.givingDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])
-      allow get: if isSelf(uid) || isLeader();
-      allow list: if isLeader();
-
-      allow create: if isSelf(uid) && isValidRegistration(uid);
-
-      allow update: if (isSelf(uid) && isValidSelfUpdate())
-                    || (isLeader() && isValidLeaderUpdate(uid));
-
-      // Leaders may remove members from the registry — never themselves or another leader.
-      allow delete: if isLeader()
-                    && !isSelf(uid)
-                    && resource.data.role != 'leader';
-    }
-
-    // ======================================================== announcements
-    match /announcements/{announcementId} {
-      allow read: if 'reader' in resource.data.visibleTo
-                  || isLeader()
-                  || (hasProfile() && myProfile().role in resource.data.visibleTo);
-
-      allow create: if isLeader()
-                    && isValidAnnouncement()
-                    && request.resource.data.authorId == request.auth.uid
-                    && request.resource.data.publishedAt == request.time;
-
-      // Edit Mode: original author/date are preserved; edits are stamped with the editor.
-      allow update: if isLeader()
-                    && isValidAnnouncement()
-                    && !changedKeys().hasAny(['authorId', 'authorName', 'publishedAt'])
-                    && (!('updatedBy' in changedKeys()) || request.resource.data.updatedBy == request.auth.uid)
-                    && (!('updatedAt' in changedKeys()) || request.resource.data.updatedAt == request.time);
-
-      allow delete: if isLeader();
-    }
-
-    // ==================================================== flock directory
-    match /directory/{uid} {
-      // Any registered profile may browse; entries hold no sensitive fields.
-      allow read: if hasProfile();
-      allow create, update: if (isSelf(uid) || isLeader()) && isValidDirectoryEntry(uid);
-      allow delete: if isSelf(uid) || isLeader();
-    }
-
-    // ================================================ engagement analytics
-    match /users/{uid}/engagement/{monthId} {
-      allow read: if isSelf(uid) || isLeader();
-      allow create, update: if isLeader()
-                            && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])
-  }
-}
-)
-                            && isValidEngagement(monthId);
-      allow delete: if isLeader();
-    }
-
-    // Everything else is closed by default.
-  }
-}
-)
-        // The receipt year is the giving year.
-        && receiptNo.split('-')[1] == d.givingDate.split('-')[0]
-        && isShortString(d.get('note', ''), 80)
-        && d.recordedBy == request.auth.uid
-        && isShortString(d.get('recordedByName', ''), 120)
-        && d.createdAt == request.time
-        // Issued in the same transaction that advanced the year's receipt counter to this number.
-        && existsAfter(receiptCounterPath(receiptNo))
-        && getAfter(receiptCounterPath(receiptNo)).data.last == int(receiptNo.split('-')[2]);
-    }
-
-    function isValidCounter(counterId) {
-      let d = request.resource.data;
-      return counterId.matches('^offerings-[0-9]{4}
-      allow get: if isSelf(uid) || isLeader();
-      allow list: if isLeader();
-
-      allow create: if isSelf(uid) && isValidRegistration(uid);
-
-      allow update: if (isSelf(uid) && isValidSelfUpdate())
-                    || (isLeader() && isValidLeaderUpdate(uid));
-
-      // Leaders may remove members from the registry — never themselves or another leader.
-      allow delete: if isLeader()
-                    && !isSelf(uid)
-                    && resource.data.role != 'leader';
-    }
-
-    // ======================================================== announcements
-    match /announcements/{announcementId} {
-      allow read: if 'reader' in resource.data.visibleTo
-                  || isLeader()
-                  || (hasProfile() && myProfile().role in resource.data.visibleTo);
-
-      allow create: if isLeader()
-                    && isValidAnnouncement()
-                    && request.resource.data.authorId == request.auth.uid
-                    && request.resource.data.publishedAt == request.time;
-
-      // Edit Mode: original author/date are preserved; edits are stamped with the editor.
-      allow update: if isLeader()
-                    && isValidAnnouncement()
-                    && !changedKeys().hasAny(['authorId', 'authorName', 'publishedAt'])
-                    && (!('updatedBy' in changedKeys()) || request.resource.data.updatedBy == request.auth.uid)
-                    && (!('updatedAt' in changedKeys()) || request.resource.data.updatedAt == request.time);
-
-      allow delete: if isLeader();
-    }
-
-    // ==================================================== flock directory
-    match /directory/{uid} {
-      // Any registered profile may browse; entries hold no sensitive fields.
-      allow read: if hasProfile();
-      allow create, update: if (isSelf(uid) || isLeader()) && isValidDirectoryEntry(uid);
-      allow delete: if isSelf(uid) || isLeader();
-    }
-
-    // ================================================ engagement analytics
-    match /users/{uid}/engagement/{monthId} {
-      allow read: if isSelf(uid) || isLeader();
-      allow create, update: if isLeader()
-                            && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])
-  }
-}
-)
-                            && isValidEngagement(monthId);
-      allow delete: if isLeader();
-    }
-
-    // Everything else is closed by default.
-  }
-}
-)
-        && d.keys().hasOnly(['year', 'last'])
-        && d.year is int
-        && counterId == 'offerings-' + string(d.year)
-        && d.last is int;
-    }
-
-    // ================================================================ users
-    match /users/{uid} {
-      allow get: if isSelf(uid) || isLeader();
-      allow list: if isLeader();
-
-      allow create: if isSelf(uid) && isValidRegistration(uid);
-
-      allow update: if (isSelf(uid) && isValidSelfUpdate())
-                    || (isLeader() && isValidLeaderUpdate(uid));
-
-      // Leaders may remove members from the registry — never themselves or another leader.
-      allow delete: if isLeader()
-                    && !isSelf(uid)
-                    && resource.data.role != 'leader';
-    }
-
-    // ======================================================== announcements
-    match /announcements/{announcementId} {
-      allow read: if 'reader' in resource.data.visibleTo
-                  || isLeader()
-                  || (hasProfile() && myProfile().role in resource.data.visibleTo);
-
-      allow create: if isLeader()
-                    && isValidAnnouncement()
-                    && request.resource.data.authorId == request.auth.uid
-                    && request.resource.data.publishedAt == request.time;
-
-      // Edit Mode: original author/date are preserved; edits are stamped with the editor.
-      allow update: if isLeader()
-                    && isValidAnnouncement()
-                    && !changedKeys().hasAny(['authorId', 'authorName', 'publishedAt'])
-                    && (!('updatedBy' in changedKeys()) || request.resource.data.updatedBy == request.auth.uid)
-                    && (!('updatedAt' in changedKeys()) || request.resource.data.updatedAt == request.time);
-
-      allow delete: if isLeader();
-    }
-
-    // ==================================================== flock directory
-    match /directory/{uid} {
-      // Any registered profile may browse; entries hold no sensitive fields.
-      allow read: if hasProfile();
-      allow create, update: if (isSelf(uid) || isLeader()) && isValidDirectoryEntry(uid);
-      allow delete: if isSelf(uid) || isLeader();
-    }
-
-    // ================================================ engagement analytics
-    match /users/{uid}/engagement/{monthId} {
-      allow read: if isSelf(uid) || isLeader();
-      allow create, update: if isLeader()
-                            && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])
-  }
-}
-)
-                            && isValidEngagement(monthId);
-      allow delete: if isLeader();
     }
 
     // Everything else is closed by default.

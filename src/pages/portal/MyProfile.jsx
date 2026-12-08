@@ -3,12 +3,15 @@ import { deleteField, doc, serverTimestamp, writeBatch } from 'firebase/firestor
 import { db } from '../../firebase';
 import { useAuth } from '../../context/AuthContext';
 import Alert from '../../components/Alert';
+import PasswordSettings from '../../components/PasswordSettings';
 import ProfilePhotoEditor from '../../components/ProfilePhotoEditor';
 import SearchableSelect from '../../components/SearchableSelect';
 import { LockIcon, UserIcon } from '../../components/Icons';
 import {
   ACADEMIC_LEVELS,
+  BAPTISM_STATUSES,
   HOUSE_NUMBER_MAX,
+  LEADERSHIP_POSITIONS,
   MINISTRY_WINGS,
   RESIDENTIAL_AREAS,
   YEAR_OPTIONS,
@@ -19,7 +22,8 @@ import {
   getAcademicLevel,
   getCourseCode,
   getFeeStatus,
-  getHouseNumber
+  getHouseNumber,
+  isOfficerRole
 } from '../../data/constants';
 import { DIRECTORY_COLLECTION, directoryEntryFrom } from '../../lib/directory';
 import { formatLongDate } from '../../utils/format';
@@ -49,7 +53,12 @@ const fromProfile = (profile) => ({
   // Older free-text areas (e.g. "Mafiati") are shown as their official name.
   residentialArea: canonicalArea(profile?.location?.residentialArea || ''),
   // Older profiles kept this in roomNumber; it is moved into houseNumber on save.
-  houseNumber: getHouseNumber(profile?.location)
+  houseNumber: getHouseNumber(profile?.location),
+  // Private (users/{uid} only).
+  baptismStatus: BAPTISM_STATUSES.some((s) => s.value === profile?.baptismStatus) ? profile.baptismStatus : '',
+  // Leaders & treasurer only.
+  leadershipPosition: LEADERSHIP_POSITIONS.includes(profile?.leadershipPosition) ? profile.leadershipPosition : '',
+  showLeaderContact: profile?.showLeaderContact === true
 });
 
 const sameForm = (a, b) => Object.keys(a).every((key) => String(a[key]).trim() === String(b[key]).trim());
@@ -67,6 +76,7 @@ export default function MyProfile() {
   const isDirty = !sameForm(form, saved);
   const levelCourses = coursesForLevel(form.academicLevel);
   const selectedCourse = levelCourses.find((c) => c.code === form.courseCode);
+  const isOfficer = isOfficerRole(userProfile?.role);
 
   const update = (name, value) => {
     setForm((prev) => ({
@@ -77,7 +87,8 @@ export default function MyProfile() {
     }));
     if (message.text) setMessage({ type: '', text: '' });
   };
-  const handleChange = (e) => update(e.target.name, e.target.value);
+  const handleChange = (e) =>
+    update(e.target.name, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
 
   const handleDiscard = () => {
     setForm(fromProfile(userProfile));
@@ -105,6 +116,10 @@ export default function MyProfile() {
       setMessage({ type: 'error', text: 'Your Mbeya residential area is required for welfare tracing.' });
       return;
     }
+    if (!form.baptismStatus) {
+      setMessage({ type: 'error', text: 'Please select your baptism status (Hali ya Ubatizo).' });
+      return;
+    }
 
     const academicDetails = {
       level: form.academicLevel,
@@ -129,6 +144,10 @@ export default function MyProfile() {
         'location.houseNumber': houseNumber,
         // Single-field schema: retire the old roomNumber key.
         ...(hasLegacyRoom ? { 'location.roomNumber': deleteField() } : {}),
+        baptismStatus: form.baptismStatus,
+        ...(isOfficer
+          ? { leadershipPosition: form.leadershipPosition, showLeaderContact: form.showLeaderContact === true }
+          : {}),
         updatedAt: serverTimestamp()
       });
       batch.set(doc(db, DIRECTORY_COLLECTION, currentUser.uid), {
@@ -136,8 +155,12 @@ export default function MyProfile() {
           ...userProfile,
           uid: currentUser.uid,
           profilePictureUrl: form.profilePictureUrl,
+          phone,
           academicDetails,
-          ministryWing: form.ministryWing
+          ministryWing: form.ministryWing,
+          ...(isOfficer
+            ? { leadershipPosition: form.leadershipPosition, showLeaderContact: form.showLeaderContact === true }
+            : {})
         }),
         updatedAt: serverTimestamp()
       });
@@ -272,6 +295,41 @@ export default function MyProfile() {
               </select>
             </div>
 
+            <div className="field">
+              <label htmlFor="profile-baptism">Baptism Status / Hali ya Ubatizo</label>
+              <select id="profile-baptism" name="baptismStatus" value={form.baptismStatus} onChange={handleChange} required>
+                <option value="" disabled>Select your baptism status</option>
+                {BAPTISM_STATUSES.map((status) => (
+                  <option key={status.value} value={status.value}>{status.label}</option>
+                ))}
+              </select>
+              <small className="field-hint">Private: visible only to you and the church leaders.</small>
+            </div>
+
+            {isOfficer && (
+              <div className="profile-office">
+                <div className="field">
+                  <label htmlFor="profile-position">Leadership Position / Nafasi ya Uongozi</label>
+                  <select id="profile-position" name="leadershipPosition" value={form.leadershipPosition} onChange={handleChange}>
+                    <option value="">Not set</option>
+                    {LEADERSHIP_POSITIONS.map((position) => (
+                      <option key={position} value={position}>{position}</option>
+                    ))}
+                  </select>
+                </div>
+                <label className="profile-check" htmlFor="profile-contact">
+                  <input
+                    id="profile-contact"
+                    type="checkbox"
+                    name="showLeaderContact"
+                    checked={form.showLeaderContact}
+                    onChange={handleChange}
+                  />
+                  <span>Show my phone number to members on the “Our Leaders” page</span>
+                </label>
+              </div>
+            )}
+
             <div className="profile-grid-2">
               <div className="field">
                 <span className="field-label">Mbeya Residential Area</span>
@@ -313,6 +371,8 @@ export default function MyProfile() {
           </div>
         </section>
       </form>
+
+      <PasswordSettings />
     </div>
   );
 }

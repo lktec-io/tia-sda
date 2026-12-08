@@ -6,6 +6,7 @@ import useRegistryPrint from '../../hooks/useRegistryPrint';
 import useRoleAnnouncements from '../../hooks/useRoleAnnouncements';
 import Alert from '../../components/Alert';
 import WelcomeCard from '../../components/WelcomeCard';
+import BaptismStats from '../../components/BaptismStats';
 import DonutChart from '../../components/charts/DonutChart';
 import GrowthChart from '../../components/charts/GrowthChart';
 import {
@@ -18,7 +19,7 @@ import {
   WalletIcon
 } from '../../components/Icons';
 import { FEE_STATUSES, formatTZS } from '../../data/constants';
-import { computeLedger, exportRegistryCsv, getRegistryError, membershipGrowth } from '../../lib/registry';
+import { computeBaptism, computeLedger, exportRegistryCsv, getRegistryError, membershipGrowth } from '../../lib/registry';
 import { formatDate } from '../../utils/format';
 
 /**
@@ -31,7 +32,7 @@ export default function ExecutiveOverview() {
   const { userProfile, isLeader } = useAuth();
   const { members, status, error, retry, loadedAt } = useRegistry();
   const { announcements, recentCount, status: feedStatus } = useRoleAnnouncements();
-  const { exportPdf, printPortal, preparing } = useRegistryPrint();
+  const { exportPdf, preparing, error: pdfError } = useRegistryPrint();
   const [notice, setNotice] = useState({ type: '', text: '' });
   const navigate = useNavigate();
   // Charts are interactive: a slice / month opens the Command Center registry pre-filtered.
@@ -40,6 +41,9 @@ export default function ExecutiveOverview() {
 
   const ledger = useMemo(() => computeLedger(members), [members]);
   const growth = useMemo(() => membershipGrowth(members, loadedAt, 6), [members, loadedAt]);
+  const baptism = useMemo(() => computeBaptism(members), [members]);
+  // Baptism counts open the Command Center registry pre-filtered (leaders only).
+  const openBaptism = (value) => value && navigate(`/leader?baptism=${encodeURIComponent(value)}#cc-registry`);
   const ready = status === 'ready';
   const show = (value) => (ready ? value : '—');
   const collectionRate = ledger.potential > 0 ? Math.round((ledger.revenue / ledger.potential) * 100) : 0;
@@ -94,6 +98,7 @@ export default function ExecutiveOverview() {
         </Alert>
       )}
       {notice.text && <Alert type={notice.type}>{notice.text}</Alert>}
+      {pdfError && <Alert type="error">{pdfError}</Alert>}
 
       {/* ---------- Quiet KPI strip ---------- */}
       <section className="exec-kpis" aria-label="Key figures">
@@ -150,6 +155,8 @@ export default function ExecutiveOverview() {
           )}
         </article>
       </section>
+
+      {isLeader && <BaptismStats stats={baptism} ready={ready} onSelect={openBaptism} />}
 
       {/* ---------- Quick actions ---------- */}
       <section className="exec-actions" aria-label="Quick actions">
@@ -225,7 +232,6 @@ export default function ExecutiveOverview() {
         )}
       </section>
 
-      {printPortal}
     </div>
   );
 }

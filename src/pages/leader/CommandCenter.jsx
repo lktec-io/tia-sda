@@ -9,6 +9,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import MemberAvatar from '../../components/MemberAvatar';
 import MemberDrawer from '../../components/MemberDrawer';
 import FeeSegment from '../../components/FeeSegment';
+import BaptismStats from '../../components/BaptismStats';
 import DonutChart from '../../components/charts/DonutChart';
 import GrowthChart from '../../components/charts/GrowthChart';
 import PublishedAnnouncements from './PublishedAnnouncements';
@@ -30,6 +31,7 @@ import {
   FEE_ANNUAL_TZS,
   FEE_PER_SEMESTER_TZS,
   FEE_STATUSES,
+  baptismLabel,
   coursesForLevel,
   feeStatusInfo,
   formatAcademicLevel,
@@ -40,12 +42,26 @@ import {
 } from '../../data/constants';
 import useRegistry from '../../hooks/useRegistry';
 import useRegistryPrint from '../../hooks/useRegistryPrint';
-import { computeLedger, exportRegistryCsv, getRegistryError, membershipGrowth, monthBounds } from '../../lib/registry';
+import {
+  BAPTISM_FILTERS,
+  baptismBucket,
+  computeBaptism,
+  computeLedger,
+  exportRegistryCsv,
+  getRegistryError,
+  membershipGrowth,
+  monthBounds
+} from '../../lib/registry';
 import { formatDate, toMillis } from '../../utils/format';
 import '../../styles/leader.css';
 
 const getDbError = getRegistryError;
 const FEE_VALUES = FEE_STATUSES.map((s) => s.value);
+const BAPTISM_FILTER_LABELS = {
+  baptized: 'Waliobatizwa (Baptized)',
+  unbaptized: 'Hawajabatizwa (Not yet baptized)',
+  unrecorded: 'Baptism not recorded'
+};
 
 function MetricCard({ icon, label, value, hint, tone }) {
   return (
@@ -152,7 +168,7 @@ export default function CommandCenter() {
   const [searchParams] = useSearchParams();
   // Live, enriched registry shared with the Executive Overview (see hooks/useRegistry).
   const { members: registry, status, error: loadError, retry: retryRegistry, loadedAt } = useRegistry();
-  const { exportPdf, printPortal, preparing: preparingPdf } = useRegistryPrint();
+  const { exportPdf, preparing: preparingPdf, error: pdfError } = useRegistryPrint();
   const registryRef = useRef(null);
 
   const [search, setSearch] = useState('');
@@ -165,6 +181,10 @@ export default function CommandCenter() {
     const bounds = monthBounds(id);
     return bounds ? { id, ...bounds } : null;
   });
+  // Leader-only baptism filter (also from ?baptism= deep links on the Executive Overview).
+  const [baptismFilter, setBaptismFilter] = useState(() =>
+    BAPTISM_FILTERS.includes(searchParams.get('baptism')) ? searchParams.get('baptism') : 'all'
+  );
   const [levelFilter, setLevelFilter] = useState('all');
   const [courseFilter, setCourseFilter] = useState('all');
   const [yearFilter, setYearFilter] = useState('all');
@@ -183,6 +203,7 @@ export default function CommandCenter() {
   // Live treasury ledger + growth series from the whole registry.
   const ledger = useMemo(() => computeLedger(registry), [registry]);
   const growth = useMemo(() => membershipGrowth(registry, loadedAt, 6), [registry, loadedAt]);
+  const baptism = useMemo(() => computeBaptism(registry), [registry]);
 
   const feeSegments = FEE_STATUSES.map((s) => ({
     key: s.value,
@@ -230,6 +251,7 @@ export default function CommandCenter() {
     const term = search.trim().toLowerCase();
     return registry
       .filter((u) => feeFilter === 'all' || u.feeStatus === feeFilter)
+      .filter((u) => baptismFilter === 'all' || baptismBucket(u) === baptismFilter)
       .filter((u) => {
         if (!joinedFilter) return true;
         const joined = toMillis(u.createdAt);
@@ -246,15 +268,16 @@ export default function CommandCenter() {
           .some((value) => String(value).toLowerCase().includes(term));
       })
       .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
-  }, [registry, search, feeFilter, joinedFilter, levelFilter, courseFilter, yearFilter, areaFilter]);
+  }, [registry, search, feeFilter, baptismFilter, joinedFilter, levelFilter, courseFilter, yearFilter, areaFilter]);
 
   const drawerMember = drawerId ? registry.find((u) => u.id === drawerId) || null : null;
-  const advancedCount = [levelFilter, courseFilter, yearFilter, areaFilter].filter((v) => v !== 'all').length;
+  const advancedCount = [levelFilter, courseFilter, yearFilter, areaFilter, baptismFilter].filter((v) => v !== 'all').length;
   const filtersActive = Boolean(search || feeFilter !== 'all' || joinedFilter || advancedCount);
 
   const clearFilters = () => {
     setSearch('');
     setFeeFilter('all');
+    setBaptismFilter('all');
     setJoinedFilter(null);
     setLevelFilter('all');
     setCourseFilter('all');
@@ -267,6 +290,11 @@ export default function CommandCenter() {
   const applyGrowthMonth = (point) =>
     setJoinedFilter(point ? { id: point.id, start: point.start, next: point.next, label: monthBounds(point.id)?.label || point.label } : null);
   const jumpToRegistry = () => registryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Baptism card → registry: filter, then bring the table into view.
+  const applyBaptism = (value) => {
+    setBaptismFilter(value || 'all');
+    if (value) window.setTimeout(jumpToRegistry, 50);
+  };
 
   const closeDrawer = useCallback(() => setDrawerId(null), []);
   const cancelDelete = useCallback(() => setMemberToDelete(null), []);
@@ -360,6 +388,7 @@ export default function CommandCenter() {
 
   const activeChips = [
     feeFilter !== 'all' && { key: 'fee', label: `Fee: ${feeStatusInfo(feeFilter).label}`, clear: () => setFeeFilter('all') },
+    baptismFilter !== 'all' && { key: 'baptism', label: BAPTISM_FILTER_LABELS[baptismFilter], clear: () => setBaptismFilter('all') },
     joinedFilter && { key: 'joined', label: `Joined: ${joinedFilter.label}`, clear: () => setJoinedFilter(null) },
     search.trim() && { key: 'search', label: `“${search.trim()}”`, clear: () => setSearch('') }
   ].filter(Boolean);
@@ -419,6 +448,13 @@ export default function CommandCenter() {
             hint="Registered under TUCASA Choir"
           />
         </div>
+
+        <BaptismStats
+          stats={baptism}
+          ready={ready}
+          active={baptismFilter === 'all' ? null : baptismFilter}
+          onSelect={applyBaptism}
+        />
       </MacroSection>
 
       {/* ---------- 02 Interactive analytics ---------- */}
@@ -579,6 +615,16 @@ export default function CommandCenter() {
               </label>
 
               <label className="filter">
+                <span className="filter-label">Baptism Status</span>
+                <select value={baptismFilter} onChange={(e) => setBaptismFilter(e.target.value)}>
+                  <option value="all">All members</option>
+                  {BAPTISM_FILTERS.map((value) => (
+                    <option key={value} value={value}>{BAPTISM_FILTER_LABELS[value]}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="filter">
                 <span className="filter-label">Residential Area</span>
                 <select value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)}>
                   <option value="all">All areas</option>
@@ -632,6 +678,7 @@ export default function CommandCenter() {
             </div>
 
             {message.text && <Alert type={message.type}>{message.text}</Alert>}
+            {pdfError && <Alert type="error">{pdfError}</Alert>}
 
             {status === 'loading' && (
               <div className="panel-loading">
@@ -658,6 +705,7 @@ export default function CommandCenter() {
                       <th scope="col">Academic</th>
                       <th scope="col">Residence</th>
                       <th scope="col">Ministry</th>
+                      <th scope="col">Baptism</th>
                       <th scope="col">Membership Fee</th>
                       <th scope="col"><span className="sr-only">Actions</span></th>
                     </tr>
@@ -700,6 +748,11 @@ export default function CommandCenter() {
                             </span>
                           </td>
                           <td data-label="Ministry">{ministryLabel(u.ministryWing)}</td>
+                          <td data-label="Baptism">
+                            <span className={`badge baptism-badge is-${baptismBucket(u)}`}>
+                              {baptismLabel(u.baptismStatus, { short: true })}
+                            </span>
+                          </td>
                           <td data-label="Membership Fee">
                             <FeeSegment
                               size="sm"
@@ -756,8 +809,6 @@ export default function CommandCenter() {
       >
         <PublishedAnnouncements />
       </MacroSection>
-
-      {printPortal}
 
       <MemberDrawer
         member={drawerMember}

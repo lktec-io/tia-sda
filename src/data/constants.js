@@ -313,3 +313,45 @@ export function getHouseNumber(location) {
     .filter(Boolean)
     .join(', ');
 }
+
+// ---------------------------------------------------------------- baptism status
+// Private: stored only in users/{uid} (never in the member-visible directory).
+// Keep values in sync with firestore.rules.
+export const BAPTISM_STATUSES = [
+  { value: 'baptized', label: 'Nimebatizwa (Baptized)', short: 'Baptized', sw: 'Waliobatizwa' },
+  { value: 'unbaptized', label: 'Sijabatizwa (Not Yet Baptized)', short: 'Not yet baptized', sw: 'Hawajabatizwa' }
+];
+
+/** Display label for a stored baptism status ('' → "Not recorded"). */
+export const baptismLabel = (value, { short = false } = {}) => {
+  const entry = BAPTISM_STATUSES.find((s) => s.value === value);
+  if (!entry) return 'Not recorded';
+  return short ? entry.short : entry.label;
+};
+
+// ---------------------------------------------------------------- leadership positions
+// Official TUCASA / TIA SDA offices, in hierarchy order (used to sort "Our Leaders").
+// Keep the exact strings in sync with LEADERSHIP_POSITIONS in firestore.rules.
+export const LEADERSHIP_POSITIONS = [
+  'Mwenyekiti (Chairperson)',
+  'Makamu Mwenyekiti (Vice Chairperson)',
+  'Katibu Mkuu (General Secretary)',
+  'Katibu Msaidizi (Assistant Secretary)',
+  'Mhazini (Treasurer)',
+  'Mhazini Msaidizi (Assistant Treasurer)',
+  'Kiongozi wa Uinjilisti (Evangelism & Stewardship)',
+  'Kiongozi wa Kwaya / Muziki (Choir & Music Director)',
+  'Kiongozi wa Ustawi (Welfare & Dorcas)',
+  'Kiongozi wa Mawasiliano & Media (Media & Technical)',
+  'Mzee wa Kanisa / Mshauri (Church Elder / Patron)'
+];
+
+/** Roles that hold a church office (and may carry a leadershipPosition). */
+export const OFFICER_ROLES = ['leader', 'treasurer'];
+export const isOfficerRole = (role) => OFFICER_ROLES.includes(role);
+
+/** Rank of a position in the hierarchy (unknown positions sort last). */
+export const positionRank = (position) => {
+  const index = LEADERSHIP_POSITIONS.indexOf(position);
+  return index === -1 ? LEADERSHIP_POSITIONS.length : index;
+};

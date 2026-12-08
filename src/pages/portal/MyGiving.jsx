@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import useOfferings from '../../hooks/useOfferings';
-import usePrintDocument from '../../hooks/usePrintDocument';
+import usePdfDownload from '../../hooks/usePdfDownload';
 import Alert from '../../components/Alert';
-import { GivingStatement, OfferingReceipt } from '../../components/TreasuryPrint';
 import { DownloadIcon, FileIcon, LockIcon, WalletIcon } from '../../components/Icons';
 import { SDA_OFFERING_TYPES, formatTZS, offeringTypeInfo } from '../../data/constants';
 import { formatGivingDate, getTreasuryError, summarizeOfferings } from '../../lib/treasury';
@@ -18,7 +17,8 @@ import '../../styles/treasury.css';
 export default function MyGiving() {
   const { userProfile, currentUser } = useAuth();
   const { items, status, error, retry } = useOfferings({ scope: 'mine' });
-  const { printDocument, printPortal, preparing } = usePrintDocument();
+  // Direct .pdf downloads (jsPDF, loaded on demand) — no print dialog.
+  const { download, preparing, error: pdfError } = usePdfDownload();
   const [typeFilter, setTypeFilter] = useState('all');
 
   const summary = useMemo(() => summarizeOfferings(items), [items]);
@@ -29,15 +29,11 @@ export default function MyGiving() {
   const typesPresent = SDA_OFFERING_TYPES.filter((t) => summary.byType[t.value]);
   const memberName = userProfile?.fullName || currentUser?.email || 'Member';
 
-  const printReceipt = (offering) => {
-    printDocument((onLogo, generatedAt) => <OfferingReceipt offering={offering} generatedAt={generatedAt} onLogoSettled={onLogo} />);
-  };
+  const printReceipt = (offering) =>
+    download(async () => (await import('../../lib/pdf')).exportOfferingReceiptPdf(offering));
 
-  const printStatement = () => {
-    printDocument((onLogo, generatedAt) => (
-      <GivingStatement memberName={memberName} offerings={items} generatedAt={generatedAt} onLogoSettled={onLogo} />
-    ));
-  };
+  const printStatement = () =>
+    download(async () => (await import('../../lib/pdf')).exportGivingStatementPdf(memberName, items));
 
   return (
     <div className="view giving-view">
@@ -53,6 +49,8 @@ export default function MyGiving() {
           <span>{preparing ? 'Preparing…' : 'Download Full Statement PDF'}</span>
         </button>
       </div>
+
+      {pdfError && <Alert type="error">{pdfError}</Alert>}
 
       <p className="giving-privacy">
         <LockIcon width={15} height={15} />
@@ -168,7 +166,6 @@ export default function MyGiving() {
         </section>
       )}
 
-      {printPortal}
     </div>
   );
 }

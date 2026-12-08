@@ -8,7 +8,9 @@ import AuthLayout from '../components/AuthLayout';
 import { CameraIcon, CheckIcon, CloseIcon, EyeIcon, EyeOffIcon, LockIcon } from '../components/Icons';
 import {
   ACADEMIC_LEVELS,
+  BAPTISM_STATUSES,
   HOUSE_NUMBER_MAX,
+  LEADERSHIP_POSITIONS,
   MINISTRY_WINGS,
   RESIDENTIAL_AREAS,
   YEAR_OPTIONS,
@@ -30,6 +32,9 @@ const INITIAL_FORM = {
   residentialArea: '',
   houseNumber: '',
   ministryWing: 'None',
+  baptismStatus: '',
+  leadershipPosition: '', // leaders only
+  showLeaderContact: true, // leaders only: phone shown on the members' "Our Leaders" page
   leaderPasscode: '' // only used for the client-side check; never saved to Firestore
 };
 
@@ -95,12 +100,12 @@ export default function Registration() {
   useEffect(() => () => uploadControllerRef.current?.abort(), []);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
-      // Switching away from "Leader" discards any typed passcode.
-      ...(name === 'accessLevel' && value !== 'leader' ? { leaderPasscode: '' } : {}),
+      [name]: type === 'checkbox' ? checked : value,
+      // Switching away from "Leader" discards the passcode and the chosen office.
+      ...(name === 'accessLevel' && value !== 'leader' ? { leaderPasscode: '', leadershipPosition: '' } : {}),
       // Each qualification level has its own course list — clear a course from another level.
       ...(name === 'academicLevel' && !coursesForLevel(value).some((c) => c.code === prev.courseCode)
         ? { courseCode: '' }
@@ -177,6 +182,11 @@ export default function Registration() {
       return;
     }
 
+    if (isLeaderSignup && !LEADERSHIP_POSITIONS.includes(formData.leadershipPosition)) {
+      setMessage({ type: 'error', text: 'Please select your leadership position (Nafasi ya Uongozi).' });
+      return;
+    }
+
     if (uploadState === 'uploading') {
       setMessage({
         type: 'info',
@@ -195,6 +205,11 @@ export default function Registration() {
         type: 'error',
         text: 'Please select your academic qualification level.'
       });
+      return;
+    }
+
+    if (!BAPTISM_STATUSES.some((s) => s.value === formData.baptismStatus)) {
+      setMessage({ type: 'error', text: 'Please select your baptism status (Hali ya Ubatizo).' });
       return;
     }
 
@@ -245,6 +260,11 @@ export default function Registration() {
           houseNumber: formData.houseNumber.trim()
         },
         ministryWing: formData.ministryWing,
+        // Private: kept in users/{uid} only, never copied to the member directory.
+        baptismStatus: formData.baptismStatus,
+        ...(isLeaderSignup
+          ? { leadershipPosition: formData.leadershipPosition, showLeaderContact: formData.showLeaderContact === true }
+          : {}),
         createdAt: serverTimestamp()
       });
 
@@ -540,7 +560,27 @@ export default function Registration() {
                 ))}
               </select>
             </div>
+            <div className="reg-field">
+              <label htmlFor="reg-baptism">Baptism Status / Hali ya Ubatizo</label>
+              <select
+                id="reg-baptism"
+                name="baptismStatus"
+                value={formData.baptismStatus}
+                onChange={handleChange}
+                required
+              >
+                <option value="" disabled>
+                  Select your baptism status
+                </option>
+                {BAPTISM_STATUSES.map((status) => (
+                  <option key={status.value} value={status.value}>
+                    {status.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+          <p className="reg-hint">Your baptism status is private: only church leaders can see it.</p>
         </fieldset>
 
         {/* ---------- 3 · Location & access role ---------- */}
@@ -620,6 +660,42 @@ export default function Registration() {
                     required={isLeaderSignup}
                   />
                 </div>
+                <div className="reg-field">
+                  <label htmlFor="reg-position">Leadership Position / Nafasi ya Uongozi</label>
+                  <select
+                    id="reg-position"
+                    name="leadershipPosition"
+                    value={formData.leadershipPosition}
+                    onChange={handleChange}
+                    disabled={!isLeaderSignup}
+                    tabIndex={isLeaderSignup ? 0 : -1}
+                    required={isLeaderSignup}
+                  >
+                    <option value="" disabled>
+                      Select your office
+                    </option>
+                    {LEADERSHIP_POSITIONS.map((position) => (
+                      <option key={position} value={position}>
+                        {position}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <label className="toggle" htmlFor="reg-contact">
+                  <input
+                    id="reg-contact"
+                    type="checkbox"
+                    name="showLeaderContact"
+                    checked={formData.showLeaderContact}
+                    onChange={handleChange}
+                    disabled={!isLeaderSignup}
+                    tabIndex={isLeaderSignup ? 0 : -1}
+                  />
+                  <span className="toggle-track" aria-hidden="true">
+                    <span className="toggle-thumb" />
+                  </span>
+                  <span className="toggle-label">Show my phone to members on “Our Leaders”</span>
+                </label>
               </div>
             </div>
           </div>
