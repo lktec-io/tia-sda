@@ -892,24 +892,6 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- Member fee obligation: soft progress arc ---------- */
-.fee-arc-card {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
-  padding: 24px 26px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
-}
-
-.fee-arc-body {
-  flex: 1;
-  min-width: 220px;
-}
-
 /* ---------- Member insight row: fee arc + engagement analytics ---------- */
 .insight-row {
   display: grid;
@@ -941,134 +923,10 @@
   letter-spacing: 0.02em;
 }
 
-.engagement-totals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0 0 14px;
-  padding: 0;
-  list-style: none;
-}
-
-.engagement-totals li {
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #f8fafc;
-  border-left: 3px solid var(--metric, #0A192F);
-}
-
-.engagement-totals strong {
-  display: block;
-  font-size: 20px;
-  font-weight: 900;
-  color: var(--church-blue, #0A192F);
-  font-variant-numeric: tabular-nums;
-}
-
-.engagement-totals span {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.engagement-empty {
-  margin: 10px 0 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--text-muted);
-}
-
 @media (max-width: 1100px) {
   .insight-row {
     grid-template-columns: 1fr;
   }
-}
-
-@media (max-width: 480px) {
-  .engagement-totals {
-    grid-template-columns: 1fr;
-  }
-}
-
-.fee-arc-body h3 {
-  font-size: 17px;
-}
-
-.fee-arc-sw {
-  display: block;
-  margin-bottom: 14px;
-  font-size: 13px;
-  font-style: italic;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.fee-arc-amount {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.fee-arc-amount strong {
-  font-size: 24px;
-  font-weight: 900;
-  color: var(--church-blue);
-  font-variant-numeric: tabular-nums;
-}
-
-.fee-arc-amount span {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.fee-arc-steps {
-  list-style: none;
-  display: grid;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.fee-arc-steps li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.fee-arc-steps li.is-done {
-  color: var(--church-blue);
-}
-
-.fee-arc-check {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  border: 1.5px solid var(--line-strong);
-  background: var(--white);
-}
-
-.fee-arc-steps li.is-done .fee-arc-check {
-  border-color: var(--sapphire);
-  background: var(--sapphire);
-  color: var(--white);
-}
-
-.fee-arc-message {
-  padding: 10px 14px;
-  border-left: 3px solid var(--gold);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: var(--surface-alt);
-  color: var(--text-soft);
-  font-size: 14px;
-  font-weight: 600;
 }
 
 /* ---------- Member welcome: soft {
@@ -1275,10 +1133,6 @@
 }
 
 @media (max-width: 560px) {
-  .fee-arc-card {
-    padding: 20px;
-  }
-
   .exec-actions,
   .exec-kpis {
     grid-template-columns: minmax(0, 1fr);
@@ -1291,10 +1145,6 @@
 
   .exec-kpi:first-child {
     border-top: none;
-  }
-
-  .fee-arc-card {
-    justify-content: center;
   }
 }
 
@@ -2885,12 +2735,13 @@
 }
 
 /* ==========================================================================
-   UNIFORM CARDS — 20px padding, 8px corners, 1 column on phones
+   UNIFORM CARDS — 20px padding,
+8px corners,
+1 column on phones
    ========================================================================== */
 .panel,
 .metric,
 .exec-kpi,
-.fee-arc-card,
 .engagement-panel,
 .roster-feature,
 .tr-metric,
@@ -2918,9 +2769,402 @@
   }
 
   .panel,
-  .metric,
-  .fee-arc-card,
-  .welcome-card {
+.metric,
+.welcome-card {
     padding: 16px;
+  }
+}
+
+/* ---------- Welcome card v2: gold accent + quick actions ---------- */
+.welcome-card {
+  border-left: 4px solid var(--gold);
+  padding: 20px 20px 18px;
+}
+
+.welcome-card .avatar {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line);
+}
+
+.role-pill {
+  border-radius: 6px;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-basis: 100%;
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.welcome-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  transition: border-color 0.2s ease-out, background 0.2s ease-out;
+}
+
+.welcome-action span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.welcome-action svg {
+  flex-shrink: 0;
+  color: var(--gold-deep);
+}
+
+.welcome-action:hover {
+  border-color: var(--navy);
+  background: #fff;
+}
+
+.welcome-action:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.welcome-action-badge {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .welcome-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .welcome-action {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 64px;
+    padding: 8px 6px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .welcome-action-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+  }
+
+  .welcome-action {
+    position: relative;
+  }
+}
+
+/* ==========================================================================
+   MEMBERSHIP FEE CARD — fintech horizontal progress
+   ========================================================================== */
+.fee-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.fee-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  min-width: 0;
+}
+
+.fee-card-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--navy);
+  color: var(--gold-light);
+}
+
+.fee-card-title {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.fee-card-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.fee-card-title span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.fee-card-amount {
+  flex-shrink: 0;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.fee-card-bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #E8EDF3;
+}
+
+.fee-card-bar span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--navy), #1E3A64);
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fee-card.is-fully_paid .fee-card-bar span {
+  background: linear-gradient(90deg, var(--success), #10B981);
+}
+
+.fee-card-status {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.fee-card-status strong {
+  color: var(--navy);
+}
+
+.fee-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fee-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+  font-size: 13px;
+}
+
+.fee-step-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #E2E8F0;
+  color: var(--text-muted);
+}
+
+.fee-step-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-soft);
+  overflow-wrap: break-word;
+}
+
+.fee-step-state {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--warning);
+}
+
+.fee-step.is-paid {
+  border-color: rgba(5, 150, 105, 0.3);
+  background: rgba(5, 150, 105, 0.06);
+}
+
+.fee-step.is-paid .fee-step-icon {
+  background: var(--success);
+  color: #fff;
+}
+
+.fee-step.is-paid .fee-step-state {
+  color: var(--success);
+}
+
+@media (max-width: 420px) {
+  .fee-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fee-card-bar span {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   ENGAGEMENT PANEL v2 — stat pills + responsive chart + empty state
+   ========================================================================== */
+.insight-row {
+  align-items: start;
+}
+
+.engagement-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.engagement-panel .engagement-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+}
+
+.engagement-panel .engagement-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.engagement-range {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.engagement-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.engagement-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+  box-shadow: inset 3px 0 0 var(--metric, var(--navy));
+}
+
+.engagement-pill strong {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+.engagement-pill span {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-muted);
+  overflow-wrap: break-word;
+}
+
+.engagement-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  background: var(--canvas);
+  text-align: center;
+}
+
+.engagement-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--gold-deep);
+}
+
+.engagement-empty strong {
+  font-size: 14.5px;
+  color: var(--navy);
+}
+
+.engagement-empty p {
+  max-width: 40ch;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+@media (max-width: 380px) {
+  .engagement-pill {
+    padding: 8px 8px;
+  }
+
+  .engagement-pill strong {
+    font-size: 17px;
+  }
+
+  .engagement-pill span {
+    font-size: 10.5px;
   }
 }

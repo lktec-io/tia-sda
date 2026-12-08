@@ -44,13 +44,15 @@ export default function InstallPrompt() {
   };
 
   return (
-    <aside className="install-card" role="dialog" aria-modal="false" aria-labelledby="install-title" aria-describedby="install-desc">
+    <aside className="install-card install-toast" role="dialog" aria-modal="false" aria-labelledby="install-title" aria-describedby="install-desc">
       <button type="button" className="install-card-x" onClick={dismiss} aria-label="Dismiss install prompt">
         <CloseIcon width={16} height={16} />
       </button>
 
       <div className="install-card-head">
-        <img src="/logo.png" alt="" className="install-card-logo" width="48" height="48" decoding="async" />
+        <span className="install-card-badge" aria-hidden="true">
+          <img src="/logo.png" alt="" className="install-card-logo" width="44" height="44" decoding="async" />
+        </span>
         <div className="install-card-text">
           <strong id="install-title">Install TIA SDA App</strong>
           <span id="install-desc">Quick access to announcements, roster &amp; giving receipts</span>
@@ -61,7 +63,7 @@ export default function InstallPrompt() {
         <div className="install-card-actions">
           <button type="button" className="btn btn-gold install-card-primary" onClick={install}>
             <DownloadIcon width={16} height={16} />
-            <span>Install Now</span>
+            <span>Install App</span>
           </button>
           <button type="button" className="install-card-later" onClick={dismiss}>
             Not now

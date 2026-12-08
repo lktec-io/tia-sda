@@ -414,3 +414,41 @@
     transition: none;
   }
 }
+
+/* ---------- Engagement chart v2 ---------- */
+.engagement svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.engagement-grid {
+  stroke: #E8EDF3;
+  stroke-width: 1;
+}
+
+.engagement-baseline {
+  stroke: #CBD5E1;
+  stroke-width: 1;
+}
+
+.engagement-axis {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: #64748B;
+}
+
+.engagement-legend {
+  gap: 6px 16px;
+  margin-top: 10px;
+}
+
+.engagement-legend > span {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.engagement-legend small {
+  font-weight: 500;
+}

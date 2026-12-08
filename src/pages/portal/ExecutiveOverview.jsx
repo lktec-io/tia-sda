@@ -73,6 +73,11 @@ export default function ExecutiveOverview() {
         roleLabel={formatRole(userProfile)}
         eyebrow="Executive Command Dashboard"
         summary="Membership, fees and announcements at a glance."
+        actions={[
+          { to: '/leader', label: 'Command Center', icon: ShieldIcon },
+          { to: '/leader/publish', label: 'Publish', icon: SendIcon },
+          { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, badge: recentCount }
+        ]}
       />
 
       {status === 'error' && (

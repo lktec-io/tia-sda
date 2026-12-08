@@ -1,58 +1,65 @@
-import DonutChart from './charts/DonutChart';
-import { CheckIcon } from './Icons';
-import { FEE_ANNUAL_TZS, FEE_PER_SEMESTER_TZS, feeStatusInfo, formatTZS } from '../data/constants';
+import { CheckIcon, ClockIcon, WalletIcon } from './Icons';
+import { FEE_ANNUAL_TZS, FEE_PER_SEMESTER_TZS, feeStatusInfo } from '../data/constants';
+
+const n = (amount) => Math.round(amount || 0).toLocaleString('en-US');
 
 /**
- * Member-facing fee obligation block: a soft progress arc (paid vs remaining of the
- * annual 5,000 TZS) beside the semester checklist and guidance message.
+ * Member-facing membership fee card (fintech style): amount paid of the annual
+ * 5,000 TZS, a slim horizontal progress bar, and one pill per semester (Paid / Pending).
  */
 export default function FeeTracker({ status }) {
   const info = feeStatusInfo(status);
-  const remaining = FEE_ANNUAL_TZS - info.amount;
-  const sem1Done = info.amount >= FEE_PER_SEMESTER_TZS;
-  const sem2Done = info.amount >= FEE_ANNUAL_TZS;
+  const percent = Math.min(100, Math.round((info.amount / FEE_ANNUAL_TZS) * 100));
+  const semesters = [
+    { label: 'Semester 1', paid: info.amount >= FEE_PER_SEMESTER_TZS },
+    { label: 'Semester 2', paid: info.amount >= FEE_ANNUAL_TZS }
+  ];
 
   return (
-    <section className="fee-arc-card" aria-labelledby="fee-arc-title">
-      <DonutChart
-        size={168}
-        thickness={14}
-        showLegend={false}
-        title="Annual membership fee progress"
-        centerValue={`${info.percent}%`}
-        centerLabel="of annual fee"
-        segments={[
-          { key: 'paid', label: 'Paid', value: info.amount, color: '#1a446c' },
-          { key: 'remaining', label: 'Remaining', value: remaining, color: '#eef2f6' }
-        ]}
-      />
-
-      <div className="fee-arc-body">
-        <h3 id="fee-arc-title">Membership Fee Status</h3>
-        <span className="fee-arc-sw" lang="sw">Hali ya Ada ya Mwanachama</span>
-
-        <div className="fee-arc-amount">
-          <strong>{formatTZS(info.amount)}</strong>
-          <span>paid of {formatTZS(FEE_ANNUAL_TZS)} this year</span>
+    <section className={`fee-card is-${info.value}`} aria-labelledby="fee-card-title">
+      <header className="fee-card-head">
+        <span className="fee-card-icon" aria-hidden="true">
+          <WalletIcon width={18} height={18} />
+        </span>
+        <div className="fee-card-title">
+          <h3 id="fee-card-title">Membership Fee</h3>
+          <span lang="sw">Ada ya Uanachama</span>
         </div>
+        <span className="fee-card-amount font-mono">
+          {n(info.amount)} / {n(FEE_ANNUAL_TZS)} TZS
+        </span>
+      </header>
 
-        <ul className="fee-arc-steps">
-          <li className={sem1Done ? 'is-done' : ''}>
-            <span className="fee-arc-check" aria-hidden="true">{sem1Done && <CheckIcon width={12} height={12} />}</span>
-            Semester 1 · {formatTZS(FEE_PER_SEMESTER_TZS)}
-            <span className="sr-only">{sem1Done ? '(paid)' : '(not yet paid)'}</span>
-          </li>
-          <li className={sem2Done ? 'is-done' : ''}>
-            <span className="fee-arc-check" aria-hidden="true">{sem2Done && <CheckIcon width={12} height={12} />}</span>
-            Semester 2 · {formatTZS(FEE_PER_SEMESTER_TZS)}
-            <span className="sr-only">{sem2Done ? '(paid)' : '(not yet paid)'}</span>
-          </li>
-        </ul>
-
-        <p className="fee-arc-message">
-          <em>{info.message}</em>
-        </p>
+      <div
+        className="fee-card-bar"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={FEE_ANNUAL_TZS}
+        aria-valuenow={info.amount}
+        aria-valuetext={`${n(info.amount)} of ${n(FEE_ANNUAL_TZS)} TZS paid (${percent}%)`}
+      >
+        <span style={{ width: `${percent}%` }} />
       </div>
+
+      <p className="fee-card-status">
+        <strong>{info.label}</strong>
+        <span lang="sw"> · {info.sw}</span>
+        <span className="font-mono"> · {percent}%</span>
+      </p>
+
+      <ul className="fee-steps">
+        {semesters.map((semester) => (
+          <li key={semester.label} className={`fee-step ${semester.paid ? 'is-paid' : 'is-pending'}`}>
+            <span className="fee-step-icon" aria-hidden="true">
+              {semester.paid ? <CheckIcon width={13} height={13} /> : <ClockIcon width={13} height={13} />}
+            </span>
+            <span className="fee-step-text">
+              {semester.label}: <span className="font-mono">{n(FEE_PER_SEMESTER_TZS)} TZS</span>
+            </span>
+            <span className="fee-step-state">{semester.paid ? 'Paid' : 'Pending'}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

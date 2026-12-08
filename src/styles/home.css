@@ -2236,3 +2236,124 @@
     flex: 1 1 auto;
   }
 }
+
+/* ==========================================================================
+   SWAHILI TEXT — never overflow, clip or split mid-word
+   Long Swahili words (e.g. "Vijana wa Kiadventista", "Mshukuruni") wrap at
+   spaces only; mobile sizes step down with clamp().
+   ========================================================================== */
+.home [lang='sw'],
+.home .sw-label,
+.worship-word,
+.worship-word-en,
+.worship-word-sw,
+.hero-lead,
+.hero-kicker,
+.section-title,
+.editorial-title,
+.announcement-badge,
+.ann-modal-eyebrow,
+.ann-modal-title,
+.carousel-card em,
+.editorial-schedule strong,
+.join-band h2 {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+/* Scripture headline: break at spaces, not inside words. */
+.worship-word-en {
+  overflow-wrap: break-word;
+}
+
+.worship-words {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.announcement-badge {
+  height: auto;
+  min-height: 24px;
+  padding: 3px 10px;
+  line-height: 1.35;
+}
+
+.announcement-badge em {
+  display: inline;
+}
+
+@media (max-width: 767.98px) {
+  .hero-kicker {
+    display: inline-flex;
+    flex-wrap: wrap;
+    font-size: clamp(11px, 3.2vw, 13px);
+    letter-spacing: 0.03em;
+    line-height: 1.35;
+  }
+
+  .worship-words {
+    padding-left: 12px;
+  }
+
+  .worship-word-en {
+    font-size: clamp(14px, 4.4vw, 18px);
+    letter-spacing: 0.05em;
+  }
+
+  .worship-word-sw {
+    font-size: clamp(13px, 3.8vw, 15px);
+  }
+
+  .worship-word-ref {
+    font-size: 11.5px;
+  }
+
+  .hero-lead {
+    font-size: clamp(14.5px, 4vw, 16px);
+  }
+
+  .section-title {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+
+  .sw-section {
+    font-size: clamp(13px, 3.8vw, 15px);
+  }
+
+  .sw-card,
+  .sw-band {
+    font-size: clamp(12.5px, 3.6vw, 14px);
+  }
+
+  .editorial-title-solid,
+  .editorial-title-sm {
+    font-size: clamp(22px, 6.6vw, 30px);
+  }
+
+  .editorial-schedule li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .ann-modal-title {
+    font-size: clamp(20px, 5.6vw, 26px);
+  }
+
+  .join-band h2 {
+    font-size: clamp(22px, 6.4vw, 28px);
+  }
+}
+
+@media (max-width: 360px) {
+  .worship-word-en {
+    letter-spacing: 0.02em;
+  }
+
+  .announcement-badge {
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+  }
+}

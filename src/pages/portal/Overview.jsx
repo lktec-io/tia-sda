@@ -9,6 +9,7 @@ import WelcomeCard from '../../components/WelcomeCard';
 import ExecutiveOverview from './ExecutiveOverview';
 import {
   BookIcon,
+  CalendarIcon,
   HeartIcon,
   MapPinIcon,
   MegaphoneIcon,
@@ -79,6 +80,11 @@ function MemberOverview() {
         roleLabel={formatRole(userProfile)}
         eyebrow="Member Workspace"
         summary={ROLE_SUMMARY[userProfile?.role] || ROLE_SUMMARY[feedRole] || ROLE_SUMMARY.member}
+        actions={[
+          { to: '/dashboard/roster', label: 'View Roster', icon: CalendarIcon },
+          { to: '/dashboard/giving', label: 'My Giving', icon: WalletIcon },
+          { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, badge: recentCount }
+        ]}
       >
         <span className={`badge ${fee.value === 'fully_paid' ? 'badge-success' : fee.value === 'unpaid' ? 'badge-warning' : ''}`}>
           Fee: {fee.label}

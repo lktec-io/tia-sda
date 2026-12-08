@@ -1212,7 +1212,12 @@ a.btn,
    Loaded last in index.css so it wins over older component defaults.
    ========================================================================== */
 
-/* ---------- Space Mono: figures, currency, dates, phones, codes, IDs ---------- */
+/* ---------- Space Mono: figures,
+currency,
+dates,
+phones,
+codes,
+IDs ---------- */
 .font-mono,
 time,
 code,
@@ -1229,7 +1234,6 @@ kbd,
 .exec-kpi-value,
 .donut-center strong,
 .donut-legend-value,
-.fee-arc-amount strong,
 .drawer-fee-summary strong,
 .engagement-totals strong,
 .cell-link,
@@ -1358,7 +1362,6 @@ no heavy shadows ---------- */
 .exec-action,
 .quick-card,
 .post,
-.fee-arc-card,
 .directory-card,
 .roster-block,
 .roster-card,
@@ -1374,7 +1377,6 @@ no heavy shadows ---------- */
 .panel,
 .metric,
 .exec-kpi,
-.fee-arc-card,
 .directory-card,
 .roster-card,
 .published-item {
@@ -1684,4 +1686,94 @@ textarea {
     padding-left: 14px;
     padding-right: 14px;
   }
+}
+
+/* ==========================================================================
+   INSTALL TOAST — high-contrast alert style (navy, white text, gold accent)
+   ========================================================================== */
+.install-card.install-toast {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 24px 48px -16px rgba(10, 25, 47, 0.6);
+}
+
+.install-toast .install-card-badge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.install-toast .install-card-logo {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 6px;
+}
+
+.install-toast .install-card-text strong {
+  color: #fff;
+}
+
+.install-toast .install-card-text span {
+  color: #CBD5E1;
+}
+
+.install-toast .install-card-x {
+  color: #94A3B8;
+}
+
+.install-toast .install-card-x:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.install-toast .install-card-primary {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.install-toast .install-card-primary:hover:not(:disabled) {
+  background: #fff;
+  color: var(--navy);
+}
+
+.install-toast .install-card-later {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: transparent;
+  color: #fff;
+}
+
+.install-toast .install-card-later:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.install-toast .install-card-ios {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.install-toast .install-card-ios ol {
+  color: #CBD5E1;
+}
+
+.install-toast .install-card-ios strong {
+  color: #fff;
+}
+
+.install-toast .install-share {
+  color: var(--gold-light);
+}
+
+.install-toast :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }

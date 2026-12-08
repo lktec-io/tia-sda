@@ -2,16 +2,31 @@ import { useId } from 'react';
 import { ENGAGEMENT_METRICS } from '../../data/constants';
 import '../../styles/charts.css';
 
-const WIDTH = 560;
-const HEIGHT = 250;
-const PAD = { top: 18, right: 14, bottom: 34, left: 34 };
+// A compact viewBox keeps axis text legible when the chart scales down to a 360px phone.
+const WIDTH = 400;
+const HEIGHT = 220;
+const PAD = { top: 14, right: 8, bottom: 28, left: 26 };
 
-const niceMax = (value) => (value <= 4 ? 4 : Math.ceil(value / 2) * 2);
+const niceMax = (value) => (value <= 4 ? 4 : Math.ceil(value / 4) * 4);
+
+/** Bar path with rounded top corners only (flat on the baseline). */
+function barPath(x, y, w, h, r) {
+  const radius = Math.max(0, Math.min(r, w / 2, h));
+  return [
+    `M${x},${y + h}`,
+    `V${y + radius}`,
+    `Q${x},${y} ${x + radius},${y}`,
+    `H${x + w - radius}`,
+    `Q${x + w},${y} ${x + w},${y + radius}`,
+    `V${y + h}`,
+    'Z'
+  ].join(' ');
+}
 
 /**
- * Pure SVG grouped bar chart of a member's monthly fellowship engagement.
+ * Responsive pure-SVG grouped bar chart of a member's monthly fellowship engagement.
  * months: [{ id: 'YYYY-MM', label: 'Oct' }]; records: { 'YYYY-MM': { attendance, welfare, ministry } }.
- * Months with no record render as an empty slot (never as fabricated zeros in the summary).
+ * Months without a record show a faint baseline dash (never fabricated zero bars).
  */
 export default function EngagementChart({ months, records, title = 'Personal fellowship engagement' }) {
   const id = useId();
@@ -21,11 +36,12 @@ export default function EngagementChart({ months, records, title = 'Personal fel
   const values = months.flatMap((m) => ENGAGEMENT_METRICS.map((metric) => Number(records[m.id]?.[metric.key]) || 0));
   const maxY = niceMax(Math.max(1, ...values));
   const step = months.length > 0 ? plotW / months.length : plotW;
-  const groupW = Math.min(66, step * 0.72);
+  const groupW = Math.min(42, step * 0.7);
   const barW = groupW / ENGAGEMENT_METRICS.length;
+  const baseline = PAD.top + plotH;
 
-  const y = (v) => PAD.top + plotH - (v / maxY) * plotH;
-  const grid = [0, 0.5, 1].map((f) => Math.round(maxY * f));
+  const y = (v) => baseline - (v / maxY) * plotH;
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(maxY * f));
 
   const description = months
     .map((m) => {
@@ -37,23 +53,26 @@ export default function EngagementChart({ months, records, title = 'Personal fel
 
   return (
     <figure className="engagement">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={`${id}-t ${id}-d`} preserveAspectRatio="xMidYMid meet">
+      <svg
+        width="100%"
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        role="img"
+        aria-labelledby={`${id}-t ${id}-d`}
+        preserveAspectRatio="xMidYMid meet"
+      >
         <title id={`${id}-t`}>{title}</title>
         <desc id={`${id}-d`}>{description}</desc>
 
-        <defs>
-          {ENGAGEMENT_METRICS.map((metric) => (
-            <linearGradient key={metric.key} id={`${id}-${metric.key}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={metric.color} stopOpacity="1" />
-              <stop offset="100%" stopColor={metric.color} stopOpacity="0.62" />
-            </linearGradient>
-          ))}
-        </defs>
-
         {grid.map((value) => (
           <g key={value}>
-            <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(value)} y2={y(value)} className="growth-grid" />
-            <text x={PAD.left - 8} y={y(value) + 4} className="growth-axis" textAnchor="end">
+            <line
+              x1={PAD.left}
+              x2={WIDTH - PAD.right}
+              y1={y(value)}
+              y2={y(value)}
+              className={value === 0 ? 'engagement-baseline' : 'engagement-grid'}
+            />
+            <text x={PAD.left - 6} y={y(value) + 3.5} className="engagement-axis" textAnchor="end">
               {value}
             </text>
           </g>
@@ -67,33 +86,23 @@ export default function EngagementChart({ months, records, title = 'Personal fel
               {record ? (
                 ENGAGEMENT_METRICS.map((metric, j) => {
                   const value = Number(record[metric.key]) || 0;
+                  const h = Math.max(0, baseline - y(value));
                   return (
-                    <rect
+                    <path
                       key={metric.key}
                       className="engagement-bar"
                       style={{ animationDelay: `${i * 70 + j * 40}ms` }}
-                      x={groupX + j * barW + 1}
-                      y={y(value)}
-                      width={Math.max(2, barW - 2)}
-                      height={Math.max(0, PAD.top + plotH - y(value))}
-                      rx="2.5"
-                      fill={`url(#${id}-${metric.key})`}
+                      d={barPath(groupX + j * barW + 1, baseline - h, Math.max(2, barW - 2), h, 3)}
+                      fill={metric.color}
                     >
-                      <title>{`${m.label} · ${metric.label}: ${value}`}</title>
-                    </rect>
+                      <title>{`${m.label} · ${metric.sw}: ${value}`}</title>
+                    </path>
                   );
                 })
               ) : (
-                <rect
-                  className="engagement-placeholder"
-                  x={groupX}
-                  y={PAD.top + plotH - 6}
-                  width={groupW}
-                  height="6"
-                  rx="3"
-                />
+                <rect className="engagement-placeholder" x={groupX} y={baseline - 3} width={groupW} height="3" rx="1.5" />
               )}
-              <text x={PAD.left + step * i + step / 2} y={HEIGHT - 10} className="growth-axis" textAnchor="middle">
+              <text x={PAD.left + step * i + step / 2} y={HEIGHT - 9} className="engagement-axis" textAnchor="middle">
                 {m.label}
               </text>
             </g>
@@ -105,8 +114,8 @@ export default function EngagementChart({ months, records, title = 'Personal fel
         {ENGAGEMENT_METRICS.map((metric) => (
           <span key={metric.key}>
             <i className="engagement-key" style={{ background: metric.color }} aria-hidden="true" />
-            {metric.label}
-            <small lang="sw">{metric.sw}</small>
+            <span lang="sw">{metric.sw}</span>
+            <small>{metric.label}</small>
           </span>
         ))}
       </figcaption>

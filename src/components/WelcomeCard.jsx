@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import MemberAvatar from './MemberAvatar';
 import { CalendarIcon } from './Icons';
 
@@ -20,9 +21,11 @@ function sabbathBadge() {
 
 /**
  * "Welcome back" header card shared by the member and leader overviews:
- * avatar, greeting, role pill, today's date and the (next) Sabbath in Space Mono.
+ * gold left accent, avatar, greeting, role badge, the (next) Sabbath in Space Mono,
+ * and 2–3 quick-action chips for the most common jumps on mobile.
+ * actions: [{ to, label, icon: Component, badge?: number }]
  */
-export default function WelcomeCard({ name, photoUrl, roleLabel, eyebrow, summary, children }) {
+export default function WelcomeCard({ name, photoUrl, roleLabel, eyebrow, summary, actions = [], children }) {
   const [dates] = useState(sabbathBadge);
   const firstName = (name || '').trim().split(/\s+/)[0] || 'friend';
 
@@ -47,6 +50,22 @@ export default function WelcomeCard({ name, photoUrl, roleLabel, eyebrow, summar
         <span className="welcome-card-today font-mono">{dates.today}</span>
         {children}
       </div>
+
+      {actions.length > 0 && (
+        <nav className="welcome-actions" aria-label="Quick actions">
+          {actions.map(({ to, label, icon: Icon, badge }) => (
+            <Link key={to} to={to} className="welcome-action">
+              {Icon && <Icon width={16} height={16} />}
+              <span>{label}</span>
+              {badge > 0 && (
+                <span className="welcome-action-badge font-mono" aria-label={`${badge} new`}>
+                  {badge}
+                </span>
+              )}
+            </Link>
+          ))}
+        </nav>
+      )}
     </section>
   );
 }
