@@ -38,7 +38,7 @@ export const FEE_STATUSES = [
     amount: 0,
     percent: 0,
     tone: 'amber',
-    chartColor: '#64748B',
+    chartColor: '#9CA3AF',
     message: 'Ada Haijalipwa • TZS 5,000/Year or TZS 2,500/Semester. Please support the ministry.'
   },
   {
@@ -49,7 +49,7 @@ export const FEE_STATUSES = [
     amount: FEE_PER_SEMESTER_TZS,
     percent: 50,
     tone: 'sapphire',
-    chartColor: '#38BDF8',
+    chartColor: '#D97706',
     message: 'Semester 1 Imekamilika (TZS 2,500 Paid) • Kumbuka kukamilisha ada ya Semester 2.'
   },
   {
@@ -60,7 +60,7 @@ export const FEE_STATUSES = [
     amount: FEE_ANNUAL_TZS,
     percent: 100,
     tone: 'emerald',
-    chartColor: '#1D5BFF',
+    chartColor: '#166534',
     message: 'Ada Imekamilika Kikamilifu (TZS 5,000 Paid) • Thank you for your faithful stewardship!'
   }
 ];
@@ -85,13 +85,13 @@ export const formatTZS = (amount) => `${Math.round(amount || 0).toLocaleString('
 // Keep values in sync with the offeringType list in firestore.rules.
 // `group`: 'tithe' (Zaka) or 'offering' (every Sadaka / contribution).
 export const SDA_OFFERING_TYPES = [
-  { value: 'tithe', label: 'Zaka (Tithe - 10%)', short: 'Zaka · Tithe', group: 'tithe', color: '#1D5BFF' },
-  { value: 'regular_offering', label: 'Sadaka ya Kawaida (Combined Budget / Ibada)', short: 'Sadaka ya Kawaida', group: 'offering', color: '#38BDF8' },
-  { value: 'sabbath_school', label: 'Sadaka ya Shule ya Sabato (Sabbath School)', short: 'Shule ya Sabato', group: 'offering', color: '#818CF8' },
-  { value: 'camp_meeting', label: 'Sadaka ya Kambi (Camp Meeting)', short: 'Kambi', group: 'offering', color: '#A78BFA' },
-  { value: 'thanksgiving', label: 'Sadaka ya Shukrani (Thanksgiving)', short: 'Shukrani', group: 'offering', color: '#34D399' },
-  { value: 'building', label: 'Ujenzi na Maendeleo (Church Development)', short: 'Ujenzi', group: 'offering', color: '#FBBF24' },
-  { value: 'evangelism_welfare', label: 'Uinjilisti na Ustawi (Evangelism & Dorcas)', short: 'Uinjilisti & Ustawi', group: 'offering', color: '#F472B6' },
+  { value: 'tithe', label: 'Zaka (Tithe - 10%)', short: 'Zaka · Tithe', group: 'tithe', color: '#166534' },
+  { value: 'regular_offering', label: 'Sadaka ya Kawaida (Combined Budget / Ibada)', short: 'Sadaka ya Kawaida', group: 'offering', color: '#22A05A' },
+  { value: 'sabbath_school', label: 'Sadaka ya Shule ya Sabato (Sabbath School)', short: 'Shule ya Sabato', group: 'offering', color: '#0F766E' },
+  { value: 'camp_meeting', label: 'Sadaka ya Kambi (Camp Meeting)', short: 'Kambi', group: 'offering', color: '#B45309' },
+  { value: 'thanksgiving', label: 'Sadaka ya Shukrani (Thanksgiving)', short: 'Shukrani', group: 'offering', color: '#65A30D' },
+  { value: 'building', label: 'Ujenzi na Maendeleo (Church Development)', short: 'Ujenzi', group: 'offering', color: '#D97706' },
+  { value: 'evangelism_welfare', label: 'Uinjilisti na Ustawi (Evangelism & Dorcas)', short: 'Uinjilisti & Ustawi', group: 'offering', color: '#BE185D' },
   { value: 'tucasa_ministry', label: 'Mchango wa Kwaya / TUCASA Ministry', short: 'Kwaya / TUCASA', group: 'offering', color: '#64748B' }
 ];
 
@@ -171,9 +171,9 @@ export const ministryLabel = (value) =>
 export const ENGAGEMENT_MAX = 31;
 
 export const ENGAGEMENT_METRICS = [
-  { key: 'attendance', label: 'Church Attendance', sw: 'Mahudhurio ya Ibada', color: '#1D5BFF' },
-  { key: 'welfare', label: 'Welfare Sessions', sw: 'Vikao vya Ustawi', color: '#38BDF8' },
-  { key: 'ministry', label: 'Ministries / Choir', sw: 'Idara na Huduma', color: '#A78BFA' }
+  { key: 'attendance', label: 'Church Attendance', sw: 'Mahudhurio ya Ibada', color: '#166534' },
+  { key: 'welfare', label: 'Welfare Sessions', sw: 'Vikao vya Ustawi', color: '#D97706' },
+  { key: 'ministry', label: 'Ministries / Choir', sw: 'Idara na Huduma', color: '#0F766E' }
 ];
 
 // ---------------------------------------------------------------- academics

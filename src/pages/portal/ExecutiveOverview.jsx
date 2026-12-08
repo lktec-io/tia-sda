@@ -17,7 +17,7 @@ import {
   UsersIcon,
   WalletIcon
 } from '../../components/Icons';
-import { FEE_STATUSES, formatRole, formatTZS } from '../../data/constants';
+import { FEE_STATUSES, formatTZS } from '../../data/constants';
 import { computeLedger, exportRegistryCsv, getRegistryError, membershipGrowth } from '../../lib/registry';
 import { formatDate } from '../../utils/format';
 
@@ -72,9 +72,6 @@ export default function ExecutiveOverview() {
       <WelcomeCard
         name={userProfile?.fullName}
         photoUrl={userProfile?.profilePictureUrl}
-        roleLabel={formatRole(userProfile)}
-        eyebrow={isLeader ? 'Executive Command Dashboard' : 'Treasury Dashboard'}
-        summary={isLeader ? 'Membership, fees and announcements at a glance.' : 'Membership fees and the flock at a glance.'}
         actions={
           isLeader
             ? [
@@ -114,11 +111,6 @@ export default function ExecutiveOverview() {
           <span className="exec-kpi-label">Collection Rate</span>
           <strong className="exec-kpi-value">{show(`${collectionRate}%`)}</strong>
           <span className="exec-kpi-hint">of {show(formatTZS(ledger.potential))} potential</span>
-        </div>
-        <div className="exec-kpi">
-          <span className="exec-kpi-label">Announcements</span>
-          <strong className="exec-kpi-value">{feedStatus === 'ready' ? announcements.length : '—'}</strong>
-          <span className="exec-kpi-hint">{feedStatus === 'ready' ? `${recentCount} in the last 48 h` : 'Loading...'}</span>
         </div>
       </section>
 
@@ -194,24 +186,6 @@ export default function ExecutiveOverview() {
             <small>Spreadsheet (CSV)</small>
           </span>
         </button>
-
-        {isLeader ? (
-          <Link to="/leader" className="exec-action">
-            <span className="exec-action-icon"><ShieldIcon width={20} height={20} /></span>
-            <span className="exec-action-text">
-              <strong>Command Center</strong>
-              <small>Registry & fee ledger</small>
-            </span>
-          </Link>
-        ) : (
-          <Link to="/dashboard/giving" className="exec-action">
-            <span className="exec-action-icon"><FileIcon width={20} height={20} /></span>
-            <span className="exec-action-text">
-              <strong>My Giving</strong>
-              <small>Your own receipts</small>
-            </span>
-          </Link>
-        )}
       </section>
 
       {/* ---------- Latest posts ---------- */}

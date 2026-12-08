@@ -15,7 +15,7 @@
   min-width: 0;
   padding: 16px 16px 6px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--surface);
 }
 
@@ -27,7 +27,7 @@
   gap: 6px 10px;
   margin-bottom: 8px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+  border-bottom: 1px solid rgba(21, 128, 61, 0.35);
 }
 
 .roster-block-head h4 {
@@ -36,7 +36,7 @@
   min-width: 0;
   margin: 0;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--heading);
 }
 
@@ -55,7 +55,7 @@
   background: var(--accent);
   color: #fff;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -93,7 +93,7 @@
 
 .roster-duty dt strong {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--link);
 }
 
@@ -108,7 +108,7 @@
   margin: 0;
   min-width: 0;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--heading);
   text-align: right;
   overflow-wrap: anywhere;
@@ -117,7 +117,7 @@
 .roster-duty.is-open dd {
   font-weight: 600;
   font-style: italic;
-  color: #94a3b8;
+  color: #6B7280;
 }
 
 .roster-sheet-compact .roster-block {
@@ -133,7 +133,7 @@
     linear-gradient(var(--surface-solid), var(--surface-solid)) padding-box,
     linear-gradient(135deg, var(--accent), var(--cyan) 50%, var(--accent)) border-box;
   border: 2px solid transparent;
-  box-shadow: 0 22px 44px -28px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(56, 189, 248, 0.08);
+  box-shadow: 0 22px 44px -28px rgba(17, 24, 39, 0.16), 0 0 0 6px rgba(21, 128, 61, 0.08);
 }
 
 .roster-feature-head {
@@ -146,10 +146,10 @@
   display: inline-block;
   padding: 5px 12px;
   border-radius: 6px;
-  background: rgba(56, 189, 248, 0.14);
+  background: rgba(21, 128, 61, 0.14);
   color: var(--warning);
   font-size: 11.5px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -161,7 +161,7 @@
 .roster-feature-head h3 {
   margin: 10px 0 0;
   font-size: clamp(19px, 3.4vw, 24px);
-  font-weight: 900;
+  font-weight: 700;
   color: var(--heading);
   overflow-wrap: anywhere;
 }
@@ -171,8 +171,8 @@
 }
 
 .roster-feature .roster-block {
-  border-color: rgba(56, 189, 248, 0.4);
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.05), var(--surface) 60%);
+  border-color: rgba(21, 128, 61, 0.4);
+  background: linear-gradient(180deg, rgba(21, 128, 61, 0.05), var(--surface) 60%);
 }
 
 /* ---------- Archive accordion ---------- */
@@ -198,15 +198,15 @@
 
 .roster-acc-item {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--surface);
   overflow: hidden;
   transition: all 0.3s ease-out;
 }
 
 .roster-acc-item.is-open {
-  border-color: rgba(56, 189, 248, 0.6);
-  box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.65);
+  border-color: rgba(21, 128, 61, 0.6);
+  box-shadow: 0 10px 24px -18px rgba(17, 24, 39, 0.16);
 }
 
 .roster-acc-toggle {
@@ -249,7 +249,7 @@
 
 .roster-acc-title strong {
   font-size: 14.5px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .roster-acc-title small {
@@ -308,7 +308,7 @@
   display: block;
   margin-bottom: 6px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-soft);
 }
 
@@ -345,12 +345,12 @@
   margin: 0;
   padding: 14px 16px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--surface);
 }
 
 .roster-fieldset.roster-midweek {
-  background: linear-gradient(180deg, rgba(29, 91, 255, 0.06), var(--surface) 70%);
+  background: linear-gradient(180deg, rgba(22, 101, 52, 0.06), var(--surface) 70%);
 }
 
 .roster-fieldset legend {
@@ -361,7 +361,7 @@
   max-width: 100%;
   padding: 0 6px;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--heading);
 }
 
@@ -396,7 +396,7 @@
 
 .roster-field label strong {
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--link);
 }
 
@@ -416,7 +416,7 @@
   height: 42px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 9px;
   background: var(--surface);
   font: inherit;
   font-size: 14px;
@@ -429,7 +429,7 @@
 .roster-form input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.24);
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.24);
 }
 
 .roster-submit {
@@ -451,20 +451,19 @@
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--cyan);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--surface);
   transition: all 0.3s ease-out;
 }
 
 .roster-card:hover {
-  box-shadow: 0 12px 26px -20px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 12px 26px -20px rgba(17, 24, 39, 0.16);
 }
 
 .roster-card.is-editing {
   border-color: var(--accent);
   border-left-color: var(--accent);
-  background: rgba(29, 91, 255, 0.05);
+  background: rgba(22, 101, 52, 0.05);
 }
 
 .roster-card-top {
@@ -481,7 +480,7 @@
   gap: 6px;
   min-width: 0;
   font-size: 14.5px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--heading);
 }
 
@@ -513,7 +512,7 @@
 .roster-card-summary dd {
   margin: 0;
   min-width: 0;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--link);
   text-align: right;
   overflow: hidden;

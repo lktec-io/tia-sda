@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ANNOUNCEMENT MODAL + POSTER LIGHTBOX (Midnight Glass)
+   ANNOUNCEMENT MODAL + POSTER LIGHTBOX (Sanctuary Green)
    Imported by AnnouncementModal.jsx itself, so it is styled everywhere the modal
    opens: the public Home feed AND the leader's Publisher preview.
    ========================================================================== */
@@ -10,9 +10,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(3, 7, 20, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(17, 24, 39, 0.55);
   animation: annBackdropIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -25,9 +23,10 @@
   max-height: calc(100vh - 48px);
   max-height: calc(100dvh - 48px);
   overflow: hidden;
-  border: 1px solid var(--glass-border);
+  border: 1px solid #DCE5DF;
   border-radius: var(--radius-card);
-  background: rgba(14, 26, 63, 0.94);
+  background: #fff;
+  color: var(--text);
   box-shadow: var(--shadow-lg);
   animation: annModalIn 0.45s var(--ease);
 }
@@ -51,20 +50,20 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  background: rgba(6, 13, 36, 0.7);
-  color: #fff;
+  border: 1px solid #DCE5DF;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
   cursor: pointer;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
 }
 
 .ann-modal-close:hover,
 .ann-modal-close:focus-visible {
   transform: rotate(90deg);
-  background: var(--accent);
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
 }
 
 /* Left panel: the whole poster over a blurred fill of itself */
@@ -72,8 +71,7 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 75% 20%, rgba(29, 91, 255, 0.4) 0%, transparent 45%),
-    linear-gradient(135deg, #060D24 0%, #0A1435 60%, #0F349C 100%);
+    linear-gradient(160deg, #F1F7F3 0%, #E3EFE7 100%);
 }
 
 .ann-modal-media-fill {
@@ -114,17 +112,15 @@
   height: 34px;
   padding: 0 12px;
   overflow: hidden;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  background: rgba(6, 13, 36, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 9px;
+  background: rgba(5, 46, 22, 0.78);
   color: #fff;
   font: inherit;
   font-size: 12.5px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   transition: background 0.2s ease-out;
 }
 
@@ -135,7 +131,7 @@
 
 .ann-modal-zoom:hover,
 .ann-modal-zoom:focus-visible {
-  background: var(--accent);
+  background: var(--green);
   outline: none;
 }
 
@@ -147,9 +143,7 @@
   display: grid;
   place-items: center;
   padding: 56px 16px 24px;
-  background: rgba(3, 7, 20, 0.95);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(3, 20, 10, 0.94);
   animation: annBackdropIn 0.25s ease-out;
 }
 
@@ -169,13 +163,12 @@
   max-width: 100%;
   max-height: 85vh;
   object-fit: contain;
-  border-radius: var(--radius);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+  border-radius: 9px;
 }
 
 .ann-lightbox-frame figcaption {
   max-width: 60ch;
-  color: var(--text-soft);
+  color: rgba(255, 255, 255, 0.8);
   font-size: 13px;
   font-weight: 600;
   text-align: center;
@@ -196,9 +189,9 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: var(--cyan);
+  color: var(--green);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -236,16 +229,17 @@
   height: 26px;
   padding: 0 11px 0 9px;
   border-radius: var(--radius-chip);
-  background: var(--accent);
-  color: #fff;
+  border: 1px solid #FDE68A;
+  background: #FFFBEB;
+  color: var(--amber);
   font-size: 10.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.1em;
 }
 
 .ann-modal-eyebrow {
   margin-bottom: 6px;
-  color: var(--cyan);
+  color: var(--emerald);
   font-size: 13px;
   font-style: italic;
   font-weight: 600;
@@ -253,9 +247,10 @@
 
 .ann-modal-title {
   margin-bottom: 16px;
-  font-size: clamp(22px, 2.4vw, 30px);
-  font-weight: 800;
+  font-size: clamp(21px, 2.4vw, 28px);
+  font-weight: 600;
   line-height: 1.2;
+  color: var(--heading);
 }
 
 /* "Imetumwa Lini" / "Tarehe ya Tukio" */
@@ -272,13 +267,13 @@
   min-width: 0;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 9px;
   background: var(--surface-tint);
 }
 
 .ann-modal-dates .is-event {
-  border-color: rgba(56, 189, 248, 0.4);
-  background: rgba(56, 189, 248, 0.08);
+  border-color: #FDE68A;
+  background: #FFFBEB;
 }
 
 .ann-modal-dates dt {
@@ -292,12 +287,12 @@
 }
 
 .ann-modal-dates dt svg {
-  color: var(--cyan);
+  color: var(--emerald);
 }
 
 .ann-modal-dates dd {
   margin: 4px 0 0;
-  color: #fff;
+  color: var(--heading);
   font-size: 14px;
   font-weight: 700;
 }
@@ -320,7 +315,7 @@
 }
 
 .ann-modal-meta svg {
-  color: var(--cyan);
+  color: var(--emerald);
 }
 
 .ann-modal-updated {

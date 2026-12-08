@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarIcon, ChurchIcon, ClockIcon } from './Icons';
+import { CalendarIcon, ChurchIcon, MegaphoneIcon } from './Icons';
 import { categorySwahili, latestUpdateLabel } from '../data/siteContent';
 import { cloudinaryBanner } from '../lib/cloudinary';
 import { formatDate, formatLongDate, toDate } from '../utils/format';
@@ -11,39 +11,39 @@ const EXCERPT_LENGTH = 160;
 const truncate = (text = '', length = EXCERPT_LENGTH) =>
   text.length > length ? `${text.slice(0, length).trimEnd()}…` : text;
 
-// 16:9 cinematic poster, or a glowing abstract church gradient with a vector icon.
+// Framed 16:9 poster, or a calm green placeholder with the church icon.
 function PosterCanvas({ imageUrl, category }) {
   const [failedUrl, setFailedUrl] = useState(null);
   const showImage = imageUrl && failedUrl !== imageUrl;
 
   return (
-    <div className={`announcement-poster ${showImage ? 'has-image' : ''}`}>
-      {showImage ? (
-        <img
-          src={imageUrl.startsWith('blob:') ? imageUrl : cloudinaryBanner(imageUrl, 800)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          onError={() => setFailedUrl(imageUrl)}
-        />
-      ) : (
-        <span className="announcement-poster-fallback" aria-hidden="true">
-          <span className="poster-orb poster-orb-gold" />
-          <span className="poster-orb poster-orb-blue" />
-          <span className="poster-icon">
-            <ChurchIcon width={34} height={34} />
+    <div className="announcement-frame">
+      <div className={`announcement-poster ${showImage ? 'has-image' : ''}`}>
+        {showImage ? (
+          <img
+            src={imageUrl.startsWith('blob:') ? imageUrl : cloudinaryBanner(imageUrl, 800)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedUrl(imageUrl)}
+          />
+        ) : (
+          <span className="announcement-poster-fallback" aria-hidden="true">
+            <span className="poster-icon">
+              <ChurchIcon width={30} height={30} />
+            </span>
+            <span className="poster-category">{category}</span>
           </span>
-          <span className="poster-category">{category}</span>
-        </span>
-      )}
+        )}
+      </div>
     </div>
   );
 }
 
 /**
- * Public announcement card — dark frosted glass, 16:9 poster, "Latest update" chip.
- * Used on the homepage (clickable via `onOpen`) and as the publisher's live preview
- * (no `onOpen` → static), so both render exactly the same canvas.
+ * Church announcement card: "TANGAZO LA KANISA • ANNOUNCEMENT" header strip with a
+ * megaphone and a Space Mono date stamp, a framed poster, then the post itself.
+ * Used on the homepage (clickable via `onOpen`) and as the publisher's live preview.
  */
 export default function PublicAnnouncementCard({ announcement, onOpen }) {
   const content = announcement.content || '';
@@ -59,12 +59,20 @@ export default function PublicAnnouncementCard({ announcement, onOpen }) {
         .filter(Boolean)
         .join(' ')}
     >
-      {announcement.isNew && (
-        <span className="new-chip">
-          <span className="pulse-dot" aria-hidden="true" />
-          {latestUpdateLabel}
+      <header className="announcement-strip">
+        <span className="announcement-strip-label">
+          <MegaphoneIcon width={15} height={15} />
+          <span>
+            <span lang="sw">TANGAZO LA KANISA</span> • ANNOUNCEMENT
+          </span>
         </span>
-      )}
+        <time
+          className="announcement-stamp font-mono"
+          dateTime={publishedDate ? publishedDate.toISOString() : undefined}
+        >
+          {formatDate(publishedDate)}
+        </time>
+      </header>
 
       <PosterCanvas imageUrl={announcement.imageUrl} category={category} />
 
@@ -74,30 +82,13 @@ export default function PublicAnnouncementCard({ announcement, onOpen }) {
             {category}
             {categorySwahili[category] && <em lang="sw"> · {categorySwahili[category]}</em>}
           </span>
-        </div>
-
-        <dl className="announcement-dates">
-          <div>
-            <dt>
-              <ClockIcon width={13} height={13} />
-              <span lang="sw">Imetumwa Lini:</span>
-            </dt>
-            <dd>
-              <time dateTime={publishedDate ? publishedDate.toISOString() : undefined}>{formatDate(publishedDate)}</time>
-            </dd>
-          </div>
-          {eventDate && (
-            <div className="is-event">
-              <dt>
-                <CalendarIcon width={13} height={13} />
-                <span lang="sw">Tarehe ya Tukio:</span>
-              </dt>
-              <dd>
-                <time dateTime={eventDate.toISOString()}>{formatLongDate(eventDate)}</time>
-              </dd>
-            </div>
+          {announcement.isNew && (
+            <span className="new-chip">
+              <span className="pulse-dot" aria-hidden="true" />
+              {latestUpdateLabel}
+            </span>
           )}
-        </dl>
+        </div>
 
         <h3>
           {clickable ? (
@@ -110,13 +101,29 @@ export default function PublicAnnouncementCard({ announcement, onOpen }) {
         </h3>
 
         <p>{truncate(content)}</p>
-        <span className="announcement-issuer">{issuerOf(announcement)}</span>
 
-        {clickable && (
-          <span className="announcement-more" aria-hidden="true">
-            Read full announcement
-          </span>
+        {eventDate && (
+          <dl className="announcement-dates">
+            <div className="is-event">
+              <dt>
+                <CalendarIcon width={13} height={13} />
+                <span lang="sw">Tarehe ya Tukio:</span>
+              </dt>
+              <dd>
+                <time dateTime={eventDate.toISOString()}>{formatLongDate(eventDate)}</time>
+              </dd>
+            </div>
+          </dl>
         )}
+
+        <footer className="announcement-foot">
+          <span className="announcement-issuer">{issuerOf(announcement)}</span>
+          {clickable && (
+            <span className="announcement-more" aria-hidden="true">
+              Read more →
+            </span>
+          )}
+        </footer>
       </div>
     </article>
   );

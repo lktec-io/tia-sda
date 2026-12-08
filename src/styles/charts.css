@@ -41,7 +41,7 @@
 
 .donut-center strong {
   font-size: 26px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.1;
   color: var(--heading);
   font-variant-numeric: tabular-nums;
@@ -50,7 +50,7 @@
 .donut-center span {
   max-width: 70%;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -107,7 +107,7 @@
   flex-direction: column;
   align-items: flex-end;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--heading);
   font-variant-numeric: tabular-nums;
 }
@@ -139,16 +139,16 @@
   font-family: var(--font);
   font-size: 11px;
   font-weight: 700;
-  fill: #94a3b8;
+  fill: #6B7280;
 }
 
 .growth-bar {
-  fill: rgba(56, 189, 248, 0.35);
+  fill: rgba(21, 128, 61, 0.35);
   transition: fill 0.3s ease-out;
 }
 
 .growth-bar:hover {
-  fill: rgba(56, 189, 248, 0.6);
+  fill: rgba(21, 128, 61, 0.6);
 }
 
 .growth-line {
@@ -196,7 +196,7 @@
   width: 10px;
   height: 12px;
   border-radius: 2px;
-  background: rgba(56, 189, 248, 0.5);
+  background: rgba(21, 128, 61, 0.5);
 }
 
 /* ---------- Interactive donut ---------- */
@@ -237,7 +237,7 @@
   padding: 6px 8px;
   margin: -6px -8px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 9px;
   background: transparent;
   font: inherit;
   color: inherit;
@@ -251,8 +251,8 @@
 }
 
 .donut-legend-btn[aria-pressed='true'] {
-  border-color: rgba(56, 189, 248, 0.6);
-  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(21, 128, 61, 0.6);
+  background: rgba(21, 128, 61, 0.08);
 }
 
 .donut-legend-btn .donut-legend-label {
@@ -275,22 +275,22 @@
 
 .growth-bar.is-hover,
 .growth-bar.is-active {
-  fill: rgba(56, 189, 248, 0.85);
+  fill: rgba(21, 128, 61, 0.85);
 }
 
 .growth-bar.is-dimmed {
-  fill: rgba(56, 189, 248, 0.2);
+  fill: rgba(21, 128, 61, 0.2);
 }
 
 .growth-selected {
-  fill: rgba(29, 91, 255, 0.1);
-  stroke: rgba(56, 189, 248, 0.55);
+  fill: rgba(22, 101, 52, 0.1);
+  stroke: rgba(21, 128, 61, 0.55);
   stroke-width: 1;
 }
 
 .growth-axis.is-active {
   fill: var(--heading);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .growth-point {
@@ -299,13 +299,13 @@
 
 .growth-tip rect {
   fill: var(--midnight-2);
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 6px 10px rgba(17, 24, 39, 0.16));
 }
 
 .growth-tip-title {
   font-family: var(--font);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   fill: var(--cyan);
 }
 
@@ -320,7 +320,7 @@
   margin-left: auto;
   font-weight: 600;
   font-style: italic;
-  color: #94a3b8;
+  color: #6B7280;
 }
 
 /* ---------- Engagement chart (grouped bars) ---------- */
@@ -380,7 +380,7 @@
 
 .engagement-legend small {
   font-weight: 600;
-  color: #94a3b8;
+  color: #6B7280;
 }
 
 .engagement-key {

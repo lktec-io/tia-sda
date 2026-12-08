@@ -6,14 +6,13 @@
  *  - Page navigations: network first; when offline, the cached app shell is served.
  *  - Photos in /assets/ (the student photos, posters…): NETWORK FIRST. A replaced
  *    photo always shows on the next refresh; the cached copy is only an offline
- *    fallback. (The student photos are also imported through Vite, so each new
- *    photo gets a brand-new hashed URL — e.g. /assets/tucasa1-Bx9f2a.jpg.)
+ *    fallback. (Photos are /assets/tucasa1.jpg … tucasa9.jpg and open-bible.jpg.)
  *  - Video (choir.mp4) is never touched: range requests go straight to the network.
  *  - Hashed Vite build files (/assets/*.js|css|woff2): cache first (immutable).
  *  - Logo + manifest: stale-while-revalidate.
- * CACHE_VERSION v3 discards every v2 cache (including any stale photo) on activate.
+ * CACHE_VERSION v4 discards every older cache (including any stale photo) on activate.
  */
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const SHELL_CACHE = `tucasa-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `tucasa-assets-${CACHE_VERSION}`;
 const IMAGE_CACHE = `tucasa-images-${CACHE_VERSION}`;

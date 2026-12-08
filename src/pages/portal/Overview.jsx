@@ -17,27 +17,8 @@ import {
   UserIcon,
   WalletIcon
 } from '../../components/Icons';
-import {
-  canonicalArea,
-  feeStatusInfo,
-  formatAcademicLevel,
-  formatCourse,
-  formatRole,
-  formatTZS,
-  formatYear,
-  getAcademicLevel,
-  getHouseNumber,
-  ministryLabel
-} from '../../data/constants';
+import { canonicalArea, formatCourse, formatYear, getHouseNumber, ministryLabel } from '../../data/constants';
 import { formatLongDate } from '../../utils/format';
-
-const ROLE_SUMMARY = {
-  reader: 'You follow TUCASA TIA Mbeya programs and public announcements as part of our wider network.',
-  member: 'You are an active student member of TUCASA TIA Mbeya with full fellowship access.',
-  associate: 'You are connected as an alumni or supporter of the TUCASA TIA Mbeya fellowship.',
-  treasurer: 'You serve as the church treasurer. Record tithes and offerings from the Treasury (Hazina) in the menu.',
-  leader: 'You serve on the TUCASA TIA Mbeya leadership team. Manage members and publish updates from the Command Center.'
-};
 
 /**
  * /dashboard: leaders and the treasurer get the executive dashboard; everyone else
@@ -49,8 +30,7 @@ export default function Overview() {
 }
 
 function MemberOverview() {
-  const { userProfile, feedRole, feeStatus } = useAuth();
-  const fee = feeStatusInfo(feeStatus);
+  const { userProfile, feeStatus } = useAuth();
   const { announcements, recentCount, status } = useRoleAnnouncements();
 
   const latest = announcements.slice(0, 3);
@@ -62,11 +42,9 @@ function MemberOverview() {
   const snapshot = [
     { icon: PhoneIcon, label: 'Phone', value: userProfile?.phone || '—' },
     { icon: MapPinIcon, label: 'Residence', value: location || '—' },
-    { icon: BookIcon, label: 'Academic Level', value: formatAcademicLevel(getAcademicLevel(academic), { long: true }) },
     { icon: BookIcon, label: 'Course', value: formatCourse(academic) },
     { icon: BookIcon, label: 'Year of Study', value: formatYear(academic?.yearOfStudy) },
     { icon: HeartIcon, label: 'Ministry Wing', value: ministryLabel(userProfile?.ministryWing) },
-    { icon: WalletIcon, label: 'Membership Fee', value: `${fee.label} · ${formatTZS(fee.amount)}` },
     { icon: UserIcon, label: 'Member Since', value: formatLongDate(userProfile?.createdAt) }
   ];
 
@@ -75,26 +53,18 @@ function MemberOverview() {
       <WelcomeCard
         name={userProfile?.fullName}
         photoUrl={userProfile?.profilePictureUrl}
-        roleLabel={formatRole(userProfile)}
-        eyebrow="Member Workspace"
-        summary={ROLE_SUMMARY[userProfile?.role] || ROLE_SUMMARY[feedRole] || ROLE_SUMMARY.member}
         actions={[
           { to: '/dashboard/roster', label: 'Worship Roster', icon: CalendarIcon },
           { to: '/dashboard/giving', label: 'My Giving', icon: WalletIcon },
           { to: '/dashboard/announcements', label: 'Updates', icon: MegaphoneIcon, badge: recentCount }
         ]}
-      >
-        <span className={`badge ${fee.value === 'fully_paid' ? 'badge-success' : fee.value === 'unpaid' ? 'badge-warning' : ''}`}>
-          Fee: {fee.label}
-        </span>
-      </WelcomeCard>
+      />
 
-      {/* Fee arc ring beside the engagement bar graph (stacks on narrow screens). */}
+      {/* Fee ring beside the engagement graph (one column on phones). */}
       <div className="insight-row">
         <FeeTracker status={feeStatus} />
         <EngagementPanel uid={userProfile?.uid} />
       </div>
-
 
       <div className="overview-grid">
         <section className="panel">

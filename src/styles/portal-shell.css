@@ -1,8 +1,8 @@
 /* ==========================================================================
-   PORTAL SHELL — Midnight Glass workspace
-   One frosted sidebar · one 60px frosted top bar · one 64px phone tab bar,
-   over the same midnight canvas and electric glows as the public website.
-   Geometry: cards & modals 14px · buttons, inputs & nav items 8px · badges 6px.
+   PORTAL SHELL — Sanctuary Green workspace
+   One white sidebar · one 60px white top bar · one floating 9px phone tab bar,
+   on the #F4F7F5 canvas. Cards 14px with one uniform 1px #DCE5DF border ·
+   buttons, inputs, bars & nav items 9px · badges 6px. Flat (no button shadows).
    Motion: cubic-bezier(0.16, 1, 0.3, 1), transform/opacity only.
    (The public website does not load this file.)
    ========================================================================== */
@@ -13,7 +13,7 @@
   --shell-topbar: 60px;
   --shell-tabbar: 64px;
   --card-radius: 14px;
-  --control-radius: 8px;
+  --control-radius: 9px;
   --chip-radius: 6px;
   --card-shadow: none;
 
@@ -23,7 +23,7 @@
   min-height: 100dvh;
   max-width: 100%;
   overflow-x: clip;
-  background: transparent; /* the glowing midnight canvas on <body> shows through */
+  background: var(--canvas);
 }
 
 /* ---------- Sidebar (desktop) / drawer (phones) ---------- */
@@ -37,10 +37,8 @@
   height: 100dvh;
   min-width: 0;
   overflow: hidden;
-  background: rgba(10, 20, 53, 0.55);
-  border-right: 1px solid var(--glass-border);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: #fff;
+  border-right: 1px solid var(--line);
 }
 
 .shell-brand {
@@ -129,7 +127,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--cyan);
+  color: var(--text-muted);
 }
 
 .shell-link {
@@ -175,9 +173,8 @@
 }
 
 .shell-link.is-active {
-  background: var(--accent);
+  background: var(--green);
   color: #fff;
-  box-shadow: 0 10px 22px -12px rgba(29, 91, 255, 0.9);
 }
 
 .shell-link.is-active svg {
@@ -185,7 +182,7 @@
 }
 
 .shell-link:focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--emerald);
   outline-offset: 2px;
 }
 
@@ -248,10 +245,8 @@
   gap: 12px;
   height: var(--shell-topbar);
   padding: 0 24px;
-  background: rgba(6, 13, 36, 0.72);
-  border-bottom: 1px solid var(--glass-border);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid var(--line);
 }
 
 .shell-title {
@@ -259,7 +254,7 @@
   margin: 0;
   overflow: hidden;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--heading);
   white-space: nowrap;
@@ -292,13 +287,13 @@
   max-width: 110px;
   padding: 0 10px;
   overflow: hidden;
-  border: 1px solid rgba(29, 91, 255, 0.45);
+  border: 1px solid #CFE3D6;
   border-radius: var(--chip-radius);
-  background: var(--accent-soft);
+  background: var(--green-soft);
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--cyan-light);
+  color: var(--green);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -395,17 +390,11 @@
   border-radius: var(--card-radius);
 }
 
-/* Frosted-glass cards: translucent fill + 1px glass border over the glowing canvas.
-   (No per-card backdrop blur: a fixed drawer or menu inside a card must never be
-   trapped by the containing block that backdrop-filter creates.) */
+/* Crisp white cards: one uniform 1px #DCE5DF border, no coloured edge stripes. */
 .shell :is(.panel, .metric, .exec-kpi, .exec-action, .welcome-card, .fee-card, .tr-metric, .directory-card, .roster-card, .post, .published-item) {
-  border: 1px solid var(--glass-border);
-  background-color: var(--surface);
-  box-shadow: var(--card-shadow);
-}
-
-.shell .welcome-card {
-  border-left: 4px solid var(--accent);
+  border: 1px solid #DCE5DF;
+  background-color: #fff;
+  box-shadow: none;
 }
 
 .shell :is(.btn, .icon-btn, .btn-sm, .welcome-action, .view-toggle, .tr-chip, .tr-pill, .tr-preset, .active-chip, .ss-trigger, .ss-panel),
@@ -464,7 +453,7 @@
     z-index: 60;
     width: 300px;
     max-width: 82vw;
-    background: rgba(10, 20, 53, 0.94);
+    background: #fff;
     box-shadow: none;
     visibility: hidden;
     transform: translate3d(-100%, 0, 0);
@@ -477,7 +466,7 @@
   .is-drawer-open .shell-sidebar {
     visibility: visible;
     transform: none;
-    box-shadow: 24px 0 48px -12px rgba(0, 0, 0, 0.45);
+    box-shadow: 24px 0 48px -16px rgba(17, 24, 39, 0.25);
   }
 
   .shell-close {
@@ -490,7 +479,7 @@
     z-index: 55;
     display: block;
     border: none;
-    background: rgba(6, 13, 36, 0.55);
+    background: rgba(17, 24, 39, 0.4);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.4s var(--shell-ease);
@@ -512,24 +501,24 @@
   }
 
   .shell-content {
-    padding: 20px 16px 88px;
+    padding: 16px 14px calc(var(--shell-tabbar) + 32px + env(safe-area-inset-bottom));
   }
 
   .shell-tabbar {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
     z-index: 50;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     box-sizing: border-box;
-    height: calc(var(--shell-tabbar) + env(safe-area-inset-bottom));
-    padding: 0 6px env(safe-area-inset-bottom);
-    background: rgba(6, 13, 36, 0.86);
-    border-top: 1px solid var(--glass-border);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    height: var(--shell-tabbar);
+    padding: 0 4px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    box-shadow: 0 10px 28px -14px rgba(20, 83, 45, 0.3);
   }
 
   .shell-tab {
@@ -567,12 +556,12 @@
   }
 
   .shell-tab.is-active .shell-tab-icon {
-    background: var(--accent);
+    background: var(--green);
     color: #fff;
   }
 
   .shell-tab:focus-visible {
-    outline: 2px solid var(--cyan);
+    outline: 2px solid var(--emerald);
     outline-offset: -4px;
   }
 
@@ -582,7 +571,7 @@
     right: 10px;
     width: 8px;
     height: 8px;
-    border: 2px solid var(--midnight);
+    border: 2px solid #fff;
     border-radius: 50%;
     background: var(--danger);
   }

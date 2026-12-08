@@ -37,11 +37,11 @@
 .ss-trigger:focus-visible,
 .ss.is-open .ss-trigger {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.24);
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.24);
 }
 
 .ss-trigger.is-placeholder .ss-value {
-  color: #94a3b8;
+  color: #6B7280;
 }
 
 .ss-value {
@@ -117,14 +117,14 @@
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: 9px;
   outline: none;
   box-shadow: none;
 }
 
 .ss .ss-filter input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(29, 91, 255, 0.19);
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.19);
 }
 
 .ss-list {
@@ -157,7 +157,7 @@
 
 .ss-option.is-selected {
   color: var(--link);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .ss-option svg {

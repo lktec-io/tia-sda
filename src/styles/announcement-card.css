@@ -1,88 +1,114 @@
 /* ==========================================================================
-   PUBLIC ANNOUNCEMENT CARD — dark frosted glass, shared by the homepage
-   showcase and the publisher's live preview. Designed for a dark backdrop
-   (.announcements-showcase on the homepage, .announcement-stage elsewhere).
+   CHURCH ANNOUNCEMENT CARD — white card, uniform 1px #DCE5DF border,
+   "TANGAZO LA KANISA • ANNOUNCEMENT" header strip with a Space Mono date
+   stamp, a framed poster and a weight-600 title. Shared by the homepage and
+   the publisher's live preview (.announcement-stage). Mobile first.
    ========================================================================== */
 
 .announcement-card,
 .public-announcement-card {
   position: relative;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  max-width: 100%;
   overflow: hidden;
+  border: 1px solid #DCE5DF;
   border-radius: 14px;
-  /* Deeper navy glass for stronger text contrast; blur and the gold-amber
-     hover/focus stroke are unchanged. */
-  background: rgba(6, 13, 36, 0.55);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.7);
-  color: #e2e8f0;
-  transition:
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  background: #fff;
+  color: var(--text);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.announcement-card.is-clickable {
+  cursor: pointer;
 }
 
 .announcement-card.is-clickable:hover,
 .announcement-card.is-clickable:has(.announcement-open:focus-visible) {
-  transform: translateY(-8px) scale(1.02);
-  border-color: rgba(56, 189, 248, 0.45);
-  animation: cardGlow 2.4s ease-in-out infinite;
+  border-color: #B9CEC0;
+  box-shadow: 0 14px 30px -20px rgba(20, 83, 45, 0.35);
+  transform: translateY(-2px);
 }
 
-@keyframes cardGlow {
-  0%, 100% {
-    box-shadow:
-      0 28px 60px -24px rgba(0, 0, 0, 0.8),
-      0 0 0 1px rgba(200, 155, 60, 0.18),
-      0 0 24px -4px rgba(200, 155, 60, 0.25);
-  }
-  50% {
-    box-shadow:
-      0 28px 60px -24px rgba(0, 0, 0, 0.8),
-      0 0 0 1px rgba(200, 155, 60, 0.35),
-      0 0 38px -2px rgba(200, 155, 60, 0.4);
-  }
+.announcement-card:has(.announcement-open:focus-visible) {
+  outline: 2px solid var(--emerald);
+  outline-offset: 3px;
 }
 
-.announcement-card.is-new {
-  border-color: rgba(56, 189, 248, 0.35);
+/* ---------- Header strip ---------- */
+.announcement-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 14px;
+  background: #F1F6F3;
+  border-bottom: 1px solid #DCE5DF;
 }
 
-/* ---------- 16:9 poster canvas ---------- */
+.announcement-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--green);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.announcement-strip-label svg {
+  flex-shrink: 0;
+}
+
+.announcement-strip-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.announcement-stamp {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid #DCE5DF;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- Poster frame ---------- */
+.announcement-frame {
+  padding: 12px 12px 0;
+}
+
 .announcement-poster {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--midnight-2);
+  border: 1px solid #DCE5DF;
+  border-radius: 9px;
+  background: #EEF4F0;
 }
 
 .announcement-poster img {
   width: 100%;
   height: 100%;
+  max-width: 100%;
   object-fit: cover;
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.5s var(--ease);
 }
 
 .announcement-card.is-clickable:hover .announcement-poster img {
-  transform: scale(1.06);
+  transform: scale(1.03);
 }
 
-/* Fade the poster into the glass body */
-.announcement-poster::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 40%;
-  background: linear-gradient(to bottom, transparent, rgba(6, 13, 36, 0.65));
-  pointer-events: none;
-}
-
-/* Glowing abstract church gradient fallback */
 .announcement-poster-fallback {
   position: absolute;
   inset: 0;
@@ -91,140 +117,98 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 120%, rgba(29, 91, 255, 1) 0%, transparent 60%),
-    linear-gradient(160deg, var(--midnight-2) 0%, var(--midnight-2) 55%, #14365a 100%);
-}
-
-.poster-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(36px);
-  animation: orbDrift 9s ease-in-out infinite alternate;
-}
-
-.poster-orb-gold {
-  width: 55%;
-  aspect-ratio: 1;
-  top: -20%;
-  right: -10%;
-  background: rgba(56, 189, 248, 0.45);
-}
-
-.poster-orb-blue {
-  width: 60%;
-  aspect-ratio: 1;
-  bottom: -30%;
-  left: -15%;
-  background: rgba(96, 165, 250, 0.35);
-  animation-delay: -4s;
-}
-
-@keyframes orbDrift {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(-12%, 10%) scale(1.15); }
+  background: linear-gradient(160deg, #F1F7F3 0%, #E3EFE7 100%);
 }
 
 .poster-icon {
-  position: relative;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--cyan);
-  box-shadow: 0 0 30px rgba(56, 189, 248, 0.35), inset 0 0 18px rgba(56, 189, 248, 0.15);
+  border: 1px solid #CFE3D6;
+  background: #fff;
+  color: var(--green);
 }
 
 .poster-category {
-  position: relative;
-  color: #BAE6FD;
+  color: var(--green);
   font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-/* ---------- Glass body ---------- */
+/* ---------- Body ---------- */
 .announcement-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   flex: 1;
-  padding: 20px 22px 22px;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 14px 16px;
 }
 
 .announcement-top {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .announcement-badge {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   height: 24px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  background: rgba(56, 189, 248, 0.1);
-  color: #BAE6FD;
+  padding: 0 9px;
+  overflow: hidden;
+  border: 1px solid #CFE3D6;
+  border-radius: 6px;
+  background: var(--green-soft);
+  color: var(--green);
   font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .announcement-badge em {
-  margin-left: 4px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  margin-left: 3px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0;
   text-transform: none;
-  color: #cbd5e1;
-}
-
-.announcement-date {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #94a3b8;
-}
-
-.announcement-date svg {
-  color: var(--cyan);
 }
 
 .announcement-card h3 {
-  color: #ffffff;
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.3;
+  color: var(--heading);
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.announcement-card h3,
+.announcement-card .announcement-open {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .announcement-card p {
-  color: #c3cdd9;
+  color: var(--text-muted);
   font-size: 14.5px;
-  line-height: 1.65;
+  line-height: 1.6;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-/* Stretched title button: the whole card opens the announcement modal. */
-.announcement-card.is-clickable {
-  cursor: pointer;
-}
-
+/* Stretched title button: the whole card opens the modal. */
 .announcement-open {
   all: unset;
-  cursor: pointer;
   color: inherit;
+  cursor: pointer;
 }
 
 .announcement-open::after {
@@ -234,128 +218,18 @@
   z-index: 1;
 }
 
-.announcement-card:has(.announcement-open:focus-visible) {
-  outline: 2px solid var(--cyan);
-  outline-offset: 3px;
-}
-
-.announcement-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  align-self: flex-start;
-  margin-top: 2px;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--cyan);
-  transition: gap 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.announcement-card.is-clickable:hover .announcement-more {
-  gap: 10px;
-}
-
-/* ---------- "Latest update" chip ---------- */
-.new-chip {
-  pointer-events: none;
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: calc(100% - 24px);
-  padding: 5px 11px 5px 9px;
-  border-radius: var(--radius-pill);
-  border: 1px solid rgba(56, 189, 248, 0.55);
-  background: rgba(6, 13, 36, 0.8);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #BAE6FD;
-  font-size: 10.5px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45);
-}
-
-.pulse-dot {
-  position: relative;
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.pulse-dot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: pulseRing 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes pulseRing {
-  0% { transform: scale(1); opacity: 0.7; }
-  100% { transform: scale(2.8); opacity: 0; }
-}
-
-/* ---------- Dark stage for previews outside the homepage ---------- */
-.announcement-stage {
-  padding: 22px;
-  border-radius: var(--radius-card);
-  background:
-    radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
-    radial-gradient(circle at 10% 90%, rgba(96, 165, 250, 0.18) 0%, transparent 50%),
-    linear-gradient(160deg, var(--midnight-2) 0%, var(--midnight-2) 50%, var(--midnight-2) 100%);
-}
-
-.announcement-stage-label {
-  display: block;
-  margin-bottom: 12px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #94a3b8;
-}
-
-/* Stage + card never let long titles or posters leak past the frame. */
-.announcement-stage {
-  box-sizing: border-box;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.announcement-card h3,
-.announcement-card .announcement-open {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.announcement-poster img {
-  max-width: 100%;
-}
-
-/* ---------- Dual timestamps + issuing office ---------- */
 .announcement-dates {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 4px 14px;
   margin: 0;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .announcement-dates div {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
   min-width: 0;
 }
@@ -364,46 +238,119 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 .announcement-dates dt svg {
-  color: var(--cyan);
+  color: var(--amber);
 }
 
 .announcement-dates dd {
   margin: 0;
-  font-weight: 800;
-  color: #e2e8f0;
+  color: var(--amber);
+  font-weight: 700;
 }
 
-.announcement-dates .is-event dd {
-  color: #BAE6FD;
+.announcement-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #EDF2EE;
 }
 
 .announcement-issuer {
-  align-self: flex-start;
-  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #94a3b8;
 }
 
-/* ---------- Grid / List layouts (homepage toolbar toggle) ---------- */
+.announcement-more {
+  flex-shrink: 0;
+  color: var(--emerald);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- "Latest update" chip ---------- */
+.new-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 9px;
+  overflow: hidden;
+  border: 1px solid #FDE68A;
+  border-radius: 6px;
+  background: #FFFBEB;
+  color: var(--amber);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pulse-dot {
+  position: relative;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber-light);
+}
+
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--amber-light);
+  animation: pulseRing 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* ---------- Preview stage (publisher) ---------- */
+.announcement-stage {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--canvas);
+}
+
+.announcement-stage-label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Grid / List layouts ---------- */
 .announcement-layout.is-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
-}
-
-.announcement-layout.is-grid .announcement-card {
-  border-radius: 4px;
 }
 
 .announcement-layout.is-list {
@@ -412,41 +359,48 @@
   gap: 12px;
 }
 
+/* List: strip on top, then a small thumbnail beside the text. */
 .announcement-layout.is-list .announcement-card {
-  flex-direction: row;
-  align-items: stretch;
-  border-radius: 4px;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.announcement-layout.is-list .announcement-strip {
+  grid-column: 1 / -1;
+}
+
+.announcement-layout.is-list .announcement-frame {
+  padding: 12px 0 12px 12px;
 }
 
 .announcement-layout.is-list .announcement-poster {
-  flex: 0 0 clamp(120px, 26%, 220px);
-  aspect-ratio: auto;
-  min-height: 100%;
-}
-
-.announcement-layout.is-list .announcement-poster img {
-  position: absolute;
-  inset: 0;
+  aspect-ratio: 1;
 }
 
 .announcement-layout.is-list .poster-icon {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
 }
 
 .announcement-layout.is-list .poster-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
+}
+
+.announcement-layout.is-list .poster-category,
+.announcement-layout.is-list .announcement-dates,
+.announcement-layout.is-list .announcement-foot {
+  display: none;
 }
 
 .announcement-layout.is-list .announcement-body {
-  min-width: 0;
   gap: 6px;
-  padding: 14px 18px;
+  padding: 12px 14px;
 }
 
 .announcement-layout.is-list .announcement-card h3 {
-  font-size: 16.5px;
+  font-size: 15.5px;
 }
 
 .announcement-layout.is-list .announcement-card p {
@@ -458,57 +412,36 @@
   line-height: 1.5;
 }
 
-.announcement-layout.is-list .announcement-more,
-.announcement-layout.is-list .announcement-issuer {
-  display: none;
-}
+@media (min-width: 640px) {
+  .announcement-layout.is-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+  }
 
-.announcement-layout.is-list .new-chip {
-  top: 8px;
-  left: 8px;
-  max-width: calc(clamp(120px, 26%, 220px) - 16px);
-  padding: 3px 8px 3px 7px;
-  font-size: 9px;
-}
+  .announcement-layout.is-list .announcement-card {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
 
-.announcement-layout.is-list .announcement-card.is-clickable:hover,
-.announcement-layout.is-list .announcement-card.is-clickable:has(.announcement-open:focus-visible) {
-  transform: translateX(4px);
-}
-
-.announcement-layout.is-list .announcement-card.is-clickable:hover .announcement-poster img {
-  transform: none;
-}
-
-@media (max-width: 560px) {
   .announcement-layout.is-list .announcement-poster {
-    flex-basis: 88px;
+    aspect-ratio: 16 / 10;
   }
 
-  .announcement-layout.is-list .new-chip {
-    display: none;
+  .announcement-strip,
+  .announcement-body {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
-  .announcement-layout.is-list .announcement-card p {
-    -webkit-line-clamp: 1;
-  }
-
-  .announcement-layout.is-list .announcement-body {
-    padding: 12px 14px;
+  .announcement-frame {
+    padding: 14px 16px 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .announcement-card.is-clickable:hover {
     transform: none;
-    animation: none;
   }
 
-  .announcement-layout.is-list .announcement-card.is-clickable:hover {
-    transform: none;
-  }
-
-  .poster-orb,
   .pulse-dot::after {
     animation: none;
   }

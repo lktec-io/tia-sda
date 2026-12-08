@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import BrandLogo from '../components/BrandLogo';
 import AnnouncementModal from '../components/AnnouncementModal';
 import PublicAnnouncementCard from '../components/PublicAnnouncementCard';
 import {
@@ -11,7 +11,7 @@ import {
   CalendarIcon,
   CheckIcon,
   ChurchIcon,
-  ClockIcon,
+  CloseIcon,
   HeartIcon,
   InstagramIcon,
   MusicIcon,
@@ -25,14 +25,15 @@ import {
   album,
   choirChannels,
   churchIdentity,
-  heroMotto,
-  heroSlides,
   fellowshipUpdates,
+  galleryPhotos,
+  heroSlides,
+  highlightCards,
+  openBible,
   sabbathGuidelines,
   sabbathSchedule,
   shopifyStoreUrl,
   swahiliLabels,
-  highlightCards,
   welfarePrograms
 } from '../data/siteContent';
 import { useAuth } from '../context/AuthContext';
@@ -45,11 +46,15 @@ import '../styles/home.css';
 
 const MAX_ANNOUNCEMENTS = 6;
 const FEED_RECHECK_MS = 60 * 1000;
+const IDENTITY_INTERVAL_MS = 5000;
+const SWIPE_PX = 40;
 
 const CHANNEL_ICONS = {
   instagram: InstagramIcon,
   youtube: YouTubeIcon
 };
+
+const prefersReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
 // Swahili sub-label rendered in soft italics beneath an English heading.
 function Sw({ children, className = '' }) {
@@ -63,11 +68,9 @@ function Sw({ children, className = '' }) {
 function AnnouncementSkeleton() {
   return (
     <div className="announcement-card is-skeleton" aria-hidden="true">
-      <div className="announcement-poster skeleton" />
+      <div className="announcement-strip skeleton" />
       <div className="announcement-body">
-        <div className="skeleton skeleton-badge" />
         <div className="skeleton skeleton-title" />
-        <div className="skeleton skeleton-line" />
         <div className="skeleton skeleton-line" />
         <div className="skeleton skeleton-line short" />
       </div>
@@ -76,10 +79,8 @@ function AnnouncementSkeleton() {
 }
 
 /**
- * Shared slideshow clock for the hero photos AND the Bible Verse card.
- * Every `interval` ms the next slide becomes active. `starts[i]` counts how often
- * slide i has become active (part of its React key), so a returning photo remounts
- * and replays its entrance while the outgoing one finishes undisturbed.
+ * Hero photo clock. Every `interval` ms the next slide becomes active; `starts[i]`
+ * (part of the React key) lets a returning photo replay its entrance.
  */
 function useHeroSlideshow(slides, interval) {
   const [slide, setSlide] = useState(() => ({
@@ -87,9 +88,7 @@ function useHeroSlideshow(slides, interval) {
     previous: null,
     starts: slides.map((_, i) => (i === 0 ? 1 : 0))
   }));
-  const [animated] = useState(
-    () => slides.length > 1 && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  );
+  const [animated] = useState(() => slides.length > 1 && !prefersReducedMotion());
 
   useEffect(() => {
     if (!animated) return undefined;
@@ -104,7 +103,6 @@ function useHeroSlideshow(slides, interval) {
     return () => clearInterval(timer);
   }, [animated, slides.length, interval]);
 
-  // The list can shrink when a photo fails to load: keep indices inside it.
   const count = Math.max(1, slides.length);
   return {
     slide: {
@@ -116,11 +114,7 @@ function useHeroSlideshow(slides, interval) {
   };
 }
 
-/**
- * Hero slides whose photo actually loads. Each upcoming photo is probed one slide
- * ahead (never the whole set up front); any that fails is dropped, so a missing
- * photo never shows as a blank or broken slide.
- */
+/** Hero slides whose photo loads; each upcoming photo is probed one slide ahead. */
 function useWorkingSlides(slides) {
   const [failed, setFailed] = useState(() => new Set());
   const probed = useRef(new Set());
@@ -137,11 +131,7 @@ function useWorkingSlides(slides) {
   return { working, probe };
 }
 
-/**
- * Full-bleed student photos, sliding right-to-left (transform-only animations).
- * Only the visible, leaving and next photos get a background image, so a first
- * visit downloads one photo instead of the whole set.
- */
+/** Full-bleed photos; only the visible, leaving and next ones get an image. */
 function HeroSlideshow({ slides, slide, animated }) {
   return (
     <div className="hero-slides">
@@ -164,35 +154,7 @@ function HeroSlideshow({ slides, slide, animated }) {
   );
 }
 
-/**
- * The verse on the Bible Verse card, locked to the hero photo's index: all verses
- * share one grid cell (the card keeps the height of the longest one) and the active
- * verse cross-fades in whenever the photo changes.
- */
-function VerseStack({ slides, slide }) {
-  return (
-    <div className="verse-stack">
-      {slides.map((item, index) => {
-        const state = index === slide.active ? 'is-active' : index === slide.previous ? 'is-leaving' : '';
-        return (
-          <blockquote key={item.ref} className={`verse ${state}`.trim()} aria-hidden={index !== slide.active}>
-            <p className="verse-en">“{item.en}”</p>
-            <p className="verse-sw" lang="sw">
-              {item.sw}
-            </p>
-            <cite className="verse-ref font-mono">{item.ref}</cite>
-          </blockquote>
-        );
-      })}
-    </div>
-  );
-}
-
-/**
- * Right-to-left auto-sliding carousel of ministry, choir and pillar cards.
- * Compositor-only marquee (cards duplicated once for a seamless loop); pauses on
- * hover/focus; a static, scrollable row with reduced motion.
- */
+/** Right-to-left marquee of ministry, choir and pillar cards (static with reduced motion). */
 function HighlightCarousel({ cards }) {
   const group = (copy) => (
     <ul className="carousel-group" aria-hidden={copy ? 'true' : undefined}>
@@ -216,18 +178,268 @@ function HighlightCarousel({ cards }) {
   );
 }
 
+/** Touch-swipe helper: calls onPrev / onNext for a horizontal swipe. */
+function useSwipe(onPrev, onNext) {
+  const start = useRef(null);
+  return {
+    onTouchStart: (e) => {
+      start.current = e.touches[0].clientX;
+    },
+    onTouchEnd: (e) => {
+      if (start.current === null) return;
+      const dx = e.changedTouches[0].clientX - start.current;
+      start.current = null;
+      if (dx > SWIPE_PX) onPrev();
+      else if (dx < -SWIPE_PX) onNext();
+    }
+  };
+}
+
+/**
+ * Full-screen photo viewer (portal on <body>): Esc closes, ← / → and swipes move,
+ * the page behind is scroll-locked and focus returns to the tapped photo on close.
+ */
+function Lightbox({ photos, index, onClose, onMove }) {
+  const closeRef = useRef(null);
+  const item = photos[index];
+  const prev = useCallback(() => onMove((index - 1 + photos.length) % photos.length), [index, photos.length, onMove]);
+  const next = useCallback(() => onMove((index + 1) % photos.length), [index, photos.length, onMove]);
+  const swipe = useSwipe(prev, next);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft') prev();
+      else if (e.key === 'ArrowRight') next();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, prev, next]);
+
+  useEffect(() => {
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, []);
+
+  return createPortal(
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={onClose}>
+      <button ref={closeRef} type="button" className="lightbox-close" onClick={onClose} aria-label="Close photo">
+        <CloseIcon width={22} height={22} />
+      </button>
+
+      <figure className="lightbox-figure" onClick={(e) => e.stopPropagation()} {...swipe}>
+        <img src={item.src} alt={item.en} />
+        <figcaption>
+          <strong lang="sw">{item.sw}</strong>
+          <span>{item.en}</span>
+          <small className="font-mono">
+            {index + 1} / {photos.length}
+          </small>
+        </figcaption>
+      </figure>
+
+      {photos.length > 1 && (
+        <>
+          <button
+            type="button"
+            className="lightbox-nav is-prev"
+            onClick={(e) => {
+              e.stopPropagation();
+              prev();
+            }}
+            aria-label="Previous photo"
+          >
+            <ArrowRightIcon width={22} height={22} />
+          </button>
+          <button
+            type="button"
+            className="lightbox-nav is-next"
+            onClick={(e) => {
+              e.stopPropagation();
+              next();
+            }}
+            aria-label="Next photo"
+          >
+            <ArrowRightIcon width={22} height={22} />
+          </button>
+        </>
+      )}
+    </div>,
+    document.body
+  );
+}
+
+/** "Matukio & Matembezi • Gallery": 2-column photo grid (3 on tablets+), tap to open. */
+function Gallery({ photos }) {
+  const [open, setOpen] = useState(null);
+  const triggerRefs = useRef([]);
+  const close = useCallback(() => {
+    setOpen((current) => {
+      if (current !== null) window.setTimeout(() => triggerRefs.current[current]?.focus({ preventScroll: true }), 0);
+      return null;
+    });
+  }, []);
+
+  return (
+    <section className="section gallery" id="gallery" aria-labelledby="gallery-title">
+      <div className="container">
+        <div className="section-head" data-reveal>
+          <span className="eyebrow">Matukio &amp; Matembezi</span>
+          <h2 id="gallery-title" className="section-title">
+            Gallery
+          </h2>
+          <p className="section-lead">Moments from worship, choir and fellowship.</p>
+        </div>
+
+        <ul className="gallery-grid">
+          {photos.map((photo, index) => (
+            <li key={photo.src} data-reveal style={{ '--reveal-i': index % 6 }}>
+              <button
+                ref={(el) => {
+                  triggerRefs.current[index] = el;
+                }}
+                type="button"
+                className="gallery-item"
+                onClick={() => setOpen(index)}
+                aria-label={`Open photo: ${photo.en}`}
+              >
+                <img src={photo.src} alt="" loading="lazy" decoding="async" />
+                <span className="gallery-caption">
+                  <strong lang="sw">{photo.sw}</strong>
+                  <span>{photo.en}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {open !== null && <Lightbox photos={photos} index={open} onClose={close} onMove={setOpen} />}
+    </section>
+  );
+}
+
+/** Real open-Bible photo with Zaburi 119:105 (Unsplash fallback if the local file fails). */
+function OpenBible() {
+  const [src, setSrc] = useState(openBible.image);
+  return (
+    <section className="bible" aria-labelledby="bible-title">
+      <div className="container">
+        <figure className="bible-card" data-reveal>
+          <div className="bible-photo">
+            <img
+              src={src}
+              alt="An open Bible held in hand"
+              loading="lazy"
+              decoding="async"
+              onError={() => setSrc((current) => (current === openBible.fallback ? current : openBible.fallback))}
+            />
+          </div>
+          <blockquote className="bible-verse">
+            <span id="bible-title" className="bible-label">
+              <BookIcon width={16} height={16} /> Neno la Mungu • God's Word
+            </span>
+            <p className="bible-sw" lang="sw">
+              “{openBible.sw}”
+            </p>
+            <p className="bible-en">“{openBible.en}”</p>
+            <cite className="bible-ref font-mono">{openBible.ref}</cite>
+          </blockquote>
+        </figure>
+      </div>
+    </section>
+  );
+}
+
+/** Ultra-short Vision & Mission cards, auto-sliding (5 s) with dots and swipe. */
+function IdentitySlider() {
+  const cards = [
+    { key: 'vision', icon: ChurchIcon, label: 'Our Vision', labelSw: 'Maono Yetu', text: churchIdentity.vision },
+    { key: 'mission', icon: HeartIcon, label: 'Our Mission', labelSw: 'Utume Wetu', text: churchIdentity.mission }
+  ];
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [animated] = useState(() => !prefersReducedMotion());
+  const prev = () => setActive((i) => (i - 1 + cards.length) % cards.length);
+  const next = () => setActive((i) => (i + 1) % cards.length);
+  const swipe = useSwipe(prev, next);
+
+  // Restarts on every change, so a manual tap gets the full interval.
+  useEffect(() => {
+    if (!animated || paused) return undefined;
+    const timer = setTimeout(() => setActive((i) => (i + 1) % cards.length), IDENTITY_INTERVAL_MS);
+    return () => clearTimeout(timer);
+  }, [active, animated, paused, cards.length]);
+
+  return (
+    <section className="identity" aria-label="Vision and mission">
+      <div className="container">
+        <div
+          className="identity-viewport"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+          {...swipe}
+        >
+          <div className="identity-track" style={{ transform: `translateX(-${active * 100}%)` }}>
+            {cards.map((card, index) => {
+              const Icon = card.icon;
+              return (
+                <article
+                  key={card.key}
+                  className={`identity-card is-${card.key}`}
+                  aria-hidden={index !== active}
+                  aria-roledescription="slide"
+                >
+                  <header className="identity-head">
+                    <span className="identity-icon">
+                      <Icon width={18} height={18} />
+                    </span>
+                    <span className="identity-label">{card.label}</span>
+                    <Sw className="identity-sw">{card.labelSw}</Sw>
+                  </header>
+                  <p className="identity-text">{card.text.en}</p>
+                  <p className="identity-text-sw" lang="sw">
+                    {card.text.sw}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="identity-dots" role="tablist" aria-label="Vision or mission">
+          {cards.map((card, index) => (
+            <button
+              key={card.key}
+              type="button"
+              role="tab"
+              aria-selected={index === active}
+              aria-label={card.label}
+              className={index === active ? 'is-active' : ''}
+              onClick={() => setActive(index)}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const { currentUser } = useAuth();
-  // Raw public posts + the device clock they were last evaluated against.
   const [feed, setFeed] = useState({ items: [], now: 0 });
   const [feedStatus, setFeedStatus] = useState('loading'); // loading | ready | error
   const [openAnnouncement, setOpenAnnouncement] = useState(null);
   const closeAnnouncement = useCallback(() => setOpenAnnouncement(null), []);
   const { working: slides, probe } = useWorkingSlides(heroSlides);
   const { slide, animated } = useHeroSlideshow(slides, HERO_SLIDE_INTERVAL_MS);
-  const verseSlides = slides.length ? slides : heroSlides;
 
-  // Check the current and the next photo before they are needed.
   useEffect(() => {
     if (!slides.length) return;
     probe(slides[slide.active]?.image);
@@ -239,8 +451,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    // Public feed: only announcements whose visibleTo includes 'reader'.
-    // Firestore is imported on demand so the page renders without waiting for the SDK.
+    // Public feed (visibleTo includes 'reader'); Firestore is loaded on demand.
     import('../lib/publicFeed')
       .then(({ fetchPublicAnnouncements }) => fetchPublicAnnouncements())
       .then((items) => {
@@ -257,14 +468,12 @@ export default function Home() {
     };
   }, []);
 
-  // Re-check the clock every minute so scheduled posts appear and expired posts
-  // disappear on time even if the page stays open.
+  // Scheduled posts appear and expired posts disappear on time.
   useEffect(() => {
     const timer = setInterval(() => setFeed((prev) => ({ ...prev, now: Date.now() })), FEED_RECHECK_MS);
     return () => clearInterval(timer);
   }, []);
 
-  // Only posts live at the device clock; "isNew" = published within 48 hours.
   const announcements = useMemo(
     () =>
       feed.items
@@ -274,7 +483,6 @@ export default function Home() {
     [feed]
   );
 
-  // Live search over the visible posts (title, content, category, issuing office).
   const searchTerm = feedSearch.trim().toLowerCase();
   const shownAnnouncements = searchTerm
     ? announcements.filter((item) =>
@@ -286,7 +494,7 @@ export default function Home() {
 
   const [videoFailed, setVideoFailed] = useState(false);
   const youtube = choirChannels.find((channel) => channel.platform === 'youtube');
-  // The 13 MB choir video only starts downloading when the visitor scrolls near it.
+  // The choir video only downloads when the visitor scrolls near it.
   const videoRef = useRef(null);
   const videoNear = useNearViewport(videoRef, '400px');
   const revealRef = useScrollReveal([feedStatus, feedView, shownAnnouncements.length]);
@@ -295,43 +503,7 @@ export default function Home() {
     <div className="home" ref={revealRef}>
       <Navbar />
 
-      {/* ================= BIBLE VERSE • VISION • MISSION ================= */}
-      <section className="identity" aria-label="Bible verse, vision and mission">
-        <div className="container">
-          <div className="identity-grid">
-            <article className="identity-card identity-verse">
-              <header className="identity-head">
-                <span className="identity-icon"><BookIcon width={18} height={18} /></span>
-                <span className="identity-label">Bible Verse</span>
-                <Sw className="identity-sw">Neno la Leo</Sw>
-              </header>
-              <VerseStack slides={verseSlides} slide={slide} />
-            </article>
-
-            <article className="identity-card">
-              <header className="identity-head">
-                <span className="identity-icon"><ChurchIcon width={18} height={18} /></span>
-                <span className="identity-label">Our Vision</span>
-                <Sw className="identity-sw">Maono Yetu</Sw>
-              </header>
-              <p className="identity-text">{churchIdentity.vision.en}</p>
-              <p className="identity-text-sw" lang="sw">{churchIdentity.vision.sw}</p>
-            </article>
-
-            <article className="identity-card">
-              <header className="identity-head">
-                <span className="identity-icon"><HeartIcon width={18} height={18} /></span>
-                <span className="identity-label">Our Mission</span>
-                <Sw className="identity-sw">Utume Wetu</Sw>
-              </header>
-              <p className="identity-text">{churchIdentity.mission.en}</p>
-              <p className="identity-text-sw" lang="sw">{churchIdentity.mission.sw}</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= HERO: full-bleed student photos + glass cards ================= */}
+      {/* ================= HERO ================= */}
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-bg" aria-hidden="true">
           {slides.length > 0 && <HeroSlideshow slides={slides} slide={slide} animated={animated} />}
@@ -339,70 +511,28 @@ export default function Home() {
         </div>
 
         <div className="container hero-inner">
-          <div className="hero-copy">
-            <span className="eyebrow hero-eyebrow">TUCASA Public Campus Ministry</span>
-            <h1 id="hero-title" className="hero-title">
-              {heroMotto.map((beat, i) => (
-                <span key={beat} className="hero-beat">
-                  {beat}
-                  {i < heroMotto.length - 1 && <span className="hero-sep" aria-hidden="true"> •</span>}
-                </span>
+          <h1 id="hero-title" className="hero-title">
+            Follow Jesus. Change the World.
+          </h1>
+          <p className="hero-sub">Seventh-day Adventist student church · TIA Mbeya</p>
+
+          <div className="hero-cta">
+            <Link to={currentUser ? '/dashboard' : '/register'} className="btn btn-primary hero-btn">
+              <span>{currentUser ? 'Open Workspace' : 'Join Us'}</span>
+              <ArrowRightIcon width={17} height={17} />
+            </Link>
+            <a href="#announcements" className="btn btn-glass hero-btn">
+              <span>Announcements</span>
+            </a>
+          </div>
+
+          {slides.length > 1 && (
+            <ol className="hero-dots" aria-hidden="true">
+              {slides.map((item, index) => (
+                <li key={item.ref} className={index === slide.active ? 'is-active' : ''} />
               ))}
-            </h1>
-            <p className="hero-sub">
-              TUCASA <span>TIA Mbeya</span>
-            </p>
-            <p className="hero-lead">
-              A Seventh-day Adventist student family at the Tanzania Institute of Accountancy, Mbeya — worshipping,
-              learning and serving together.
-            </p>
-
-            <div className="hero-cta">
-              <a href="#ministries" className="btn btn-glass hero-btn">
-                <span>About Us</span>
-              </a>
-              <Link to={currentUser ? '/dashboard' : '/register'} className="btn btn-primary hero-btn">
-                <span>Welcome</span>
-                <ArrowRightIcon width={18} height={18} />
-              </Link>
-            </div>
-
-            {slides.length > 1 && (
-              <ol className="hero-dots" aria-hidden="true">
-                {slides.map((item, index) => (
-                  <li key={item.ref} className={index === slide.active ? 'is-active' : ''} />
-                ))}
-              </ol>
-            )}
-          </div>
-
-          <div className="hero-aside">
-            <div className="glass-card hero-brand-card">
-              <BrandLogo className="hero-logo" />
-              <div>
-                <strong>TUCASA TIA Mbeya</strong>
-                <span>Seventh-day Adventist Student Church</span>
-              </div>
-            </div>
-
-            <aside className="glass-card hero-schedule-card" aria-label="Sabbath at a glance">
-              <div className="hero-card-head">
-                <span className="hero-card-icon"><ClockIcon width={17} height={17} /></span>
-                <div>
-                  <strong>Sabbath at a glance</strong>
-                  <Sw>{swahiliLabels.sabbathGlance}</Sw>
-                </div>
-              </div>
-              <ul className="hero-schedule">
-                {sabbathSchedule.map((item) => (
-                  <li key={item.title}>
-                    <span className="hero-schedule-time font-mono">{item.time}</span>
-                    <span className="hero-schedule-title">{item.title}</span>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          </div>
+            </ol>
+          )}
         </div>
       </section>
 
@@ -413,14 +543,13 @@ export default function Home() {
             <span className="eyebrow">Habari Mpya • Latest News</span>
             <h2 className="section-title">Announcements</h2>
             <Sw className="sw-section">{swahiliLabels.announcements}</Sw>
-            <p className="section-lead">
-              Services, events and programs from the TUCASA TIA Mbeya family.
-            </p>
           </div>
 
           {feedStatus === 'loading' && (
             <div className="announcement-layout is-grid" role="status" aria-label="Loading announcements">
-              {Array.from({ length: 3 }, (_, i) => <AnnouncementSkeleton key={i} />)}
+              {Array.from({ length: 3 }, (_, i) => (
+                <AnnouncementSkeleton key={i} />
+              ))}
             </div>
           )}
 
@@ -453,7 +582,7 @@ export default function Home() {
                     placeholder="Search announcements..."
                   />
                 </label>
-                <ViewToggle value={feedView} onChange={setFeedView} label="Announcement layout" tone="dark" />
+                <ViewToggle value={feedView} onChange={setFeedView} label="Announcement layout" />
               </div>
 
               {shownAnnouncements.length === 0 ? (
@@ -476,13 +605,16 @@ export default function Home() {
 
       {openAnnouncement && <AnnouncementModal announcement={openAnnouncement} onClose={closeAnnouncement} />}
 
-      {/* ================= CHOIR: "Ameshinda" ================= */}
+      {/* ================= CHOIR: "Ameshinda" (original editorial masthead) ================= */}
       <section className="section choir" id="choir">
         <div className="container">
-          <header className="choir-head" data-reveal>
-            <span className="eyebrow">TUCASA TIA Mbeya Choir</span>
-            <h2 className="section-title">
-              <span className="choir-album">{album.title}</span> — serving through song
+          <header className="editorial-masthead" data-reveal>
+            <span className="editorial-index font-mono">01 / Choir</span>
+            <h2 className="editorial-title">
+              <span className="editorial-title-outline" aria-hidden="true">
+                {album.title}
+              </span>
+              <span className="editorial-title-solid">Serving through song.</span>
             </h2>
             <Sw className="sw-section">{swahiliLabels.ministries}</Sw>
           </header>
@@ -516,7 +648,7 @@ export default function Home() {
               )}
             </div>
 
-            <div className="glass-card choir-info" data-reveal style={{ '--reveal-i': 1 }}>
+            <div className="choir-info" data-reveal style={{ '--reveal-i': 1 }}>
               <dl className="choir-facts">
                 <div>
                   <dt>Album</dt>
@@ -532,8 +664,8 @@ export default function Home() {
                 </div>
               </dl>
               <p className="choir-lede">
-                {album.tagline}. Songs of victory from the TUCASA TIA Mbeya choir — recorded by students, for the glory of
-                God.
+                {album.tagline}. Songs of victory from the TUCASA TIA Mbeya choir — recorded by students, for the glory
+                of God.
               </p>
               <div className="album-actions">
                 {choirChannels.map((channel) => {
@@ -565,6 +697,9 @@ export default function Home() {
         <HighlightCarousel cards={highlightCards} />
       </section>
 
+      {/* ================= GALLERY ================= */}
+      <Gallery photos={galleryPhotos} />
+
       {/* ================= CAMPUS MINISTRIES ================= */}
       <section className="section ministries" id="ministries">
         <div className="container">
@@ -578,7 +713,7 @@ export default function Home() {
           </div>
 
           <div className="ministry-grid">
-            <article className="glass-card ministry-card ministry-card-feature" data-reveal>
+            <article className="ministry-card ministry-card-feature" data-reveal>
               <h3>
                 <BookIcon width={20} height={20} /> Sabbath Service Guidelines
               </h3>
@@ -603,7 +738,7 @@ export default function Home() {
               </ul>
             </article>
 
-            <article className="glass-card ministry-card" data-reveal style={{ '--reveal-i': 1 }}>
+            <article className="ministry-card" data-reveal style={{ '--reveal-i': 1 }}>
               <h3>
                 <UsersIcon width={20} height={20} /> Student Fellowship
               </h3>
@@ -618,7 +753,7 @@ export default function Home() {
               </ul>
             </article>
 
-            <article className="glass-card ministry-card" data-reveal style={{ '--reveal-i': 2 }}>
+            <article className="ministry-card" data-reveal style={{ '--reveal-i': 2 }}>
               <h3>
                 <HeartIcon width={20} height={20} /> Welfare Programs
               </h3>
@@ -636,24 +771,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= JOIN BAND ================= */}
-      <section className="join-band" data-reveal>
-        <div className="container join-band-inner">
-          <div>
-            <h2>Become part of the TUCASA family</h2>
-            <Sw className="sw-band">{swahiliLabels.join}</Sw>
-            <p>Register as a reader, member or associate and stay connected with everything happening on campus.</p>
-          </div>
-          <div className="join-band-actions">
-            <Link to="/register" className="btn btn-light">
-              <span>Register</span>
-            </Link>
-            <Link to="/login" className="btn btn-glass">
-              <span>Login</span>
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* ================= OPEN BIBLE + VISION / MISSION (above the footer) ================= */}
+      <OpenBible />
+      <IdentitySlider />
 
       <Footer />
     </div>

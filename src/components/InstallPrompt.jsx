@@ -55,13 +55,13 @@ export default function InstallPrompt() {
         </span>
         <div className="install-card-text">
           <strong id="install-title">Install TIA SDA App</strong>
-          <span id="install-desc">Quick access to announcements, roster &amp; giving receipts</span>
+          <span id="install-desc">Faster access to church news &amp; your workspace</span>
         </div>
       </div>
 
       {installable ? (
         <div className="install-card-actions">
-          <button type="button" className="btn btn-gold install-card-primary" onClick={install}>
+          <button type="button" className="btn btn-primary install-card-primary" onClick={install}>
             <DownloadIcon width={16} height={16} />
             <span>Install App</span>
           </button>

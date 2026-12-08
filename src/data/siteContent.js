@@ -1,17 +1,35 @@
 // Editable public-website content.
 // Update times, links and descriptions here — the Home page and footer read from this file.
 
-// Student photos are IMPORTED (not linked from /public), so Vite gives every build a
-// content-hashed URL such as /assets/tucasa1-Bx9f2a.jpg. Replace a photo in
-// src/assets/ and the next build gets a brand-new URL, which no browser, CDN or
-// service worker can have cached: the new photo appears on the very next refresh.
-import tucasa1 from '../assets/tucasa1.jpg';
-import tucasa2 from '../assets/tucasa2.jpg';
-import tucasa3 from '../assets/tucasa3.jpg';
-import tucasa4 from '../assets/IMG-20261121-WA0007.jpg.jpeg';
+// Every TUCASA photo lives in /public/assets as tucasa1.jpg … tucasa9.jpg.
+// Hosting serves /assets/*.jpg with `Cache-Control: no-cache` and the service worker
+// fetches images network-first, so replacing a file (same name) shows on next refresh.
+const photo = (n) => `/assets/tucasa${n}.jpg`;
 
-// Every real TUCASA photo, in slideshow order (also used behind Login & Registration).
-export const studentPhotos = [tucasa1, tucasa2, tucasa3, tucasa4];
+// Photos behind Login & Registration (cross-fading).
+export const studentPhotos = [photo(1), photo(2), photo(3), photo(9)];
+
+// Open Bible showcase (bottom of Home). Local file first, Unsplash as fallback.
+export const openBible = {
+  image: '/assets/open-bible.jpg',
+  fallback: 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=1600&q=80&fm=jpg&fit=crop',
+  sw: 'Neno lako ni taa ya miguu yangu, na mwanga wa njia yangu.',
+  en: 'Your word is a lamp for my feet, a light on my path.',
+  ref: 'Zaburi 119:105'
+};
+
+// "Matukio & Matembezi • Gallery" — bilingual captions describe each photo.
+export const galleryPhotos = [
+  { src: photo(1), sw: 'Kwaya ikihudumu nje', en: 'The choir singing outdoors' },
+  { src: photo(2), sw: 'Wimbo wa wawili', en: 'A duet in praise' },
+  { src: photo(3), sw: 'Waimbaji watatu', en: 'Trio ministry' },
+  { src: photo(4), sw: 'Sauti za ushindi', en: 'Voices of victory' },
+  { src: photo(5), sw: 'Familia ya kwaya', en: 'Our choir family' },
+  { src: photo(6), sw: 'Kipindi cha ushirika', en: 'Fellowship session' },
+  { src: photo(7), sw: 'Mafundisho ya Neno', en: 'Learning the Word together' },
+  { src: photo(8), sw: 'Kusikiliza kwa makini', en: 'Listening to the message' },
+  { src: photo(9), sw: 'Ukumbi umejaa', en: 'A full fellowship hall' }
+];
 
 export const album = {
   title: 'Ameshinda',
@@ -27,25 +45,25 @@ export const album = {
 // A slide whose photo fails to load is skipped automatically.
 export const heroSlides = [
   {
-    image: tucasa1,
+    image: photo(1),
     en: 'The Lord is my shepherd; I shall not want.',
     sw: 'Bwana ndiye mchungaji wangu, sitapungukiwa na kitu.',
     ref: 'Zaburi 23:1'
   },
   {
-    image: tucasa2,
+    image: photo(2),
     en: 'Let everything that has breath praise the Lord.',
     sw: 'Kila mwenye pumzi na amsifu Bwana.',
     ref: 'Zaburi 150:6'
   },
   {
-    image: tucasa3,
+    image: photo(3),
     en: 'Remember the Sabbath day, to keep it holy.',
     sw: 'Ikumbuke siku ya Sabato, uitakase.',
     ref: 'Kutoka 20:8'
   },
   {
-    image: tucasa4,
+    image: photo(9),
     en: 'I will come again, and receive you unto myself.',
     sw: 'Nitakuja tena niwakaribishe kwangu.',
     ref: 'Yohana 14:3'
@@ -53,15 +71,16 @@ export const heroSlides = [
 ];
 export const HERO_SLIDE_INTERVAL_MS = 6000;
 
-// The three electric-blue cards under the header. Confirm the wording with leadership.
+// Ultra-short Vision & Mission (auto-sliding cards above the footer).
+// Confirm the wording with leadership.
 export const churchIdentity = {
   vision: {
-    en: 'A Christ-centred student family at TIA Mbeya, growing in faith and ready for His soon return.',
-    sw: 'Familia ya wanafunzi inayomtazama Kristo, ikikua katika imani na kujiandaa kwa kurudi Kwake.'
+    en: 'A Christ-centred student family, ready for His return.',
+    sw: 'Familia ya wanafunzi inayomtazama Kristo, tayari kwa kurudi Kwake.'
   },
   mission: {
-    en: 'To make disciples of Jesus among students through Sabbath worship, fellowship, service and the everlasting gospel.',
-    sw: 'Kufanya wanafunzi wa Yesu kupitia ibada ya Sabato, ushirika, huduma na injili ya milele.'
+    en: 'To make disciples of Jesus on campus.',
+    sw: 'Kufanya wanafunzi wa Yesu chuoni.'
   }
 };
 

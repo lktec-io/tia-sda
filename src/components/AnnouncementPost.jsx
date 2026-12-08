@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarIcon, ChevronDownIcon, ClockIcon, UserIcon } from './Icons';
+import { CalendarIcon, ChevronDownIcon, ClockIcon, MegaphoneIcon, UserIcon } from './Icons';
 import { CATEGORY_CLASS, ROLE_LABELS } from '../data/constants';
 import { cloudinaryBanner, cloudinaryThumb } from '../lib/cloudinary';
 import { announcementState, effectiveDate, issuerOf } from '../utils/announcements';
@@ -32,6 +32,24 @@ export function AnnouncementDates({ announcement, className = 'post-dates' }) {
         </div>
       )}
     </dl>
+  );
+}
+
+/** "TANGAZO LA KANISA • ANNOUNCEMENT" header strip with a Space Mono date stamp. */
+function PostStrip({ announcement }) {
+  const sent = effectiveDate(announcement);
+  return (
+    <div className="post-strip">
+      <span className="post-strip-label">
+        <MegaphoneIcon width={14} height={14} />
+        <span>
+          <span lang="sw">TANGAZO LA KANISA</span> • ANNOUNCEMENT
+        </span>
+      </span>
+      <time className="post-stamp font-mono" dateTime={sent ? sent.toISOString() : undefined}>
+        {formatDate(sent)}
+      </time>
+    </div>
   );
 }
 
@@ -96,6 +114,7 @@ export default function AnnouncementPost({
         </span>
 
         <div className="post-row-main">
+          <PostStrip announcement={announcement} />
           <div className="post-row-top">
             <span className={`cat-badge ${CATEGORY_CLASS[category] || 'cat-general'}`}>{category}</span>
             {scheduleChip}
@@ -126,6 +145,7 @@ export default function AnnouncementPost({
 
   return (
     <article className={`post ${compact ? 'post-compact' : ''} ${showPoster ? 'has-poster' : ''}`.trim()}>
+      {!compact && <PostStrip announcement={announcement} />}
       {showPoster && (
         <div className="post-poster">
           <img src={cloudinaryBanner(announcement.imageUrl, 900)} alt="" loading="lazy" decoding="async" />
